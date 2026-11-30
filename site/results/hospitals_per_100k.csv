@@ -1,4 +1,4 @@
-﻿municipality_code5,municipality_name,hospitals,general_hospitals,psychiatric_hospitals,emergency_hospitals,pop_total,hospitals_per_100k
+﻿area_code,area_name,hospitals,general_hospitals,psychiatric_hospitals,emergency_hospitals,pop_total,hospitals_per_100k
 01100,札幌市,196,170,26,62,1954588,10.03
 01202,函館市,26,25,1,19,232760,11.17
 01203,小樽市,15,11,4,6,102385,14.65

@@ -312,3 +312,41 @@ def test_精神病床数の都道府県版と構想区域版を選び分ける()
     koso, both = json.loads(r.stdout)
     assert koso["indicator"] == "koso" and koso["pref"] == "12"
     assert both["indicator"] is None and sorted(both["ties"]) == ["koso", "pref"]
+
+
+@pytest.mark.parametrize(
+    "q, unit",
+    [
+        ("二次医療圏ごとに見せて", "secondary_medical_area"),
+        ("構想区域単位に切り替えて", "koso_kuiki"),
+        ("市町村ごとで表示", "municipality"),
+        ("医療機関ごとに出して", "facility"),
+        ("病院別で見たい", "facility"),
+        ("熊本県を二次医療圏で見せて", "secondary_medical_area"),
+        ("都道府県ごとに切り替えて", "prefecture"),
+    ],
+)
+def test_集計単位を切り替える(q, unit):
+    g = one(q)
+    assert g["unit"] == unit and g["display"], g
+
+
+def test_単位の名前だけでは単位を変えない():
+    # 指標名の「病院数」や地域名の「医療圏」は、単位の指定とみなさない
+    assert one("人口10万人あたり病院数を出して", None)["unit"] is None
+    g = one("熊本・上益城医療圏を表示して", "share")
+    assert g["unit"] is None and g["areas"] == ["4301"]
+
+
+@pytest.mark.parametrize(
+    "q, measure",
+    [("実数で見せて", "count"), ("生の値に切り替えて", "count"), ("人口あたりに戻して", "rate"), ("10万対で表示", "rate")],
+)
+def test_値の種類を切り替える(q, measure):
+    g = one(q)
+    assert g["measure"] == measure and g["display"] and not g["question"], g
+
+
+def test_単位と地域を一緒に指定する():
+    g = one("熊本県の構想区域ごとの値を実数で出して", "share")
+    assert g["unit"] == "koso_kuiki" and g["measure"] == "count" and g["pref"] == "43"

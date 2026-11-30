@@ -57,6 +57,10 @@
       "features": 1747,
       "empty": []
     },
+    "secondary_medical_area": {
+      "features": 330,
+      "empty": []
+    },
     "koso_kuiki": {
       "features": 339,
       "empty": []
@@ -66,7 +70,7 @@
       "empty": []
     }
   },
-  "bytes": 1567214,
+  "bytes": 1634170,
   "reference": {
     "koso_kuiki": "reference/koso_kuiki.csv",
     "designated_cities": "reference/designated_cities.csv"
@@ -87,8 +91,9 @@
   "notes": [
     "所属未定地（コードの末尾が000）は除いた。",
     "面積2km²未満の島は省略した。境界は約200mより細かい凹凸を省いて簡略化した（地図の表示用。面積や距離の計算には使わない）。",
-    "北方領土の6村は市区町村の層にはあるが、構想区域がないため構想区域の層にはない。",
-    "構想区域は reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）で市区町村（政令市は区）をまとめた。"
+    "北方領土の6村は市区町村の層にはあるが、構想区域・二次医療圏がないため、その層にはない。",
+    "構想区域は reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）で市区町村（政令市は区）をまとめた。",
+    "二次医療圏の層は、市区町村（政令市は区）の層を reference/koso_kuiki.csv の二次医療圏でまとめた（topojson-client の mergeArcs。境界線はほかの層と共有し、形は変えていない）。"
   ],
   "mapshaper_log": [
     "[filter] Retained 124,989 of 125,130 features",
@@ -101,5 +106,6 @@
     "[filter] Retained 339 of 340 features",
     "[dissolve] Dissolved 1,898 features into 47 features",
     "[o] Wrote n03_20260101.topo.json"
-  ]
+  ],
+  "secondary_layer_added_at": "2026-11-30T06:04:52+00:00"
 }

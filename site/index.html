@@ -257,6 +257,11 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const UNIT = { municipality: "市区町村", koso_kuiki: "構想区域", secondary_medical_area: "二次医療圏", prefecture: "都道府県", designated_city_ward: "政令市の区", facility: "医療機関", ward_unit: "病棟" };
 const STATUS = { draft: "草案", reviewed: "レビュー済み", deprecated: "廃止" };
+// 単位の並び（切り替えの選択肢・一覧の表示）。指標カードの output.units の先頭が初期表示
+const UNIT_ORDER = ["municipality", "designated_city_ward", "secondary_medical_area", "koso_kuiki", "prefecture", "facility", "ward_unit"];
+const unitsOf = (c) => c?.output?.units || [c?.unit_of_analysis].filter(Boolean);
+const unitList = (us) => [...us].sort((a, b) => UNIT_ORDER.indexOf(a) - UNIT_ORDER.indexOf(b));
+const unitsText = (c) => unitList(unitsOf(c)).map((u) => UNIT[u] || u).join("・");
 let CAT = null, IDX = [], REPO = "";
 const toHash = (id) => id.replace(/_/g, "-");
 const fromHash = (h, list) => list.find((x) => toHash(x.id) === h);
@@ -305,13 +310,13 @@ function cardText(c) { return [c.name, c.short_description, c.intent, c.why_this
 
 function viewIndicators() {
   setNav("indicators");
-  const units = [...new Set(CAT.indicators.map((c) => c.unit_of_analysis))];
-  const list = CAT.indicators.filter((c) => (!unitFilter || c.unit_of_analysis === unitFilter) && (!query || cardText(c).includes(query)));
+  const units = unitList(new Set(CAT.indicators.flatMap(unitsOf)));
+  const list = CAT.indicators.filter((c) => (!unitFilter || unitsOf(c).includes(unitFilter)) && (!query || cardText(c).includes(query)));
   $("view").innerHTML = `<h2>指標</h2><p class="note">${CAT.indicators.length}件。草案の指標は、作成者の確認前の内容を含みます。</p>
   <div class="tools"><input id="iq" type="search" placeholder="指標を探す（例：回復期、訪問介護）" value="${esc(query)}" aria-label="指標を探す">
   <button class="chip" type="button" data-unit="" aria-pressed="${!unitFilter}">すべて</button>${units.map((u) => `<button class="chip" type="button" data-unit="${esc(u)}" aria-pressed="${unitFilter === u}">${esc(UNIT[u] || u)}</button>`).join("")}</div>
   <ul class="list">${list.map((c) => `<li><a class="row" href="#ind-${toHash(c.id)}"><span class="t">${esc(c.name)}</span>
-  <span class="badges">${CAT.results?.[c.id] ? `<span class="b">結果あり</span>` : ""}<span class="b">${esc(UNIT[c.unit_of_analysis] || c.unit_of_analysis)}</span><span class="b ${c.status === "draft" ? "draft" : ""}">${esc(STATUS[c.status] || c.status)}</span></span>
+  <span class="badges">${CAT.results?.[c.id] ? `<span class="b">結果あり</span>` : ""}<span class="b">${esc(unitsText(c))}</span><span class="b ${c.status === "draft" ? "draft" : ""}">${esc(STATUS[c.status] || c.status)}</span></span>
   <span class="d">${esc(c.short_description || "")}</span></a></li>`).join("") || `<li class="note" style="padding:14px 4px">該当する指標はありません。</li>`}</ul>`;
   $("iq").addEventListener("input", (e) => { query = e.target.value.trim(); const pos = e.target.selectionStart; viewIndicators(); const el = $("iq"); el.focus(); el.setSelectionRange(pos, pos); });
   document.querySelectorAll("[data-unit]").forEach((b) => b.addEventListener("click", () => { unitFilter = b.dataset.unit; viewIndicators(); }));
@@ -327,7 +332,7 @@ function viewIndicator(c, params) {
   const refs = (c.references || []).map((r) => `<li>${safeUrl(r.url) ? `<a href="${esc(r.url)}">${esc(r.title)}</a>` : esc(r.title)}</li>`).join("");
   $("view").innerHTML = `<a class="back" href="#indicators">← 指標の一覧</a>
   <h2>${esc(c.name)}</h2>
-  <div class="meta"><span>単位：${esc(UNIT[c.unit_of_analysis] || c.unit_of_analysis)}</span><span>状態：${esc(STATUS[c.status] || c.status)}</span><span class="num">v${esc(c.version)}</span><span>作成者：${esc((c.authors || []).map((a) => a.name).join("、"))}</span></div>
+  <div class="meta"><span>単位：${esc(unitsText(c))}</span><span>状態：${esc(STATUS[c.status] || c.status)}</span><span class="num">v${esc(c.version)}</span><span>作成者：${esc((c.authors || []).map((a) => a.name).join("、"))}</span></div>
   <div class="formula">${esc(c.formula)}</div>
   <div class="intent"><h3>この指標の意図</h3><p>${esc(c.intent)}</p></div>
   <section class="res" id="res" aria-labelledby="res-h"><h3 id="res-h">結果を見る</h3><p class="note">結果を読み込んでいます…</p></section>
@@ -350,8 +355,20 @@ function viewIndicator(c, params) {
 // ---- 結果を見る（ボタン出力） -----------------------------------------------
 // 数値は Python（指標スクリプトの compute と chiiki_od.results）が作ったものだけを表示する。
 // ここで行うのは、絞り込み・並べ替え・表示・ダウンロードだけ。新しい数値は計算しない。
-const RES = {};   // 指標id → 結果のJSON
-let RS = null;    // 表示中の結果 { c, doc, meta, pref, sort }
+const RES = {};   // 指標id → 結果のJSON（集計単位ごとの views を持つ）
+let RS = null;    // 表示中の結果 { c, full, doc, meta, unit, measure, pref, sort, hl }。doc は表示中の単位・値の種類の部分
+
+// 結果のファイルから、表示する集計単位（unit）と値の種類（kind：rate・count・value）の部分を取り出す。
+// 返す形は、表・地図・グラフが読む形（columns・rows・summary・national・by_pref・output）。値は Python が作ったもの
+function viewOf(full, unit, kind) {
+  const u = full.views?.[unit] ? unit : full.units[0];
+  const v = full.views[u];
+  const m = v.measures.find((x) => x.kind === kind) || v.measures[0];
+  const st = v.stats[m.column];
+  const o = { ...full.output, value: m.column, unit: m.unit, digits: m.digits };
+  if (m.kind !== "rate") Object.assign(o, { numerator: null, denominator: null, scale: null });
+  return { ...full, ...v, unit: u, measure: m, output: o, summary: st.summary, national: st.national, by_pref: st.by_pref };
+}
 let resToken = 0;
 const SORTS = { desc: "値の大きい順", asc: "値の小さい順", code: "コード順" };
 const fmt = (v, d) => (v === null || v === undefined || Number.isNaN(+v) ? "—" : Number(v).toLocaleString("ja-JP", { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -373,14 +390,16 @@ async function loadResult(c, params) {
     return;
   }
   if (token !== resToken || !$("res")) return;
-  const doc = RES[c.id], sort = params.get("sort") || "desc";
+  const full = RES[c.id], sort = params.get("sort") || "desc";
+  if (!full.views) { el.innerHTML = `<h3 id="res-h">結果を見る</h3><p class="note">結果のファイルの形式が古いため表示できません（<code>chiiki-od results ${esc(c.id)}</code> で作り直してください）。</p>`; return; }
+  const doc = viewOf(full, params.get("u"), params.get("m"));
   // hl：強調する地域のコード（チャットや地図で選んだもの）。表示中の都道府県の地域だけを残す
   const codes = new Set(areasOf(doc).map((a) => a.code));
   let pref = doc.by_pref[params.get("pref") || ""] ? params.get("pref") : "";
   let hl = (params.get("hl") || "").split(",").filter((h) => codes.has(h));
   if (!pref && hl.length && doc.by_pref[hl[0].slice(0, 2)]) pref = hl[0].slice(0, 2);
   hl = hl.filter((h) => h.slice(0, 2) === pref);
-  RS = { c, doc, meta, pref, sort: SORTS[sort] ? sort : "desc", hl };
+  RS = { c, full, doc, meta, unit: doc.unit, measure: doc.measure.kind, pref, sort: SORTS[sort] ? sort : "desc", hl };
   drawResult();
   renderSug();
 }
@@ -395,7 +414,7 @@ function resultView() {
   const V = ix[o.value], CODE = ix[o.area_code], NAME = ix[o.area_name];
   const NUM = o.numerator ? ix[o.numerator] : null, DEN = o.denominator ? ix[o.denominator] : null;
   const pooled = doc.national?.pooled != null;
-  const unitWord = UNIT[c.unit_of_analysis] || "地域";
+  const unitWord = UNIT[RS.unit] || "地域";
   const cmp = sort === "code" ? (a, b) => a.code.localeCompare(b.code)
     : (a, b) => (a.v === null) - (b.v === null) || (sort === "asc" ? a.v - b.v : b.v - a.v) || a.code.localeCompare(b.code);
   const items = pref
@@ -440,9 +459,10 @@ function tableHtml(v) {
     <tbody>${items.map((x) => `<tr${v.hl.has(x.code) ? ` class="hl"` : ""}>${doc.columns.map((c, i) => `<td class="${c.type === "string" ? "" : "num"}">${esc(fmtCell(c, x.r[i], d))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
   const num = v.NUM !== null ? doc.columns[v.NUM] : null, den = v.DEN !== null ? doc.columns[v.DEN] : null;
-  const head = ["都道府県", `${v.unitWord}の数`, ...(num ? [`${colHead(num)}の合計`, `${colHead(den)}の合計`, "都道府県計"] : []), "中央値", "最小", "最大"];
+  const sum = !num && v.pooled; // 実数：都道府県計は行の合計
+  const head = ["都道府県", `${v.unitWord}の数`, ...(num ? [`${colHead(num)}の合計`, `${colHead(den)}の合計`, "都道府県計"] : sum ? ["都道府県計"] : []), "中央値", "最小", "最大"];
   return `<div class="tw"><table class="rt"><thead><tr>${head.map((h, i) => `<th class="${i ? "num" : ""}">${esc(h)}</th>`).join("")}</tr></thead>
-  <tbody>${items.map(({ s }) => `<tr><td>${esc(s.name)}</td><td class="num">${fmt(s.n, 0)}</td>${num ? `<td class="num">${fmtCell(num, s.numerator_sum, d)}</td><td class="num">${fmtCell(den, s.denominator_sum, d)}</td><td class="num">${fmt(s.pooled, d)}</td>` : ""}<td class="num">${fmt(s.median, d)}</td><td class="num">${fmt(s.min, d)}</td><td class="num">${fmt(s.max, d)}</td></tr>`).join("")}</tbody></table></div>`;
+  <tbody>${items.map(({ s }) => `<tr><td>${esc(s.name)}</td><td class="num">${fmt(s.n, 0)}</td>${num ? `<td class="num">${fmtCell(num, s.numerator_sum, d)}</td><td class="num">${fmtCell(den, s.denominator_sum, d)}</td><td class="num">${fmt(s.pooled, d)}</td>` : sum ? `<td class="num">${fmt(s.pooled, d)}</td>` : ""}<td class="num">${fmt(s.median, d)}</td><td class="num">${fmt(s.min, d)}</td><td class="num">${fmt(s.max, d)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 function reproHtml() {
@@ -450,7 +470,8 @@ function reproHtml() {
   const ins = Array.isArray(doc.inputs) ? doc.inputs : [];
   const lines = ["git clone " + REPO, "cd " + REPO.split("/").pop(), "pip install -e ."];
   for (const i of ins) lines.push(i.manual_download ? `chiiki-od fetch ${i.dataset} --from-dir <保存したフォルダ>` : `chiiki-od fetch ${i.dataset}`, `chiiki-od convert ${i.dataset}`);
-  lines.push(`chiiki-od run ${c.id}`);
+  const other = RS.unit !== RS.full.units[0];
+  lines.push(`chiiki-od run ${c.id}${other ? ` --unit ${RS.unit}` : ""}`);
   const csvUrl = (CAT.pages_url || "") + doc.csv;
   const strCols = doc.columns.filter((x) => x.type === "string").map((x) => x.name);
   const py = `import pandas as pd\ndf = pd.read_csv(\n    "${csvUrl}",\n    dtype={${strCols.map((n) => `"${n}": str`).join(", ")}},\n)`;
@@ -461,7 +482,7 @@ function reproHtml() {
   <p>計算スクリプトと手順はすべて公開しています。元データ（公表ファイル）はリポジトリに含まれないため、各自で取得します。</p>
   <pre><code>${esc(lines.join("\n"))}</code></pre>
   ${manual.length ? `<p class="note">${manual.map((i) => `「${esc(i.title)}」は自動では取得できません。<a href="${esc(safeUrl(i.source_page) || "#")}">公表元のページ</a>から保存し、上の <code>--from-dir</code> で取り込みます。`).join("")}</p>` : ""}
-  <p>結果は <code>data/outputs/${esc(c.id)}.csv</code> に出ます。サイトに載せる結果は <code>chiiki-od results ${esc(c.id)}</code> で作ります。</p>
+  <p>結果は <code>data/outputs/${esc(c.id)}${other ? `_${esc(RS.unit)}` : ""}.csv</code> に出ます。サイトに載せる結果（すべての単位）は <code>chiiki-od results ${esc(c.id)}</code> で作ります。</p>
   <h4>元データが同じか確かめる（SHA-256）</h4>
   <p class="note">取得したファイルのハッシュ値が次と一致すれば、このページと同じファイルから計算しています。</p>
   <div class="tw"><table class="rt"><thead><tr><th>ファイル</th><th>時点</th><th>SHA-256</th></tr></thead><tbody>
@@ -484,7 +505,7 @@ function recordHtml() {
 
 // ---- 推移（結果のファイルの series。値は Python が作ったものをそのまま描く） ----------------
 function trendHtml(v) {
-  const sr = RS.doc.series; if (!sr || !sr.times?.length) return "";
+  const sr = RS.doc.series; if (!sr || !sr.times?.length || RS.doc.measure.column !== RS.full.output.value) return "";
   const { d, o } = v, kindWord = { pooled: "計", mean: "の平均" }[sr.kind] || "の中央値";
   const tcol = RS.doc.columns.find((x) => x.name === sr.time_column);
   const sd = sr.kind === "mean" ? Math.max(d, 2) : d; // 平均は整数の値でも小数で示す
@@ -541,16 +562,20 @@ function drawResult() {
   const ds = (t) => CAT.datasets.find((x) => x.id === t.dataset)?.title || t.dataset;
   const same = c.numerator.dataset === c.denominator.dataset;
   const nRows = pref ? v.items.length : doc.rows.length;
+  const unitOpts = unitList(RS.full.units).map((u) => `<option value="${u}" ${u === RS.unit ? "selected" : ""}>${esc(UNIT[u] || u)}（${RS.full.views[u].rows.length.toLocaleString("ja-JP")}）</option>`).join("");
+  const measOpts = doc.measures.map((m) => `<option value="${m.kind}" ${m.kind === RS.measure ? "selected" : ""}>${esc(m.label)}：${esc(m.column_label)}</option>`).join("");
   el.innerHTML = `<h3 id="res-h">結果を見る</h3>
   <p class="note">データ：${esc(ds(c.numerator))}（${esc(c.numerator.as_of || "")}）${same ? "" : `、${esc(ds(c.denominator))}（${esc(c.denominator.as_of || "")}）`}。計算日 <span class="num">${esc(doc.generated_at.slice(0, 10))}</span>。</p>
   ${meta.stale?.length ? `<div class="warn" role="note"><b>この結果は、いまの指標カードや計算スクリプトと食い違っている可能性があります。</b><br>${meta.stale.map(esc).join("。")}</div>` : ""}
   <div class="res-tools">
+    ${RS.full.units.length > 1 ? `<label>単位<select id="runit">${unitOpts}</select></label>` : ""}
+    ${doc.measures.length > 1 ? `<label>値<select id="rmeas">${measOpts}</select></label>` : ""}
     <label>地域<select id="rp"><option value="">全国（都道府県ごと）</option>${prefOpts}</select></label>
     <label>並べ方<select id="rsort">${Object.entries(SORTS).map(([k, t]) => `<option value="${k}" ${k === RS.sort ? "selected" : ""}>${t}</option>`).join("")}</select></label>
   </div>
   ${hlItems.length ? `<div class="hlbar"><span>強調している地域：${hlItems.map((x) => esc(x.name)).join("、")}（グラフと表の太字の行）</span><button class="btn ghost np" type="button" id="hl-off">強調をやめる</button></div>` : ""}
   <div class="kpis">${kpis}</div>
-  <p class="note">「計」は、表の行の分子と分母をそれぞれ合計して計算した値です。中央値は${esc(v.unitWord)}ごとの値の中央値です。どちらも計算スクリプトの出力から作成しています。</p>
+  <p class="note">${doc.measure.kind === "count" ? "「計」は、表の行の値の合計です。" : "「計」は、表の行の分子と分母をそれぞれ合計して計算した値です。"}中央値は${esc(v.unitWord)}ごとの値の中央値です。どちらも計算スクリプトの出力から作成しています。${RS.full.units.length > 1 ? `「単位」で${esc(unitList(RS.full.units).map((u) => UNIT[u] || u).join("・"))}を切り替えられます。` : ""}</p>
   ${trendHtml(v)}
   ${CAT.geo?.length ? `<section class="mapw" id="mapw" aria-labelledby="map-h"><p class="ch" id="map-h">${pref ? `${esc(v.region)}の` : "全国の"}${esc(v.unitWord)}ごとの値（地図）${pref ? "" : `<span class="note np" style="font-weight:400">　地域を押すと、その都道府県を表示します</span>`}</p><div class="map" id="map"><p class="msg">地図を読み込んでいます…</p></div><div class="legend" id="legend"></div><div class="maptools" id="maptools"></div></section>` : ""}
   <p class="ch">${pref ? `${esc(v.region)}の${esc(v.unitWord)}ごとの値` : `都道府県ごとの${v.pooled ? "計" : "中央値"}`}（${esc(o.unit || "")}）${pref ? "" : `<span class="note np" style="font-weight:400">　棒を押すと、その都道府県の${esc(v.unitWord)}ごとの値を表示します</span>`}</p>
@@ -570,6 +595,8 @@ function drawResult() {
   <p class="print-only note" id="prt-src"></p>`;
 
   $("rp").addEventListener("change", (e) => setResultState({ pref: e.target.value }));
+  $("runit")?.addEventListener("change", (e) => setResultState({ unit: e.target.value }));
+  $("rmeas")?.addEventListener("change", (e) => setResultState({ measure: e.target.value }));
   $("rsort").addEventListener("change", (e) => setResultState({ sort: e.target.value }));
   $("to-cav").addEventListener("click", (e) => { e.preventDefault(); $("caveats")?.scrollIntoView({ behavior: "smooth" }); });
   $("dl").addEventListener("click", () => downloadCsv(false));
@@ -637,8 +664,9 @@ function mapLayer(doc, unit) {
     const n = doc.rows.filter((r) => L.byCode.has(r[CODE])).length;
     if (!best || n > best.n) best = { name, n };
   }
+  if (unit === "facility") return { layer: null, why: "医療機関の単位では地図を出していません（公表データに所在地の座標がないため）。値は下のグラフと表にあります。" };
   if (!allowed.length) return { layer: null, why: `この指標の集計単位（${UNIT[unit] || unit}）の地図の境界はまだないため、地図は出していません。値は下のグラフと表にあります。` };
-  if (!best || best.n < doc.rows.length * min) return { layer: null, why: "地域コードの多くが地図の境界（令和8年1月1日の市区町村・令和7年度の構想区域）と一致しないため、地図は出していません。値は下のグラフと表にあります。" };
+  if (!best || best.n < doc.rows.length * min) return { layer: null, why: "地域コードの多くが地図の境界（令和8年1月1日の市区町村・令和7年度の構想区域と二次医療圏）と一致しないため、地図は出していません。値は下のグラフと表にあります。" };
   return { layer: best.name };
 }
 
@@ -649,7 +677,7 @@ async function drawMap(v) {
   catch (_) { GEO_P = null; box.innerHTML = `<p class="msg">地図の境界（${esc(CAT.geo[0].path)}）を読み込めませんでした。</p>`; return; }
   if (token !== resToken || RS !== state || !$("map")) return;
   const { doc, pref } = RS, s = doc.summary, d = v.d, o = v.o;
-  const { layer, why } = mapLayer(doc, RS.c.unit_of_analysis);
+  const { layer, why } = mapLayer(doc, RS.unit);
   if (!layer) { box.innerHTML = `<p class="msg">${esc(why)}</p>`; $("legend").innerHTML = ""; $("maptools").innerHTML = ""; return; }
   const L = GEO.layers[layer];
   const rowOf = new Map(doc.rows.map((r) => [r[v.CODE], r]));
@@ -683,7 +711,7 @@ async function drawMap(v) {
   // ツールチップと操作（全国：押すとその都道府県へ。都道府県：押すと強調を切り替え）
   const svg = box.querySelector("svg");
   const num = v.NUM !== null ? doc.columns[v.NUM] : null, den = v.DEN !== null ? doc.columns[v.DEN] : null;
-  const tipLines = (f) => { const r = rowOf.get(f.code); return r ? [[`${fmt(r[v.V], d)} ${o.unit || ""}`, "v"], [f.name + (pref ? "" : `（${CAT.prefectures[f.pref] || ""}）`)], ...(num ? [[`${num.label}：${fmtCell(num, r[v.NUM], d)}`, "s"], [`${den.label}：${fmtCell(den, r[v.DEN], d)}`, "s"]] : [])] : [["値なし", "v"], [f.name]]; };
+  const tipLines = (f) => { const r = rowOf.get(f.code); return r ? [[`${fmt(r[v.V], d)} ${o.unit || ""}`, "v"], [f.name + (pref ? "" : `（${CAT.prefectures[f.pref] || ""}）`)], ...(num && den ? [[`${num.label}：${fmtCell(num, r[v.NUM], d)}`, "s"], [`${den.label}：${fmtCell(den, r[v.DEN], d)}`, "s"]] : [])] : [["値なし", "v"], [f.name]]; };
   const featOf = (e) => { const p = e.target.closest?.("path.a"); return p ? shown[+p.dataset.k] : null; };
   const act = (f) => {
     tip.hidden = true;
@@ -701,8 +729,11 @@ async function drawMap(v) {
 }
 
 // URLに残す表示の状態（共有すれば同じ表示を開ける）
-function viewQuery(s) {
+// units：その指標の単位（先頭が初期表示）、kinds：その単位の値の種類（先頭が初期表示）。初期表示と同じなら URL に書かない
+function viewQuery(s, units, kinds) {
   const qs = new URLSearchParams();
+  if (s.unit && units && s.unit !== units[0]) qs.set("u", s.unit);
+  if (s.measure && kinds && s.measure !== kinds[0]) qs.set("m", s.measure);
   if (s.pref) qs.set("pref", s.pref);
   if (s.sort && s.sort !== "desc") qs.set("sort", s.sort);
   if (s.hl?.length) qs.set("hl", s.hl.join(","));
@@ -711,18 +742,27 @@ function viewQuery(s) {
 function scrollToResult() { (document.querySelector("#bars .br.hl") || $("res"))?.scrollIntoView({ block: "center" }); }
 // opts.chat：チャットから切り替えたとき。入力欄にフォーカスを残し、強調した地域まで送る
 // opts.keep：地図の上で強調を切り替えたとき。画面の位置とフォーカスを動かさない
+const rsQuery = () => viewQuery(RS, RS.full.units, RS.full.views[RS.unit].measures.map((m) => m.kind));
 function setResultState(next, opts = {}) {
+  next = Object.fromEntries(Object.entries(next).filter(([, x]) => x !== undefined && x !== null));
   Object.assign(RS, next);
+  if (next.unit !== undefined || next.measure !== undefined) {
+    RS.doc = viewOf(RS.full, RS.unit, RS.measure);
+    RS.unit = RS.doc.unit; RS.measure = RS.doc.measure.kind;
+    // 単位が変わると地域コードも変わるので、強調はやめる。その単位に都道府県の行がなければ全国に戻す
+    if (next.unit !== undefined && next.hl === undefined) RS.hl = [];
+    if (RS.pref && !RS.doc.by_pref[RS.pref]) RS.pref = "";
+  }
   if (next.pref !== undefined && next.hl === undefined) RS.hl = (RS.hl || []).filter((h) => h.slice(0, 2) === RS.pref);
-  if (next.pref !== undefined) RS.mapAll = false;
-  history.replaceState(null, "", `#ind-${toHash(RS.c.id)}${viewQuery(RS)}`);
+  if (next.pref !== undefined || next.unit !== undefined) RS.mapAll = false;
+  history.replaceState(null, "", `#ind-${toHash(RS.c.id)}${rsQuery()}`);
   const y = $("res").getBoundingClientRect().top;
   drawResult();
   renderSug();
   if (opts.keep) return;
   if (opts.chat) return scrollToResult();
   if (y < 0 || next.pref !== undefined) $("res").scrollIntoView({ block: "start" });
-  $(next.sort !== undefined ? "rsort" : "rp")?.focus({ preventScroll: true });
+  $(next.sort !== undefined ? "rsort" : next.unit !== undefined ? "runit" : next.measure !== undefined ? "rmeas" : "rp")?.focus({ preventScroll: true });
 }
 
 // ツールチップ（値は表にもあるので、ここだけに出す情報はない）
@@ -756,14 +796,15 @@ function downloadCsv(prefTable) {
   let head, rows, name;
   if (prefTable) {
     const num = v.NUM !== null ? doc.columns[v.NUM] : null, den = v.DEN !== null ? doc.columns[v.DEN] : null;
-    head = ["都道府県コード", "都道府県", `${v.unitWord}の数`, ...(num ? [`${colHead(num)}の合計`, `${colHead(den)}の合計`, `都道府県計（${v.o.unit || ""}）`] : []), "中央値", "最小", "最大"];
-    rows = v.items.map(({ code, s }) => [code, s.name, s.n, ...(num ? [s.numerator_sum, s.denominator_sum, s.pooled] : []), s.median, s.min, s.max]);
-    name = `${c.id}_prefectures.csv`;
+    const sum = !num && v.pooled;
+    head = ["都道府県コード", "都道府県", `${v.unitWord}の数`, ...(num ? [`${colHead(num)}の合計`, `${colHead(den)}の合計`, `都道府県計（${v.o.unit || ""}）`] : sum ? [`都道府県計（${v.o.unit || ""}）`] : []), "中央値", "最小", "最大"];
+    rows = v.items.map(({ code, s }) => [code, s.name, s.n, ...(num ? [s.numerator_sum, s.denominator_sum, s.pooled] : sum ? [s.pooled] : []), s.median, s.min, s.max]);
+    name = `${c.id}_${RS.unit}_${RS.measure}_prefectures.csv`;
   } else {
     head = doc.columns.map(colHead);
     const list = RS.pref ? v.items.map((x) => x.r) : doc.rows;
     rows = list;
-    name = `${c.id}_${RS.pref || "all"}.csv`;
+    name = `${c.id}_${RS.unit}_${RS.pref || "all"}.csv`;
   }
   saveFile(name, "\ufeff" + [head, ...rows].map((r) => r.map(q).join(",")).join("\r\n") + "\r\n");
 }
@@ -795,7 +836,7 @@ function mentionedRows(q, v) {
   const { c, doc } = RS, out = [];
   if (!q || !window.ChiikiCommand) return out;
   const p = ChiikiCommand.parse(q, { prefectures: CAT.prefectures });
-  const r = ChiikiCommand.resolve(p, areasOf(doc), c.unit_of_analysis);
+  const r = ChiikiCommand.resolve(p, areasOf(doc), RS.unit);
   const codes = [...new Set([...(RS.hl || []), ...r.areas.map((a) => a.code)])].slice(0, 10);
   const rows = codes.map((k) => doc.rows.find((x) => x[v.CODE] === k)).filter(Boolean);
   const col = (i) => doc.columns[i], d = v.d;
@@ -812,8 +853,8 @@ function resultItem(q) {
   const { c, doc } = RS, v = resultView(), { d, o } = v;
   const col = (i) => doc.columns[i];
   const parts = [
-    `指標：${c.name}。値の列：${col(v.V).label}（${o.unit || ""}）。計算日 ${doc.generated_at.slice(0, 10)}、指標カード v${doc.card_version}。`,
-    `${v.refLabel}：${fmt(v.ref, d)}${doc.national?.numerator_sum != null ? `（${col(v.NUM).label}の合計 ${fmtCell(col(v.NUM), doc.national.numerator_sum, d)}、${col(v.DEN).label}の合計 ${fmtCell(col(v.DEN), doc.national.denominator_sum, d)}）` : ""}。`,
+    `指標：${c.name}。集計単位：${v.unitWord}。値の列：${col(v.V).label}（${doc.measure.label}、${o.unit || ""}）。計算日 ${doc.generated_at.slice(0, 10)}、指標カード v${doc.card_version}。`,
+    `${v.refLabel}：${fmt(v.ref, d)}${v.NUM !== null && v.DEN !== null && doc.national?.numerator_sum != null ? `（${col(v.NUM).label}の合計 ${fmtCell(col(v.NUM), doc.national.numerator_sum, d)}、${col(v.DEN).label}の合計 ${fmtCell(col(v.DEN), doc.national.denominator_sum, d)}）` : ""}。`,
     `全国の${v.unitWord}ごとの値：${doc.summary.n}件、中央値 ${fmt(doc.summary.median, d)}、最小 ${fmt(doc.summary.min, d)}、最大 ${fmt(doc.summary.max, d)}、25パーセント点 ${fmt(doc.summary.p25, d)}、75パーセント点 ${fmt(doc.summary.p75, d)}。`,
   ];
   parts.push(...mentionedRows(q, v));
@@ -827,7 +868,7 @@ function resultItem(q) {
   } else {
     parts.push(`表示中：全国（都道府県ごと）。都道府県ごとの表${note}：\n` + [["都道府県", v.pooled ? "都道府県計" : "", `${v.unitWord}の数`, "中央値"].filter(Boolean).join("\t"), ...list.map(({ s }) => [s.name, ...(v.pooled ? [fmt(s.pooled, d)] : []), s.n, fmt(s.median, d)].join("\t"))].join("\n"));
   }
-  return { id: `result:${c.id}`, kind: "result", title: `${c.name}の結果（${v.region}）`, href: `#ind-${toHash(c.id)}${viewQuery(RS)}`, text: parts.join("\n") };
+  return { id: `result:${c.id}`, kind: "result", title: `${c.name}の結果（${v.unitWord}・${v.region}）`, href: `#ind-${toHash(c.id)}${rsQuery()}`, text: parts.join("\n") };
 }
 
 function viewDatasets() {
@@ -876,6 +917,17 @@ function route() {
   if (!CAT) return;
   const [h, qs] = (decodeURIComponent(location.hash.slice(1)) || "indicators").split("?");
   RS = null;
+  if (h.startsWith("ind-") && !fromHash(h.slice(4), CAT.indicators)) {
+    // 以前の指標id（構想区域版など）へのリンクは、まとめた指標の単位に読み替える（指標カードの formerly）
+    const f = Object.entries(CAT.formerly || {}).find(([k]) => toHash(k) === h.slice(4));
+    if (f) {
+      const q2 = new URLSearchParams(qs || "");
+      const units = CAT.results?.[f[1].id]?.units || unitsOf(CAT.indicators.find((x) => x.id === f[1].id));
+      if (f[1].unit && !q2.has("u") && f[1].unit !== units[0]) q2.set("u", f[1].unit);
+      history.replaceState(null, "", `#ind-${toHash(f[1].id)}${q2.toString() ? "?" + q2.toString().replace(/%2C/g, ",") : ""}`);
+      return route();
+    }
+  }
   if (h.startsWith("ind-")) { const c = fromHash(h.slice(4), CAT.indicators); if (c) { setFocus(c.id, false); const done = viewIndicator(c, new URLSearchParams(qs || "")); window.scrollTo(0, 0); return done; } }
   if (h.startsWith("ds-")) { const d = fromHash(h.slice(3), CAT.datasets); if (d) { viewDataset(d); return window.scrollTo(0, 0); } }
   if (h === "datasets") return viewDatasets();
@@ -921,7 +973,7 @@ const SUG_DEFAULT = ["回復期病床の割合の分母から休棟中の病床�
 const SUG_CARD = ["この指標の意図を短く説明して", "なぜこの分母を選んだの？", "この指標から言えないことは？", "代わりに使える指標は？"];
 const SUG_RES = ["表示中の結果で、値が特に低い地域はどこ？", "この結果を読むときの注意点は？", "なぜこの分母を選んだの？"];
 // 表示の切り替えはAIを使わずにできる。説明の文は、AIの設定がないときの案内にも使う
-const HELP_VIEW = "表示は、都道府県名（例：熊本県）、「全国」、市区町村名・構想区域名、並べ方（値の小さい順・大きい順・コード順）で切り替えられます。指標の名前を入れると、その指標に移ります。";
+const HELP_VIEW = "表示は、都道府県名（例：熊本県）、「全国」、市区町村名・構想区域名、並べ方（値の小さい順・大きい順・コード順）、単位（例：二次医療圏ごとに、医療機関ごとに）、値の種類（実数で、人口あたりで）で切り替えられます。指標の名前を入れると、その指標に移ります。";
 let focusId = null, busy = false, sample = null, settings = {};
 const hist = [];
 try { settings = JSON.parse(localStorage.getItem("chiiki-od-chat") || "{}"); } catch (_) { settings = {}; }
@@ -1074,14 +1126,43 @@ async function docOf(id) {
   try { RES[id] ||= await getFile(meta.path).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }); } catch (_) { return null; }
   return RES[id];
 }
+// 地域名を照合する単位：依頼にある単位、なければ表示中の単位（同じ指標のとき）か初期表示の単位。
+// 単位を指定せずに、その単位にない地域名（構想区域の表示中に市町村名など）を書いたときは、その名前のある単位に切り替える
 async function resolveFor(p, id) {
-  const doc = await docOf(id), c = CAT.indicators.find((x) => x.id === id);
-  return { p, target: id, doc, c, r: ChiikiCommand.resolve(p, doc ? areasOf(doc) : [], c?.unit_of_analysis) };
+  const full = await docOf(id), c = CAT.indicators.find((x) => x.id === id);
+  if (!full?.views) return { p, target: id, doc: null, c, r: ChiikiCommand.resolve(p, [], null) };
+  const same = RS?.c.id === id;
+  const wanted = p.unit && full.views[p.unit] ? p.unit : null;
+  let unit = wanted || (same ? RS.unit : full.units[0]);
+  let r = ChiikiCommand.resolve(p, areasOf(viewOf(full, unit)), unit);
+  if (!wanted && !r.areas.length) {
+    for (const u of unitList(full.units).filter((x) => x !== unit && x !== "facility")) {
+      const r2 = ChiikiCommand.resolve(p, areasOf(viewOf(full, u)), u);
+      if (r2.areas.length) { unit = u; r = r2; break; }
+    }
+  }
+  const kind = p.measure && full.views[unit].measures.some((m) => m.kind === p.measure) ? p.measure : same ? RS.measure : null;
+  return { p, target: id, doc: viewOf(full, unit, kind), full, c, unit, r };
 }
 async function readView(q) {
   if (!window.ChiikiCommand) return { r: { display: false } };
   const cur = currentInd();
   const p = ChiikiCommand.parse(q, { prefectures: CAT.prefectures, indicators: withResults().map((c) => ({ id: c.id, name: c.name })), current: cur });
+  // 単位の指定（「構想区域ごとの…」）があって、指標が決まらないか、決まった指標にその単位がないときは、
+  // その単位を持つ指標の中から選び直す。単位をまとめた指標の名前は短い（「病院数」）ので、一致する2文字組は2つからでよい
+  const curC = CAT.indicators.find((c) => c.id === cur);
+  if (p.unit && (!p.indicator || !unitsOf(CAT.indicators.find((c) => c.id === p.indicator)).includes(p.unit))) {
+    const pool = withResults().filter((c) => unitsOf(c).includes(p.unit));
+    const curOk = !!curC && unitsOf(curC).includes(p.unit);
+    const p2 = ChiikiCommand.parse(q, { prefectures: CAT.prefectures, indicators: pool.map((c) => ({ id: c.id, name: c.name })), current: curOk ? cur : null, min: 2 });
+    if (p2.indicator) { p.indicator = p2.indicator; p.ties = []; }
+    else if (p2.ties.length && !p.indicator) p.ties = p2.ties;
+  }
+  // 指標の候補が複数でも、依頼にある単位（「構想区域ごとの…」）を持つ指標が1つだけなら、それにする
+  if (!p.indicator && p.ties.length > 1 && p.unit) {
+    const fit = p.ties.filter((id) => unitsOf(CAT.indicators.find((c) => c.id === id)).includes(p.unit));
+    if (fit.length === 1) p.indicator = fit[0]; else if (fit.length) p.ties = fit;
+  }
   const target = p.indicator || (p.ties.length ? null : cur);
   if (target) return resolveFor(p, target);
   return { p, target: null, doc: null, c: null, r: ChiikiCommand.resolve(p, [], null) };
@@ -1113,24 +1194,36 @@ async function runView(q, view, el, entry) {
   // 同じ名前の地域が別の都道府県にある（府中市、各県の「県南」など）
   if (new Set(areas.map((x) => x.code.slice(0, 2))).size > 1) {
     entry.content = "（サイトの操作）同じ名前の地域が複数あるため、候補を示した。";
-    return choose(el, "どの地域ですか？", areas.slice(0, 12).map((x) => ({ label: `${x.name}（${CAT.prefectures[x.code.slice(0, 2)] || x.code.slice(0, 2)}）`, run: () => finishView(el, entry, { indicator: id, pref: x.code.slice(0, 2), sort: p.sort, hl: [x.code] }, "rule") })));
+    return choose(el, "どの地域ですか？", areas.slice(0, 12).map((x) => ({ label: `${x.name}（${CAT.prefectures[x.code.slice(0, 2)] || x.code.slice(0, 2)}）`, run: () => finishView(el, entry, { indicator: id, unit: view.unit, measure: view.doc.measure.kind, pref: x.code.slice(0, 2), sort: p.sort, hl: [x.code] }, "rule") })));
   }
   if (!areas.length && r.prefs.length > 1) {
     entry.content = "（サイトの操作）都道府県が複数あるため、候補を示した。";
-    return choose(el, "一度に表示できる都道府県は1つです。どれを出しますか？", r.prefs.map((k) => ({ label: CAT.prefectures[k], run: () => finishView(el, entry, { indicator: id, pref: k, sort: p.sort, hl: [] }, "rule") })));
+    return choose(el, "一度に表示できる都道府県は1つです。どれを出しますか？", r.prefs.map((k) => ({ label: CAT.prefectures[k], run: () => finishView(el, entry, { indicator: id, unit: view.unit, measure: view.doc.measure.kind, pref: k, sort: p.sort, hl: [] }, "rule") })));
   }
   const same = RS?.c.id === id;
-  if (same && r.pref === undefined && !p.sort && !areas.length) {
+  const unit = view.unit, measure = view.doc.measure.kind;
+  const changes = !same || unit !== RS.unit || measure !== RS.measure;
+  if (same && r.pref === undefined && !p.sort && !areas.length && !changes && p.unit && !unitsOf(c).includes(p.unit)) {
+    el.innerHTML = `<p>この指標は${esc(unitsText(c))}ごとの値です。${esc(UNIT[p.unit] || p.unit)}ごとの値はありません。</p>`;
+    entry.content = "（サイトの操作）その単位の値がないことを伝えた。";
+    return {};
+  }
+  if (same && r.pref === undefined && !p.sort && !areas.length && !changes) {
     // 何に切り替えるか読み取れない（「くまもと」「九州」など）
     if (ready()) return aiView(q, el, entry);
     el.innerHTML = `<p>どの地域や並べ方に切り替えるか、読み取れませんでした。</p><p class="note">${esc(HELP_VIEW)}</p>`;
     entry.content = "（サイトの操作）表示の指定を読み取れなかった。";
     return {};
   }
-  const note = c.unit_of_analysis !== "municipality" && !areas.length && /[市町村](の|を|で|に|は|だけ|$)/.test(p.text) ? `この指標は${UNIT[c.unit_of_analysis] || "地域"}ごとの値のため、市区町村は選べません。都道府県の表示にしました。` : "";
+  const units = unitsOf(c);
+  const note = [
+    p.unit && !units.includes(p.unit) ? `この指標は${units.map((u) => UNIT[u] || u).join("・")}ごとの値です（${UNIT[p.unit] || p.unit}ごとの値はありません）。` : "",
+    p.measure && measure !== p.measure ? "この指標には、その値の種類はありません。" : "",
+    !units.includes("municipality") && !areas.length && /[市町村](の|を|で|に|は|だけ|$)/.test(p.text) ? `この指標は${units.map((u) => UNIT[u] || u).join("・")}ごとの値のため、市区町村は選べません。都道府県の表示にしました。` : "",
+  ].filter(Boolean).join("");
   return finishView(el, entry, {
-    indicator: id,
-    pref: r.pref !== undefined ? r.pref : same ? RS.pref : "",
+    indicator: id, unit, measure,
+    pref: r.pref !== undefined ? r.pref : same && unit === RS.unit ? RS.pref : same && RS.pref && view.doc.by_pref[RS.pref] ? RS.pref : "",
     sort: p.sort || (same ? RS.sort : "desc"),
     hl: areas.map((x) => x.code),
   }, "rule", note);
@@ -1140,12 +1233,14 @@ async function aiView(q, el, entry) {
   el.innerHTML = `<p class="dots">表示の指定を読み取っています</p>`;
   const inds = withResults(), cur = RS;
   const prompt = `あなたは「地域医療構想 オープンデータ指標カタログ」の表示を切り替える係です。利用者の依頼から、表示の指定だけを1行のJSONで返してください。説明の文や数値は書かないでください。
-選べる指標（id：名前）：
-${inds.map((c) => `- ${c.id}：${c.name}`).join("\n")}
+選べる指標（id：名前［選べる集計単位］）：
+${inds.map((c) => `- ${c.id}：${c.name}［${unitsOf(c).join(", ")}］`).join("\n")}
+集計単位：municipality（市区町村）、secondary_medical_area（二次医療圏）、koso_kuiki（構想区域）、prefecture（都道府県）、facility（医療機関）
+値の種類：rate（人口あたり・割合）、count（実数）
 選べる地域：全国は ""、都道府県は2桁のコード（${Object.entries(CAT.prefectures).map(([k, n]) => `${k} ${n}`).join("、")}）
 並べ方：desc（値の大きい順）、asc（値の小さい順）、code（コード順）
-いまの表示：${cur ? `指標 ${cur.c.id}、地域 "${cur.pref}"、並べ方 ${cur.sort}` : "指標のページではない"}
-返す形：{"indicator": "指標のid（変えないなら null）", "pref": "地域（変えないなら null）", "sort": "並べ方（変えないなら null）"}
+いまの表示：${cur ? `指標 ${cur.c.id}、単位 ${cur.unit}、値の種類 ${cur.measure}、地域 "${cur.pref}"、並べ方 ${cur.sort}` : "指標のページではない"}
+返す形：{"indicator": "指標のid（変えないなら null）", "unit": "集計単位（変えないなら null）", "measure": "値の種類（変えないなら null）", "pref": "地域（変えないなら null）", "sort": "並べ方（変えないなら null）"}
 一度に表示できる都道府県は1つです。できない依頼（複数の都道府県を並べる、ほかのサイトの表示など）には {"unsupported": "できない理由（30字以内）"} を返してください。
 依頼：${q}`;
   let j = null;
@@ -1159,13 +1254,20 @@ ${inds.map((c) => `- ${c.id}：${c.name}`).join("\n")}
   const pr = j.pref === "" ? "" : j.pref == null ? null : String(j.pref).padStart(2, "0");
   const pref = pr === "" || CAT.prefectures[pr] ? pr : same ? RS.pref : "";
   const sort = SORTS[j.sort] ? j.sort : same ? RS.sort : "desc";
-  if (same && pref === RS.pref && sort === RS.sort) return fail("いまの表示から変えるところが見つかりませんでした。");
-  return finishView(el, entry, { indicator: id, pref, sort, hl: [] }, "ai");
+  const full = await docOf(id);
+  if (!full?.views) return fail("結果を読み込めませんでした。");
+  const unit = full.views[j.unit] ? j.unit : same ? RS.unit : full.units[0];
+  const measure = full.views[unit].measures.some((m) => m.kind === j.measure) ? j.measure : same ? RS.measure : null;
+  const kind = viewOf(full, unit, measure).measure.kind;
+  if (same && pref === RS.pref && sort === RS.sort && unit === RS.unit && kind === RS.measure) return fail("いまの表示から変えるところが見つかりませんでした。");
+  return finishView(el, entry, { indicator: id, unit, measure: kind, pref, sort, hl: [] }, "ai");
 }
 
 async function applyView(v) {
-  if (RS && RS.c.id === v.indicator && $("res")) return setResultState({ pref: v.pref, sort: v.sort, hl: v.hl }, { chat: true });
-  history.pushState(null, "", `#ind-${toHash(v.indicator)}${viewQuery(v)}`);
+  if (RS && RS.c.id === v.indicator && $("res")) return setResultState({ unit: v.unit, measure: v.measure, pref: v.pref, sort: v.sort, hl: v.hl }, { chat: true });
+  const full = RES[v.indicator];
+  const units = full?.units, kinds = full?.views?.[v.unit]?.measures.map((m) => m.kind);
+  history.pushState(null, "", `#ind-${toHash(v.indicator)}${viewQuery(v, units, kinds)}`);
   await route();
   scrollToResult();
 }
@@ -1174,12 +1276,13 @@ async function finishView(el, entry, v, how, note) {
   v.sort ||= "desc";
   v.hl = (v.hl || []).filter((h) => h.slice(0, 2) === v.pref);
   await applyView(v);
-  const names = v.hl.map((h) => areasOf(RES[v.indicator]).find((a) => a.code === h)?.name).filter(Boolean);
+  const shown = viewOf(RES[v.indicator], v.unit, v.measure);
+  const names = v.hl.map((h) => areasOf(shown).find((a) => a.code === h)?.name).filter(Boolean);
   const region = v.pref ? CAT.prefectures[v.pref] : "全国（都道府県ごと）";
-  const desc = `${indName(v.indicator)}／${region}／${SORTS[v.sort]}${names.length ? `／${names.join("・")}を強調` : ""}`;
+  const desc = `${indName(v.indicator)}／${UNIT[shown.unit] || shown.unit}ごと・${shown.measure.label}／${region}／${SORTS[v.sort]}${names.length ? `／${names.join("・")}を強調` : ""}`;
   el.className = "m a sys";
   el.innerHTML = `<p>表示を切り替えました：<strong>${esc(desc)}</strong></p>${note ? `<p>${esc(note)}</p>` : ""}
-  <p class="note">${how === "ai" ? "AIが返した表示の指定（指標・地域・並べ方）だけを使って、サイトが切り替えました。" : "依頼の言葉をサイトが読み取って切り替えました（AIは使っていません）。"}値は「結果を見る」の表とグラフで確かめてください。</p>
+  <p class="note">${how === "ai" ? "AIが返した表示の指定（指標・単位・値の種類・地域・並べ方）だけを使って、サイトが切り替えました。" : "依頼の言葉をサイトが読み取って切り替えました（AIは使っていません）。"}値は「結果を見る」の表とグラフで確かめてください。</p>
   <div class="src"><button type="button" class="go">結果を見る</button></div>`;
   el.querySelector(".go").addEventListener("click", scrollToResult);
   entry.content = `（サイトの操作）表示を「${desc}」に切り替えた。`;

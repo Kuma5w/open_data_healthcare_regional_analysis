@@ -40,11 +40,19 @@
     "hidden_from_site": {
       "type": "object",
       "description": "サイト（カタログ・結果を見る・質問窓口）に一時的に出さない指標に付ける。カードとスクリプトはリポジトリに残り、この欄を消すと元に戻る",
-      "required": ["reason"],
+      "required": [
+        "reason"
+      ],
       "additionalProperties": false,
       "properties": {
-        "reason": {"type": "string", "description": "出さない理由（例：作成者の確認待ち）"},
-        "since": {"type": "string", "description": "出さなくなった日（YYYY-MM-DD）"}
+        "reason": {
+          "type": "string",
+          "description": "出さない理由（例：作成者の確認待ち）"
+        },
+        "since": {
+          "type": "string",
+          "description": "出さなくなった日（YYYY-MM-DD）"
+        }
       }
     },
     "name": {
@@ -63,7 +71,8 @@
         "prefecture",
         "facility",
         "ward_unit"
-      ]
+      ],
+      "description": "集計単位。output.units で複数の単位を切り替えられるときは、初期表示の単位（output.units の先頭）"
     },
     "unit_note": {
       "type": "string"
@@ -168,11 +177,11 @@
       "properties": {
         "area_code": {
           "type": "string",
-          "description": "地域コードの列。先頭2桁が都道府県コードであること"
+          "description": "地域コードの列。先頭2桁が都道府県コードであること。output.units を書くときは area_code"
         },
         "area_name": {
           "type": "string",
-          "description": "地域名の列"
+          "description": "地域名の列。output.units を書くときは area_name"
         },
         "value": {
           "type": "string",
@@ -205,26 +214,9 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "name",
-              "label"
-            ],
-            "properties": {
-              "name": {
-                "type": "string",
-                "description": "計算スクリプトが返す表の列名"
-              },
-              "label": {
-                "type": "string",
-                "description": "サイトとCSVで使う日本語の見出し"
-              },
-              "unit": {
-                "type": "string"
-              }
-            }
-          }
+            "$ref": "#/$defs/column"
+          },
+          "description": "計算結果の列。output.units を書くときは、どの単位にも共通する列（area_code・area_name を先頭に）"
         },
         "time": {
           "type": "string",
@@ -232,8 +224,81 @@
         },
         "time_stat": {
           "type": "string",
-          "enum": ["pooled", "median", "mean"],
+          "enum": [
+            "pooled",
+            "median",
+            "mean"
+          ],
           "description": "推移のグラフで全国・都道府県の線に使う値（計・中央値・平均）。省略すると、分子・分母があれば計、なければ中央値"
+        },
+        "units": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "municipality",
+              "designated_city_ward",
+              "secondary_medical_area",
+              "koso_kuiki",
+              "prefecture",
+              "facility",
+              "ward_unit"
+            ]
+          },
+          "description": "サイトで切り替えられる集計単位。先頭が初期表示で、unit_of_analysis と同じにする。書くと、計算スクリプトの compute は引数 unit を受け取り、どの単位でも列 area_code・area_name と output.columns の列を返す"
+        },
+        "unit_columns": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "municipality",
+              "designated_city_ward",
+              "secondary_medical_area",
+              "koso_kuiki",
+              "prefecture",
+              "facility",
+              "ward_unit"
+            ]
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/column"
+            }
+          },
+          "description": "特定の単位だけにある列（例：医療機関単位の所在地の列）。area_name のすぐ後ろに入る"
+        },
+        "measures": {
+          "type": "array",
+          "minItems": 1,
+          "description": "地図・グラフで切り替える値の種類。先頭が初期表示。省略すると、value（分子・分母があれば率）と numerator（実数）",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "column",
+              "kind"
+            ],
+            "properties": {
+              "column": {
+                "type": "string",
+                "description": "output.columns の列名"
+              },
+              "kind": {
+                "enum": [
+                  "rate",
+                  "count",
+                  "value"
+                ],
+                "description": "rate：分子・分母の比（都道府県計・全国計は分子と分母をそれぞれ合計して計算）。count：実数（計は合計）。value：そのほかの値（計を出さず中央値）"
+              },
+              "label": {
+                "type": "string",
+                "description": "切り替えのボタンの名前（省略すると、rate は「人口あたり」か「割合」、count は「実数」）"
+              }
+            }
+          }
         }
       }
     },
@@ -260,6 +325,34 @@
     },
     "updated": {
       "type": "string"
+    },
+    "formerly": {
+      "type": "array",
+      "description": "以前は別の指標だったid。サイトの古いリンク（#ind-<旧id>）を、このカードの指定の単位に読み替える",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "unit": {
+            "enum": [
+              "municipality",
+              "designated_city_ward",
+              "secondary_medical_area",
+              "koso_kuiki",
+              "prefecture",
+              "facility",
+              "ward_unit"
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -285,6 +378,27 @@
         "filter": {
           "type": "string",
           "description": "対象の絞り込み条件（あれば）"
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "label"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "計算スクリプトが返す表の列名"
+        },
+        "label": {
+          "type": "string",
+          "description": "サイトとCSVで使う日本語の見出し"
+        },
+        "unit": {
+          "type": "string"
         }
       }
     }

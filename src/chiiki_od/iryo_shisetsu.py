@@ -195,17 +195,16 @@ def per_population(
     ward_level: bool = False,
     zero_word: str = "施設",
 ) -> tuple[pd.DataFrame, list[str]]:
-    """人口10万人あたりの施設数・病床数（unit は "municipality" か "koso_kuiki"）。分母は総人口。"""
+    """人口10万人あたりの施設数・病床数。分母は総人口。
+
+    unit は集計単位（municipality・secondary_medical_area・koso_kuiki・prefecture）。
+    地域の列は area_code・area_name（chiiki_od.areas.rate_by_unit）。
+    """
     from . import areas
 
     counts = facilities[["municipality_code", *count_cols]].rename(columns={"municipality_code": "code5"})
-    if unit == "koso_kuiki":
-        res, notes = areas.rate_by_koso(counts, population, count_cols, "pop_total", value_col, 100_000, digits)
-        zero_label = "構想区域"
-    else:
-        res, notes = areas.rate_by_municipality(
-            counts, population, count_cols, "pop_total", value_col, 100_000, digits, ward_level=ward_level
-        )
-        zero_label = "市区町村"
+    res, notes = areas.rate_by_unit(
+        counts, population, count_cols, "pop_total", value_col, 100_000, digits, unit, ward_level=ward_level
+    )
     zero = int((res[count_cols[0]] == 0).sum())
-    return res, notes + [f"{zero_word}が0の{zero_label} {zero} 件"]
+    return res, notes + [f"{zero_word}が0の{areas.UNIT_WORDS[unit]} {zero} 件"]

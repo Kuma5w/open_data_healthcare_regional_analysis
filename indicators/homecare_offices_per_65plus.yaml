@@ -1,12 +1,13 @@
 id: homecare_offices_per_65plus
-version: 0.2.1
+version: 0.3.0
 status: draft
 name: 65歳以上人口1万人あたり訪問介護事業所数
-short_description: 高齢者人口に対する訪問介護の拠点の多さを、市区町村ごとに同じ方法で比べる入口の指標
+short_description: 高齢者人口に対する訪問介護の拠点の多さを、市区町村・二次医療圏・構想区域ごとに同じ方法で比べる入口の指標
 unit_of_analysis: municipality
 unit_note: >
-  政令指定都市は市単位に集約する（介護保険の保険者が市であり、介護保険事業計画も市単位で立てるため）。
-  区単位で見たいときは --ward-level で出力できる。
+  市区町村・二次医療圏・構想区域・都道府県を切り替えて見られる（初期表示は市区町村）。
+  市区町村の単位では、政令指定都市は市単位に集約する（介護保険の保険者が市であり、介護保険事業計画も市単位で立てるため）。区単位で見たいときは --ward-level で出力できる。
+  二次医療圏・構想区域・都道府県の値は、区単位の事業所数と人口を reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）でまとめたもの。
 
 numerator:
   description: 訪問介護事業所数（事業所番号で重複を除いた件数。都道府県コードの行は除外）
@@ -45,6 +46,7 @@ caveats:
   - 人口の少ない町村では値が不安定。地図にするときは人口規模を併記するか、平滑化（経験ベイズ推定など）を検討する。
   - 休止中の事業所が含まれるかどうかは未確認。
   - 市町村合併をまたぐ年の比較では、reference/ の対応表で現在のコードに揃える。
+  - 二次医療圏・構想区域は令和7年度病床機能報告の構想区域マスタによる（二次医療圏330、構想区域339）。両者が違うのは秋田県と三重県だけで、ほかの都道府県では同じ値になる。
 
 alternatives:
   - id: homecare_offices_per_75plus
@@ -62,8 +64,9 @@ authors:
 script: indicators/homecare_offices_per_65plus.py
 
 output:
-  area_code: municipality_code5
-  area_name: municipality_name
+  units: [municipality, secondary_medical_area, koso_kuiki, prefecture]
+  area_code: area_code
+  area_name: area_name
   value: offices_per_10k_65plus
   numerator: offices
   denominator: pop_65plus
@@ -71,8 +74,8 @@ output:
   digits: 3
   unit: 事業所／65歳以上人口1万人
   columns:
-    - {name: municipality_code5, label: 市区町村コード}
-    - {name: municipality_name, label: 市区町村名}
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
     - {name: offices, label: 訪問介護事業所数, unit: 事業所}
     - {name: pop_65plus, label: 65歳以上人口, unit: 人}
     - {name: offices_per_10k_65plus, label: 65歳以上人口1万人あたり事業所数, unit: 事業所／1万人}
@@ -84,4 +87,4 @@ references:
     url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
 
 created: "2026-11-26"
-updated: "2026-11-26"  # 0.2.1: コード列の説明を公表ページの注記に合わせた（0.2.0: 65歳以上人口が0の市区町村を除外）
+updated: "2026-11-30"  # 二次医療圏・構想区域・都道府県に切り替えられるようにした

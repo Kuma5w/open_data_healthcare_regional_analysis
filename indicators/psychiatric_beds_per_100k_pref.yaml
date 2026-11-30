@@ -39,8 +39,8 @@ caveats:
   - 人口は住民基本台帳（2026年1月1日）の総数。調査の時点（2025年6月30日）と半年ずれる。ほかの人口あたりの指標とそろえた。
 
 alternatives:
-  - id: psychiatric_beds_per_100k_koso
-    reason: 構想区域ごとに見る（医療施設調査の市区町村別の精神病床数をまとめる）
+  - id: psychiatric_beds_per_100k
+    reason: 構想区域・二次医療圏・市区町村ごとに見る（医療施設調査の市区町村別の精神病床数をまとめる）
   - id: psychiatric_inpatients_per_100k_pref
     reason: 病床ではなく、在院患者の数で見る
   - id: psychiatric_bed_occupancy_pref

@@ -307,11 +307,8 @@ FUNCTIONS = {"高度急性期": "high_acute", "急性期": "acute", "回復期":
 CLOSED_PREFIX = "休棟中"
 
 
-def beds_by_koso_function(wards: pd.DataFrame, function_col: str = "w016") -> tuple[pd.DataFrame, list[str]]:
-    """病棟票から、構想区域ごと・医療機能ごとの許可病床数（一般 w019 ＋ 療養 w023）を出す。
-
-    休棟中の病棟は beds_closed にまとめ、稼働中の4機能の合計（beds_active）には含めない。
-    """
+def _classify(wards: pd.DataFrame, function_col: str) -> tuple[pd.DataFrame, list[str]]:
+    """病棟ごとの許可病床数（一般 w019 ＋ 療養 w023）と医療機能（列 beds・fn）。4機能・休棟中以外の病棟は除く。"""
     notes = []
     w = wards.copy()
     na = w["w019"].isna() | w["w023"].isna()
@@ -324,8 +321,10 @@ def beds_by_koso_function(wards: pd.DataFrame, function_col: str = "w016") -> tu
     other = w["fn"].isna()
     if other.any():
         notes.append(f"医療機能が4機能・休棟中以外の病棟 {int(other.sum())} 件（{', '.join(func[other].dropna().unique()[:3])}）は除外")
-    w = w[~other]
-    keys = ["pref_code", "koso_kuiki_code", "koso_kuiki_name"]
+    return w[~other], notes
+
+
+def _pivot(w: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
     t = w.pivot_table(index=keys, columns="fn", values="beds", aggfunc="sum", fill_value=0).reset_index()
     for f in [*FUNCTIONS.values(), "closed"]:
         if f not in t.columns:
@@ -333,4 +332,73 @@ def beds_by_koso_function(wards: pd.DataFrame, function_col: str = "w016") -> tu
     t = t.rename(columns={f: f"beds_{f}" for f in [*FUNCTIONS.values(), "closed"]})
     t["beds_active"] = t[[f"beds_{f}" for f in FUNCTIONS.values()]].sum(axis=1)
     t.columns.name = None
-    return t, notes
+    return t
+
+
+def beds_by_koso_function(wards: pd.DataFrame, function_col: str = "w016") -> tuple[pd.DataFrame, list[str]]:
+    """病棟票から、構想区域ごと・医療機能ごとの許可病床数（一般 w019 ＋ 療養 w023）を出す。
+
+    休棟中の病棟は beds_closed にまとめ、稼働中の4機能の合計（beds_active）には含めない。
+    """
+    w, notes = _classify(wards, function_col)
+    return _pivot(w, ["pref_code", "koso_kuiki_code", "koso_kuiki_name"]), notes
+
+
+# 医療機関単位の表で、病床の列の前に置く所在地の列
+FACILITY_COLUMNS = ["od_facility_code", "medical_code_ika", "secondary_area_name", "koso_kuiki_name", "municipality_name"]
+
+
+def beds_by_function(
+    wards: pd.DataFrame, unit: str, function_col: str = "w016"
+) -> tuple[pd.DataFrame, list[str]]:
+    """病棟票から、集計単位ごと・医療機能ごとの許可病床数を出す（地域の列は area_code・area_name）。
+
+    unit：
+      facility                医療機関（area_code は「都道府県コード-オープンデータ医療機関コード」、area_name は医療機関名。
+                              所在地の列 FACILITY_COLUMNS も付ける）
+      municipality            医療機関の所在地の市区町村（政令市は市にまとめる）
+      secondary_medical_area  病棟票の二次医療圏コード（医療機関が報告したもの）
+      koso_kuiki              病棟票の構想区域コード（医療機関が報告したもの）
+      prefecture              都道府県
+    病棟のない地域は行がない（人口あたりの値にするときは、人口の表と結合して0にする）。
+    """
+    from . import areas, codes
+
+    w, notes = _classify(wards, function_col)
+    if unit == "facility":
+        info = (w.drop_duplicates("od_facility_code")
+                .set_index("od_facility_code")[["pref_code", "facility_name", *FACILITY_COLUMNS[1:]]])
+        t = _pivot(w, ["od_facility_code"]).merge(info, left_on="od_facility_code", right_index=True, how="left")
+        t["area_code"] = t["pref_code"] + "-" + t["od_facility_code"].astype(str)
+        t["area_name"] = t["facility_name"]
+        lead = ["area_code", "area_name", *FACILITY_COLUMNS]
+    else:
+        if unit == "municipality":
+            code5 = w["municipality_code"].map(areas.safe_code5)
+            if (n := int(code5.isna().sum())):
+                notes.append(f"市区町村コードが読めない病棟 {n} 件は除外")
+            w = w.assign(area_code=code5.map(lambda c: codes.ward_to_city(c) if c else None)).dropna(subset=["area_code"])
+            cities = codes.designated_cities()
+            names = w.drop_duplicates("area_code").set_index("area_code")["municipality_name"].to_dict()
+            name_of = lambda c: cities.get(c) or names.get(c)  # noqa: E731
+        elif unit == "secondary_medical_area":
+            w = w.assign(area_code=w["secondary_area_code"])
+            names = w.drop_duplicates("area_code").set_index("area_code")["secondary_area_name"].to_dict()
+            name_of = names.get
+        elif unit == "koso_kuiki":
+            w = w.assign(area_code=w["koso_kuiki_code"])
+            names = w.drop_duplicates("area_code").set_index("area_code")["koso_kuiki_name"].to_dict()
+            name_of = names.get
+        elif unit == "prefecture":
+            w = w.assign(area_code=w["pref_code"])
+            name_of = codes.PREFECTURES.get
+        else:
+            raise ValueError(f"集計単位 {unit!r} には対応していません")
+        t = _pivot(w, ["area_code"])
+        t.insert(1, "area_name", t["area_code"].map(name_of))
+        lead = ["area_code", "area_name"]
+    cols = [f"beds_{f}" for f in FUNCTIONS.values()]
+    t = t[[*lead, *cols, "beds_active", "beds_closed"]]
+    for c in [*cols, "beds_active", "beds_closed"]:
+        t[c] = t[c].astype("Int64")
+    return t.sort_values("area_code").reset_index(drop=True), notes

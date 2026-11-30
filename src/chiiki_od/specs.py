@@ -64,6 +64,38 @@ def on_site(card: dict) -> bool:
     return not card.get("hidden_from_site")
 
 
+def units(card: dict) -> list[str]:
+    """サイトで切り替えられる集計単位（先頭が初期表示）。output.units がなければ unit_of_analysis だけ。"""
+    return list((card.get("output") or {}).get("units") or [card["unit_of_analysis"]])
+
+
+def multi_unit(card: dict) -> bool:
+    """output.units を書いたカードか（計算スクリプトの compute が引数 unit を受け取る）。"""
+    return bool((card.get("output") or {}).get("units"))
+
+
+def _unit_errors(c: dict, where: str) -> list[str]:
+    """output.units・unit_columns・measures の食い違い。"""
+    out = c.get("output") or {}
+    errs = []
+    names = {col["name"] for col in out.get("columns", [])}
+    if out.get("units"):
+        if out["units"][0] != c.get("unit_of_analysis"):
+            errs.append(f"{where}: output.units の先頭（{out['units'][0]}）を unit_of_analysis と同じにしてください")
+        if out.get("area_code") != "area_code" or out.get("area_name") != "area_name":
+            errs.append(f"{where}: output.units を書くときは、地域の列を area_code・area_name にしてください")
+    for u in out.get("unit_columns") or {}:
+        if u not in units(c):
+            errs.append(f"{where}: output.unit_columns の {u} が output.units にありません")
+    extra = {col["name"] for cols in (out.get("unit_columns") or {}).values() for col in cols}
+    for m in out.get("measures") or []:
+        if m["column"] not in names | extra:
+            errs.append(f"{where}: output.measures の列 {m['column']} が output.columns にありません")
+        if m["kind"] == "rate" and not (out.get("numerator") and out.get("denominator") and out.get("scale")):
+            errs.append(f"{where}: output.measures の rate には output.numerator・denominator・scale が要ります")
+    return errs
+
+
 @dataclass
 class CheckResult:
     errors: list[str] = field(default_factory=list)
@@ -88,10 +120,20 @@ def check_all() -> CheckResult:
         dataset_ids.add(p.stem)
 
     card_ids = {p.stem for p in card_files()}
+    former: dict[str, str] = {}
     for p in card_files():
         c = _load_yaml(p)
         where = f"indicators/{p.name}"
         res.errors += _schema_errors(c, "indicator_card.schema.json", where)
+        res.errors += _unit_errors(c, where)
+        for f in c.get("formerly") or []:
+            if f["id"] in card_ids:
+                res.errors.append(f"{where}: formerly の {f['id']} は、いまもある指標のidです")
+            elif f["id"] in former:
+                res.errors.append(f"{where}: formerly の {f['id']} は indicators/{former[f['id']]}.yaml にもあります")
+            former[f["id"]] = p.stem
+            if f.get("unit") and f["unit"] not in units(c):
+                res.errors.append(f"{where}: formerly の単位 {f['unit']} が output.units にありません")
         if c.get("id") != p.stem:
             res.errors.append(f"{where}: id ({c.get('id')}) がファイル名と一致しません")
         script = c.get("script")

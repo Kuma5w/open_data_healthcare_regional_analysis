@@ -3,6 +3,7 @@
 指標スクリプトの約束
 - load_inputs(sample: bool) -> dict[str, DataFrame]  入力データを読む
 - compute(**inputs, **options) -> (DataFrame, list[str])  結果の表と、注記（除外件数など）を返す
+  指標カードに output.units があれば、compute は引数 unit（集計単位）を受け取り、地域の列を area_code・area_name にする
 数値はこの compute だけが作る。チャットボットやボタン出力も、この関数を呼ぶ。
 """
 
@@ -46,7 +47,9 @@ def run(card_id: str, sample: bool = False, **options) -> tuple[pd.DataFrame, li
     result, notes, options = execute(card_id, sample=sample, **options)
 
     paths.OUTPUTS.mkdir(parents=True, exist_ok=True)
-    stem = card_id + ("_sample" if sample else "") + "".join(f"_{k}" for k, v in options.items() if v)
+    stem = card_id + ("_sample" if sample else "") + "".join(
+        f"_{v}" if k == "unit" else f"_{k}" for k, v in options.items() if v
+    )
     out = paths.OUTPUTS / f"{stem}.csv"
     result.to_csv(out, index=False, encoding="utf-8-sig")
 

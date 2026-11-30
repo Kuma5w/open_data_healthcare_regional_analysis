@@ -42,10 +42,42 @@ def parse_seishin630_facility(ds: dict):
     return parse_dataset(ds)
 
 
+def parse_patient_survey(ds: dict):
+    """患者調査 都道府県編 受療率（性・年齢階級×傷病大分類）。詳細は chiiki_od.demand。"""
+    from .demand import parse_patient_survey
+
+    return parse_patient_survey(ds)
+
+
+def parse_ltc_recipients(ds: dict):
+    """介護給付費等実態統計 月報第3表（受給者数，性・年齢階級別）。詳細は chiiki_od.demand。"""
+    from .demand import parse_ltc_recipients
+
+    return parse_ltc_recipients(ds)
+
+
+def parse_municipal_base(ds: dict):
+    """統計でみる市区町村のすがた B 自然環境（総面積・可住地面積）。詳細は chiiki_od.demand。"""
+    from .demand import parse_municipal_base
+
+    return parse_municipal_base(ds)
+
+
+def parse_ipss_projection(ds: dict):
+    """社人研 日本の地域別将来推計人口（男女・5歳階級別）。詳細は chiiki_od.demand。"""
+    from .demand import parse_ipss_projection
+
+    return parse_ipss_projection(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
     "medical_facility_survey": parse_medical_facility_survey,
     "kouseikyoku": parse_kouseikyoku,
     "seishin630_facility": parse_seishin630_facility,
+    "patient_survey": parse_patient_survey,
+    "ltc_recipients": parse_ltc_recipients,
+    "municipal_base": parse_municipal_base,
+    "ipss_projection": parse_ipss_projection,
 }

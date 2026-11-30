@@ -1,4 +1,4 @@
-/* 質問窓口に書かれた「表示の切り替え」の依頼（地域・並べ方・指標・集計単位・値の種類）を読み取る。
+/* 質問窓口に書かれた「表示の切り替え」の依頼（地域・並べ方・指標・集計単位・値の種類・比べる相手）を読み取る。
    決まった規則だけで読み取り、AIは使わない。数値も扱わない。
    site/index.html と、テスト（tests/test_site_command.py が node で実行）から使う。
 
@@ -39,12 +39,24 @@
   const UNIT_TAIL = "(?:ごと|別|単位|で(?:見|表示|出|切|並)|に(?:切り?替|して|変え|分け)|の値で)";
   const UNIT_RES = UNITS.map(([u, w]) => [u, new RegExp(`(?:${w})${UNIT_TAIL}`)]);
   const UNIT_G = new RegExp(`(?:${UNITS.map(([, w]) => w).join("|")})${UNIT_TAIL}`, "g");
-  // 値の種類：実数（count）か、人口あたり・割合（rate）か
+  // 値の種類：年齢調整（adjusted）・2040年の需要あたり（future）・可住地面積あたり（area）・実数（count）・人口あたり・割合（rate）。
+  // 「年齢調整した人口10万人あたり」のように重なるので、上から順に読む
   const MEASURES = [
+    ["adjusted", /年齢調整|年齢構成を?(?:調整|補正)|年齢を?(?:調整|補正)|標準化|SMR/i],
+    ["future", /2040年?の?需要|将来の?需要|需要の?伸び|2040年(?:で|に|の値|あたり)/],
+    ["area", /可住地|面積あたり|面積当たり|面積で|広さあたり|広さで/],
     ["count", /実数|生の値|生データの値|件数そのもの|数そのもの|そのままの数/],
     ["rate", /人口あたり|人口当たり|万人あたり|万対|割合で|率で/],
   ];
-  const MEASURE_G = new RegExp(MEASURES.map(([, re]) => re.source).join("|"), "g");
+  const MEASURE_G = new RegExp(MEASURES.map(([, re]) => re.source).join("|"), "gi");
+  // 比べる相手：同じ地域類型（type）か、同じ都道府県の中（pref）か、全国（all）か
+  const CMP_VERB = "(?:と|で)?(?:比べ(?:て|る|たい)?|比較(?:して|する|したい)?)?";
+  const CMPS = [
+    ["type", new RegExp(`(?:同じ|似た)?(?:地域)?類型(?:の中|内)?${CMP_VERB}|(?:人口規模の)?似た地域${CMP_VERB}|同規模の地域${CMP_VERB}`)],
+    ["pref", /(?:都道府県|[都道府県])(?:内|の中)で比(?:べ(?:て|る|たい)?|較(?:して|する|したい)?)/],
+    ["all", /全国(?:と|で)比(?:べ(?:て|る|たい)?|較(?:して|する|したい)?)/],
+  ];
+  const CMP_G = new RegExp(CMPS.map(([, re]) => re.source).join("|"), "g");
   // 地名の一部かどうか（直前・直後が漢字やカタカナなら、もっと長い地名の一部とみなす）
   const NAMECH = /[㐀-鿿゠-ヿヶ]/;
   // 構想区域名のあとに付く言葉
@@ -92,7 +104,7 @@
   }
 
   /**
-   * 1段階目：都道府県・全国・並べ方・指標・集計単位（unit）・値の種類（measure）・表示の依頼かどうかを読む。
+   * 1段階目：都道府県・全国・並べ方・指標・集計単位（unit）・値の種類（measure）・比べる相手（cmp）・表示の依頼かどうかを読む。
    * ctx = { prefectures: {"01": "北海道", ...}, indicators: [{id, name}], current: 表示中の指標id, min: 指標名と一致する2文字組の最低数（既定3） }
    */
   function parse(q, ctx = {}) {
@@ -100,12 +112,16 @@
     const prefHits = findPrefs(text, ctx.prefectures);
     let sort = null;
     for (const [re, v] of SORTS) if (re.test(text)) { sort = v; break; }
-    const { indicator, ties } = matchIndicator(text, ctx.indicators, ctx.current, ctx.min);
+    // 値の種類・比べる相手の言葉（「2040年の需要あたり」など）は、指標名との照合に使わない（「20」「あたり」が別の指標名に当たるため）
+    const { indicator, ties } = matchIndicator(text.replace(MEASURE_G, "").replace(CMP_G, ""), ctx.indicators, ctx.current, ctx.min);
     let unit = null, at = Infinity;
     for (const [u, re] of UNIT_RES) { const m = text.match(re); if (m && m.index < at) { unit = u; at = m.index; } }
     let measure = null;
     for (const [k, re] of MEASURES) if (re.test(text)) { measure = k; break; }
-    return { q, text, prefHits, national: /全国/.test(text), sort, verb: VERB.test(text), indicator, ties, unit, measure };
+    let cmp = null;
+    for (const [k, re] of CMPS) if (re.test(text)) { cmp = k; break; }
+    const national = /全国/.test(text.replace(CMP_G, ""));
+    return { q, text, prefHits, national, sort, verb: VERB.test(text), indicator, ties, unit, measure, cmp };
   }
 
   /**
@@ -161,11 +177,11 @@
     let rest = t;
     const cut = [...prefHits, ...spans].sort((a, b) => b.start - a.start);
     for (const c of cut) rest = rest.slice(0, c.start) + rest.slice(c.end);
-    rest = rest.replace(UNIT_G, "").replace(MEASURE_G, "");
+    rest = rest.replace(UNIT_G, "").replace(MEASURE_G, "").replace(CMP_G, "");
     rest = rest.replace(/全国/g, "").replace(VERB_G, "").replace(REQUEST, "").replace(FILLER, "");
     for (const [re] of SORTS) rest = rest.replace(new RegExp(re.source, "g"), "");
     const bare = rest.replace(/[のをでにはへもとがかね。、！!?？「」]/g, "");
-    const targeted = prefs.length > 0 || found.length > 0 || p.national || !!p.sort || !!p.unit || !!p.measure;
+    const targeted = prefs.length > 0 || found.length > 0 || p.national || !!p.sort || !!p.unit || !!p.measure || !!p.cmp;
     const display = p.verb || (targeted && bare === "");
     const question = QWORDS.test(rest) || (/[?？]/.test(rest) && bare.length >= 4);
 

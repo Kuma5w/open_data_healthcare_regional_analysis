@@ -1,0 +1,38 @@
+{
+  "dataset": "ltc_recipients_r8",
+  "files": {
+    "main": {
+      "url": "https://www.e-stat.go.jp/index.php/stat-search/files?toukei=00450049&tstat=000001123535&cycle=1&tclass1=000001123536&tclass2=000001234822&layout=datalist&page=1&tclass3val=0",
+      "as_of": "令和8年7月審査分",
+      "raw_path": "data/raw/ltc_recipients_r8/main.csv",
+      "bytes": 1926,
+      "sha256": "0a1044d39e48c1a48ce1d3a6f3cc708b45c5d9a469263206d017751eab33d1c7",
+      "fetched_at": "2026-11-30T06:43:00+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/ltc_recipients_r8.parquet",
+    "rows": 27,
+    "columns": [
+      "sex",
+      "age",
+      "recipients",
+      "support1",
+      "support2",
+      "care1",
+      "care2",
+      "care3",
+      "care4",
+      "care5"
+    ],
+    "converted_at": "2026-11-30T06:43:01+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "title": "介護給付費等実態統計 令和8（2026）年7月審査分 月報第３表　受給者数，要介護（要支援）状態区分・性・年齢階級別",
+      "rows": 27,
+      "recipients_total": 5925400
+    }
+  }
+}

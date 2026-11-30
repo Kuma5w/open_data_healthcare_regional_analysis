@@ -134,9 +134,37 @@ output:
     - {column: beds_recovery, kind: count, label: 実数}   # count：計は合計
 ```
 
-- `kind` は `rate`（分子・分母の比）、`count`（実数）、`value`（そのほかの値。計を出さず中央値）。
-- ボタンの名前（`label`）を省くと、`rate` は分母が人口のデータなら「人口あたり」、そうでなければ「割合」、`count` は「実数」になります。
+- `kind` は `rate`（分子・分母の比）、`count`（実数）、`value`（そのほかの値。計を出さず中央値）と、次の3つ（どれも比）。
+  - `adjusted`：年齢調整。分母は「需要人口」（分母の人口を、年齢・性別の構成による需要の違いで調整したもの）
+  - `future`：2040年の需要あたり。分母は「2040年の需要人口」（需要人口 × 2040年の需要の伸び）
+  - `area`：可住地面積あたり（100km²あたり）
+- `adjusted`・`future`・`area` には `numerator`・`denominator`・`scale` を書きます（`rate` は省くと `output` のもの）。`note` に書いた説明は、サイトで値の種類を切り替えたときに出ます。
+- ボタンの名前（`label`）を省くと、`rate` は分母が人口のデータなら「人口あたり」、そうでなければ「割合」、`count` は「実数」、`adjusted` は「年齢調整」、`future` は「2040年の需要あたり」、`area` は「可住地面積あたり」になります。
 - 都道府県計・全国計・四分位は、値の種類ごとに `chiiki-od results` が作ります。サイトでは新しい数値を計算しません。
+
+#### 年齢調整・2040年の需要・可住地面積の列を作る（`chiiki_od.demand.add_measures`）
+
+人口あたりの指標なら、計算スクリプトの最後で `demand.add_measures` を呼ぶと、3つの値の種類の列（と、その分母の列）が足されます。
+
+```python
+from chiiki_od import demand, iryo_shisetsu
+
+def load_inputs(sample=False):
+    return {"facilities": ..., "population": ..., **demand.load_inputs(iryo_shisetsu.POPULATION, sample=sample)}
+
+def compute(facilities, population, ward_level=False, unit="municipality", **demand_tables):
+    res, notes = iryo_shisetsu.per_population(...)
+    res, more = demand.add_measures(
+        res, unit, population, "pop_total", "hospitals", 100_000, 2, "inpatient", demand_tables, "hospitals",
+        ward_level=ward_level,
+    )
+    return res, notes + more
+```
+
+- 重み（`inpatient`・`outpatient_medical`・`dental`・`psychiatric`・`ltc`）は、需要に近いものを選んでカードの注意点に書きます。患者調査（令和5年）の全国の受療率か、介護給付費等実態統計の全国の受給率です（`demand.WEIGHT_NOTES`）。分母が65歳以上・75歳以上の人口なら `min_age` を渡します。
+- 足される列：`demand_ratio`（需要の比。全国＝1）、`pop_adj`（需要人口）、`<prefix>_adj`、`demand_growth_2040`（2040年の需要の伸び。2025年＝1）、`pop_2040_adj`、`<prefix>_2040`、`habitable_km2`（可住地面積）、`<prefix>_per_100km2`。カードの `output.columns` にも書きます（ほかのカードと同じ見出しにそろえる）。
+- 計算の方法：期待数 = Σ（全国の性・年齢階級別の率 × 地域の性・年齢階級別人口）、需要人口 = 期待数 × （全国の分母の人口 ÷ 全国の期待数）。医師偏在指標の標準化受療率比と同じ間接法で、全国の値は人口あたりの値と同じになります。2040年の需要の伸びは、社人研の推計人口（令和5年推計）の2025年と2040年に同じ率を当てた期待数の比です。
+- 使うデータ（`datasets:` に書く）：`patient_survey_r5_rates`、`ipss_projection_r5`、`municipal_base_2026`（介護の受給率を使うときは `ltc_recipients_r8` も）。
 
 ### 推移を持つ指標（`time`）
 

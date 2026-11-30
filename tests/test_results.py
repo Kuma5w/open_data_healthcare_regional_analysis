@@ -61,9 +61,50 @@ def test_pooled_values_are_sums_of_numerator_and_denominator(tmp_path):
 def test_measure_labels_follow_the_denominator(tmp_path):
     doc = _export(tmp_path, "hospitals_per_100k")
     v = doc["views"]["municipality"]
-    assert [(m["column"], m["label"]) for m in v["measures"]] == [("hospitals_per_100k", "人口あたり"), ("hospitals", "実数")]
+    assert [(m["column"], m["label"]) for m in v["measures"]] == [
+        ("hospitals_per_100k", "人口あたり"), ("hospitals", "実数"), ("hospitals_adj", "年齢調整"),
+        ("hospitals_2040", "2040年の需要あたり"), ("hospitals_per_100km2", "可住地面積あたり"),
+    ]
     assert v["measures"][1]["digits"] == 0 and v["measures"][1]["unit"] == "施設"
     assert doc["views"]["prefecture"]["stats"]["hospitals"]["national"]["pooled"] == v["stats"]["hospitals"]["national"]["pooled"]
+
+
+def test_ratio_measures_pool_their_own_numerator_and_denominator(tmp_path):
+    """年齢調整・2040年の需要・可住地面積の計は、値の種類ごとの分子・分母の合計の比。年齢調整の全国計は人口あたりと同じ。"""
+    doc = _export(tmp_path, "hospitals_per_100k")
+    for unit, v in doc["views"].items():
+        ms = {m["kind"]: m for m in v["measures"]}
+        assert ms["adjusted"]["denominator"] == "pop_adj" and ms["area"]["scale"] == 100
+        assert ms["rate"]["numerator"] == "hospitals" and ms["rate"]["denominator"] == "pop_total"
+        cols = [c["name"] for c in v["columns"]]
+        rows = [dict(zip(cols, r, strict=True)) for r in v["rows"]]
+        for kind in ("adjusted", "future", "area"):
+            m = ms[kind]
+            ok = [r for r in rows if r[m["column"]] is not None]
+            nat = v["stats"][m["column"]]["national"]
+            assert nat["numerator_sum"] == sum(r["hospitals"] for r in ok)
+            assert nat["denominator_sum"] == pytest.approx(sum(r[m["denominator"]] for r in ok))
+            assert nat["pooled"] == pytest.approx(round(nat["numerator_sum"] / nat["denominator_sum"] * m["scale"], 4))
+        # 需要人口は全国の分母の人口に合わせてある（丸めの差だけ）。市区町村の単位は、合成サンプルの札幌市が
+        # 「市の合計行＋一部の区」のため人口が合わないので除く（実データでは市の合計行と区の合計は同じ）
+        if unit == "municipality":
+            continue
+        adj, crude = v["stats"]["hospitals_adj"]["national"], v["stats"]["hospitals_per_100k"]["national"]
+        assert adj["denominator_sum"] == pytest.approx(crude["denominator_sum"], abs=len(rows))
+        assert adj["pooled"] == pytest.approx(crude["pooled"], abs=1e-3)
+
+
+def test_area_type_groups_only_for_secondary_and_koso(tmp_path):
+    doc = _export(tmp_path, "hospitals_per_100k")
+    assert "groups" not in doc["views"]["municipality"] and "groups" not in doc["views"]["prefecture"]
+    g = doc["views"]["koso_kuiki"]["groups"]["area_type"]
+    assert set(g["labels"]) == {"metro", "regional", "sparse"}
+    codes = [r[0] for r in doc["views"]["koso_kuiki"]["rows"]]
+    assert set(g["of"]) == set(codes) and all(t in g["labels"] for t in g["of"].values())
+    # 類型ごとの件数の合計は地域の数、計は類型の行の分子・分母から
+    st = g["stats"]["hospitals"]
+    assert sum(s["n"] for s in st.values()) == len(codes)
+    assert list(st) == [k for k in ("metro", "regional", "sparse") if k in st]
 
 
 def test_sample_results_cannot_go_to_site(tmp_path, monkeypatch):

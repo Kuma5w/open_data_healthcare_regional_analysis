@@ -1,0 +1,52 @@
+{
+  "dataset": "patient_survey_r5_rates",
+  "files": {
+    "inpatient": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00450022&tstat=000001224321&cycle=7&tclass1=000001224323&tclass2val=0",
+      "as_of": "令和5年10月",
+      "raw_path": "data/raw/patient_survey_r5_rates/inpatient.csv",
+      "bytes": 558802,
+      "sha256": "95ab29621460566e22703972037d63c2711be4798e88e978370270cca20a0836",
+      "fetched_at": "2026-11-30T06:42:59+00:00",
+      "obtained": "local_copy"
+    },
+    "outpatient": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00450022&tstat=000001224321&cycle=7&tclass1=000001224323&tclass2val=0",
+      "as_of": "令和5年10月",
+      "raw_path": "data/raw/patient_survey_r5_rates/outpatient.csv",
+      "bytes": 666544,
+      "sha256": "4fecce4e4718b374cca4d249382c8f5c73997e011d2e94dae46e5b987377fba9",
+      "fetched_at": "2026-11-30T06:42:59+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/patient_survey_r5_rates.parquet",
+    "rows": 281952,
+    "columns": [
+      "region",
+      "category",
+      "level",
+      "setting",
+      "sex",
+      "age",
+      "rate"
+    ],
+    "converted_at": "2026-11-30T06:43:00+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "titles": {
+        "inpatient": "受療率（人口１０万対），性・年齢階級（10歳）×傷病大分類×入院－外来・都道府県別（入院）",
+        "outpatient": "受療率（人口１０万対），性・年齢階級（10歳）×傷病大分類×入院－外来・都道府県別（外来）"
+      },
+      "regions": 48,
+      "categories": 89,
+      "national_total": {
+        "inpatient": 945.0,
+        "outpatient": 5850.0
+      },
+      "missing_rates": 6336
+    }
+  }
+}

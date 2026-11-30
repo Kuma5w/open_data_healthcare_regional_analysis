@@ -1,0 +1,43 @@
+{
+  "dataset": "municipal_base_2026",
+  "files": {
+    "main": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200502&tstat=000001244297&cycle=0&year=20260&month=0&tclass1=000001244298",
+      "as_of": "2024年（統計でみる市区町村のすがた 2026）",
+      "raw_path": "data/raw/municipal_base_2026/main.xls",
+      "bytes": 729600,
+      "sha256": "35c2a8c3cfcdae2fc849a626ad3da4270afef266d5c560dfcca5387d773e5d66",
+      "fetched_at": "2026-11-30T06:43:01+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/municipal_base_2026.parquet",
+    "rows": 1913,
+    "columns": [
+      "code5",
+      "name",
+      "level",
+      "total_area_km2",
+      "habitable_area_km2",
+      "year"
+    ],
+    "converted_at": "2026-11-30T06:43:02+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "year": "2024",
+      "rows": 1913,
+      "levels": {
+        "municipality": 1721,
+        "ward": 171,
+        "designated_city": 20,
+        "aggregate": 1
+      },
+      "habitable_missing": [
+        "22138",
+        "22139"
+      ]
+    }
+  }
+}

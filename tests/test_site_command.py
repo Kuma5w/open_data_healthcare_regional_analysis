@@ -340,7 +340,10 @@ def test_単位の名前だけでは単位を変えない():
 
 @pytest.mark.parametrize(
     "q, measure",
-    [("実数で見せて", "count"), ("生の値に切り替えて", "count"), ("人口あたりに戻して", "rate"), ("10万対で表示", "rate")],
+    [("実数で見せて", "count"), ("生の値に切り替えて", "count"), ("人口あたりに戻して", "rate"), ("10万対で表示", "rate"),
+     ("年齢調整した値で見せて", "adjusted"), ("年齢構成を補正して表示", "adjusted"), ("年齢調整した人口10万人あたりで出して", "adjusted"),
+     ("2040年の需要あたりに切り替えて", "future"), ("将来の需要で見たい", "future"), ("可住地面積あたりで表示", "area"),
+     ("面積あたりに切り替えて", "area")],
 )
 def test_値の種類を切り替える(q, measure):
     g = one(q)
@@ -350,3 +353,38 @@ def test_値の種類を切り替える(q, measure):
 def test_単位と地域を一緒に指定する():
     g = one("熊本県の構想区域ごとの値を実数で出して", "share")
     assert g["unit"] == "koso_kuiki" and g["measure"] == "count" and g["pref"] == "43"
+
+
+@pytest.mark.parametrize(
+    "q, cmp",
+    [("同じ類型と比べて", "type"), ("地域類型で比較して", "type"), ("似た地域と比べて", "type"),
+     ("県内で比べて", "pref"), ("都道府県の中で比べて", "pref"), ("全国と比べて", "all")],
+)
+def test_比べる相手を切り替える(q, cmp):
+    g = one(q)
+    assert g["cmp"] == cmp and g["display"] and not g["question"], g
+
+
+def test_比べる相手の言葉は全国の表示と区別する():
+    # 「全国と比べて」は比べる相手の指定で、全国（都道府県ごと）の表示ではない
+    assert one("全国と比べて").get("pref") is None
+    g = one("熊本県を同じ類型と比べて", "share")
+    assert g["cmp"] == "type" and g["pref"] == "43" and g["display"]
+    # 類型の意味を聞く質問は、表示の切り替えではない
+    g = one("地域類型とは何ですか")
+    assert g["question"] and not g["display"]
+
+
+def test_値の種類の言葉で別の指標に移らない():
+    # 「2040年の需要あたり」の「20」「あたり」が、ほかの指標名（「20歳未満人口100万人あたり…」）に当たらない
+    inds = [*INDICATORS, {"id": "child", "name": "都道府県ごとの20歳未満人口100万人あたり児童・思春期の専門外来を持つ精神科病院数"}]
+    ctx = {"prefectures": codes.PREFECTURES, "indicators": inds, "units": {i["id"]: "municipality" for i in inds},
+           "areas": {i["id"]: MUNI for i in inds}}
+    qs = ["2040年の需要あたりに切り替えて", "可住地面積あたりで表示", "年齢調整した人口10万人あたりで出して"]
+    r = subprocess.run(
+        ["node", str(RUNNER)],
+        input=json.dumps({"ctx": ctx, "cases": [{"q": q, "current": "per100k"} for q in qs]}, ensure_ascii=False),
+        capture_output=True, text=True, encoding="utf-8", check=True,
+    )
+    for g in json.loads(r.stdout):
+        assert g["indicator"] in (None, "per100k") and "child" not in g["ties"], g  # 表示中の指標のまま

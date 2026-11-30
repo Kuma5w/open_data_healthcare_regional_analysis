@@ -1,0 +1,41 @@
+id: patient_survey_r5_rates
+title: 患者調査 令和5年 都道府県編 第40表 受療率（人口10万対），性・年齢階級（10歳）×傷病大分類×入院－外来・都道府県別
+publisher: 厚生労働省（患者調査。e-Stat で公表）
+source_page: https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00450022&tstat=000001224321&cycle=7&tclass1=000001224323&tclass2val=0
+license:
+  terms_url: https://www.e-stat.go.jp/terms-of-use
+  attribution: 出典：厚生労働省「患者調査」（令和5年）を加工して作成
+  notes: 政府統計の総合窓口（e-Stat）の利用規約による。
+update_frequency: 3年ごと（10月の調査日）
+verified: true
+verified_note: 2026-11-30に e-Stat の CSV（tb0040.csv 入院・tc0040.csv 外来、Shift_JIS）で確認。全国と47都道府県、傷病は総数・大分類・中分類（90行前後）、性（総数・男・女）× 年齢階級（10歳。0〜4歳、5〜14歳 … 85歳以上）。
+parser: patient_survey
+files:
+- key: inpatient
+  url: https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00450022&tstat=000001224321&cycle=7&tclass1=000001224323&tclass2val=0
+  manual_download: true
+  local_name: tb0040.csv
+  as_of: 令和5年10月
+  format: csv
+  encoding: cp932
+- key: outpatient
+  url: https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00450022&tstat=000001224321&cycle=7&tclass1=000001224323&tclass2val=0
+  manual_download: true
+  local_name: tc0040.csv
+  as_of: 令和5年10月
+  format: csv
+  encoding: cp932
+columns:
+- {source: 表の地域の見出し行（全国・都道府県名）, name: region, type: str}
+- {source: 1列目（傷病名）, name: category, type: str, description: 行頭の全角空白は除いた。総数・大分類（Ⅰ〜ⅩⅩⅡ）と中分類}
+- {source: 1列目の字下げ, name: level, type: int, description: 0＝総数・大分類、1＝中分類（字下げのある行）}
+- {source: ファイル, name: setting, type: str, description: inpatient（入院、tb0040）・outpatient（外来、tc0040）}
+- {source: 表頭の上段, name: sex, type: str, description: total・male・female}
+- {source: 表頭の下段, name: age, type: str, description: total（総数。年齢不詳を含む）、00_04・05_14・15_24・25_34・35_44・45_54・55_64・65_74・75_84・85plus。再掲（65歳以上など）は除いた}
+- {source: 受療率, name: rate, type: float, description: 人口10万対。「-」は0}
+output: patient_survey_r5_rates
+notes:
+- e-Stat の患者調査（令和5年）都道府県編の第40表（その2 入院・その3 外来）を CSV でダウンロードして使う（ファイル名 tb0040.csv・tc0040.csv）。
+- 受療率は、調査日に医療施設で受療した推計患者数を人口10万人あたりにしたもの。患者の住所地の都道府県で集計されている（全国には住所不詳を含む）。
+- 指標の年齢調整・2040年の需要には、全国の男女別・年齢階級別の受療率だけを使う（chiiki_od.demand）。
+- 歯科の需要は、外来の中分類「う蝕」「歯肉炎及び歯周疾患」「その他の歯及び歯の支持組織の障害」（ⅩⅠ 消化器系の疾患）と「歯の補てつ」（ⅩⅩⅠ）の合計として扱う。

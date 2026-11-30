@@ -3,13 +3,14 @@
 指標カード: indicators/recovery_beds_per_100k_75plus.yaml
 意図・分母を選んだ理由・注意点はカードに書く。このファイルには計算だけを書く。
 病床のまとめ方は chiiki_od.bfr.beds_by_function、人口のまとめ方は chiiki_od.areas による。
+年齢調整・2040年の需要あたり・可住地面積あたりの列は chiiki_od.demand.add_measures による（docs/datasets/demand_adjustment.md）。
 """
 
 from __future__ import annotations
 
 import pandas as pd
 
-from chiiki_od import areas, inputs
+from chiiki_od import areas, demand, inputs
 from chiiki_od.bfr import beds_by_function
 
 POPULATION = "population_jumin_r7"  # 病床機能報告の時点（2025年7月1日）に近い令和7年1月1日
@@ -20,10 +21,13 @@ def load_inputs(sample: bool = False) -> dict[str, pd.DataFrame]:
     return {
         "wards": inputs.bfr_wards(sample=sample),
         "population": inputs.population(POPULATION, sample=sample),
+        **demand.load_inputs(POPULATION, sample=sample),
     }
 
 
-def compute(wards: pd.DataFrame, population: pd.DataFrame, unit: str = "koso_kuiki") -> tuple[pd.DataFrame, list[str]]:
+def compute(
+    wards: pd.DataFrame, population: pd.DataFrame, unit: str = "koso_kuiki", **demand_tables: pd.DataFrame
+) -> tuple[pd.DataFrame, list[str]]:
     beds, notes = beds_by_function(wards, unit)
     if unit == "municipality":
         pop, pop_notes = areas.municipality_population(population, "pop_75plus")
@@ -46,4 +50,8 @@ def compute(wards: pd.DataFrame, population: pd.DataFrame, unit: str = "koso_kui
     total = res[["beds_recovery", "pop_75plus"]].sum()
     notes.append(f"全体 {total['beds_recovery'] / total['pop_75plus'] * SCALE:.1f}（75歳以上人口10万人あたり）")
     out = res[["area_code", "area_name", "beds_recovery", "pop_75plus", "recovery_beds_per_100k_75plus"]]
-    return out.sort_values("area_code").reset_index(drop=True), notes
+    out, more = demand.add_measures(
+        out, unit, population, "pop_75plus", "beds_recovery", SCALE, 1, "inpatient", demand_tables, "beds_recovery",
+        min_age=75,
+    )
+    return out.sort_values("area_code").reset_index(drop=True), notes + more

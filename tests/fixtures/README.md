@@ -12,4 +12,8 @@
   二重計上を防ぐ処理を確かめられるようにしています。
 - `bfr_ward_sample.csv`：変換後の病床機能報告 病棟票と同じ列（一部）。休棟中の病棟や、回復期のない構想区域を含めています。
 - `medical_facility_survey_sample.csv`：変換後の医療施設調査（市区町村・政令市の区ごとの施設数）と同じ列。
+- 年齢調整・2040年の需要・可住地面積（`chiiki_od.demand`）の合成サンプル：
+  `patient_survey_rates_sample.csv`（全国の受療率）、`ltc_recipients_sample.csv`（全国の受給者数）、
+  `population_jumin_age_sample.csv`（男女・5歳階級別の人口。`population_jumin_sample.csv` と同じ市区町村と全国）、
+  `ipss_projection_sample.csv`（2025年・2040年の推計人口）、`municipal_base_sample.csv`（面積。熊本市西区は可住地面積なし、特別区部の合計行あり）。
 - `medical_facility_survey_table2_raw_sample.csv`：医療施設調査 第2表の元の形（Shift_JIS、都道府県・二次医療圏・市区町村の3段の行、記号「-」）を小さくまねたもの。パーサーのテストに使う。

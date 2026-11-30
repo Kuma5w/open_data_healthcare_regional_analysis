@@ -1,0 +1,31 @@
+id: municipal_base_2026
+title: 統計でみる市区町村のすがた 2026 B 自然環境（総面積・可住地面積）
+publisher: 総務省統計局（社会・人口統計体系。e-Stat で公表）
+source_page: https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200502&tstat=000001244297&cycle=0&year=20260&month=0&tclass1=000001244298
+license:
+  terms_url: https://www.e-stat.go.jp/terms-of-use
+  attribution: 出典：総務省統計局「統計でみる市区町村のすがた 2026」を加工して作成
+  notes: 政府統計の総合窓口（e-Stat）の利用規約による。
+update_frequency: 年1回（6月刊行）
+verified: true
+verified_note: 2026-11-30に e-Stat の Excel（2026-b.xls、シート B）で確認。都道府県・市区町村・政令市の区の行。総面積（B1101）・可住地面積（B1103）は2024年の値。浜松市の3区（2024年1月に再編）は可住地面積が「…」。
+parser: municipal_base
+files:
+- key: main
+  url: https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200502&tstat=000001244297&cycle=0&year=20260&month=0&tclass1=000001244298
+  manual_download: true
+  local_name: 2026-b.xls
+  as_of: 2024年（統計でみる市区町村のすがた 2026）
+  format: xls
+columns:
+- {source: 市区町村コード（8列目）, name: code5, type: str, description: 5桁}
+- {source: 市区町村名, name: name, type: str}
+- {source: 市区町村コード, name: level, type: str, description: municipality（市町村・東京都の特別区）・ward（政令市の区）・designated_city（政令市）・aggregate（東京都の特別区部の合計 13100）。都道府県の行は除いた}
+- {source: B1101 総面積（北方地域及び竹島を除く）, name: total_area_km2, type: float, description: km²}
+- {source: B1103 可住地面積, name: habitable_area_km2, type: float, description: km²。「…」は欠損}
+- {source: 表頭の年, name: year, type: str}
+output: municipal_base_2026
+notes:
+- e-Stat の「統計でみる市区町村のすがた 2026」の B 自然環境の Excel（2026-b.xls）を使う。
+- 可住地面積は、総面積から林野面積と主要湖沼面積を除いた面積。
+- 政令市は市の行と区の行の両方がある。二次医療圏・構想区域にまとめるときは区の行を使う。区の可住地面積がない市（浜松市）は、区がすべて同じ二次医療圏・構想区域に入るときだけ市の値を使う（chiiki_od.demand）。

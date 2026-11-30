@@ -1,5 +1,5 @@
 id: general_clinics_per_100k
-version: 0.3.1
+version: 0.3.2
 status: draft
 name: 人口10万人あたり一般診療所数
 short_description: 外来医療や在宅医療の担い手になる一般診療所の数を、人口に対して市区町村・二次医療圏・構想区域ごとに比べる入口の指標
@@ -88,6 +88,7 @@ output:
       formula: "一般診療所数（実数）"
       denominator_description: "なし（実数）"
       why_this_denominator: "人口や面積でそろえず、一般診療所の数そのものを見る。区域に診療所がいくつあるかは、外来や在宅医療の体制を話し合うときの出発点になる。地域の大きさがそれぞれ違うので、ほかの地域と比べるときは人口あたりなどの値と合わせて見る。"
+      interpretation: "値が大きいほど、区域に一般診療所が多い。人口や面積の大きい地域ほど大きく出るので、地域どうしの多い少ないは人口あたりなどの値で比べる。診療科や、在宅医療を行っているかは分からない。"
     - column: general_clinics_adj
       kind: adjusted
       numerator: general_clinics
@@ -99,6 +100,7 @@ output:
       denominator_datasets: [population_jumin_r8, patient_survey_r5_rates]
       denominator_as_of: "2026年1月1日（人口）、令和5年10月（受療率）"
       why_this_denominator: "外来の受療率は年齢で大きく違い、高齢者で高い。人口あたりで同じ数でも、年齢構成によって需要に対する多さは違うので、全国の男女・年齢別の外来受療率（患者調査。歯科の傷病を除く）を地域の人口に当てて見込んだ需要で総人口を調整し、分母にした。この受療率は病院の外来も含むので、診療所だけの需要ではない。"
+      interpretation: "値が大きいほど、年齢・性別の構成から見込んだ外来の需要に対して一般診療所が多い。需要の比（全国＝1）が1より大きい地域（高齢者や乳幼児が多いなど）では、人口あたりの値より小さくなる。どれだけ違うかは需要の比の列で確かめる。地域ごとの受療や利用のしかたの違いと、患者・利用者の流出入は反映しない。"
     - column: general_clinics_2040
       kind: future
       numerator: general_clinics
@@ -110,6 +112,7 @@ output:
       denominator_datasets: [population_jumin_r8, patient_survey_r5_rates, ipss_projection_r5]
       denominator_as_of: "2026年1月1日（人口）、令和5年10月（受療率）、2025年・2040年（推計人口）"
       why_this_denominator: "いまの一般診療所の数を、2040年の外来の需要に対して見る。外来の需要は人口の減少とともに減る地域が多い一方、高齢者の多い地域では減り方がゆるやかになる。診療所の数が2040年まで変わらないとしたときの目安で、医師の高齢化による閉院などは入らない。"
+      interpretation: "値が大きいほど、2040年の外来の需要に対して、いまの一般診療所が多い。2040年の需要の伸び（2025年＝1）が1より大きい地域では、年齢調整の値より小さくなり、数が変わらなければ需要に対して少なくなっていく。推計人口による見込みで、開設・廃止や機能の変化は入らない。"
     - column: general_clinics_per_100km2
       kind: area
       numerator: general_clinics
@@ -121,6 +124,7 @@ output:
       denominator_datasets: [municipal_base_2026]
       denominator_as_of: "2024年"
       why_this_denominator: "人口が少なく広い地域では、人口あたりで多く見えても、診療所までの距離が長いことがある。人が住む範囲の広さに対する数を見るため、林野と主要湖沼を除いた可住地面積を分母にした（医師確保計画策定ガイドラインの評価指標も、医師数を人口あたりと可住地面積あたりの両方で見る）。人口あたりの値と合わせて見る。"
+      interpretation: "値が大きいほど、人が住む範囲の広さに対して一般診療所が多く、近くにある地域が多い。都市部ほど大きく出る。人口あたりの値が大きく可住地面積あたりの値が小さい地域は、人口が少なく広い地域で、数はあっても遠いことがある。区域の中のどこにあるかは分からない。都市の中心部では、通勤・通学してくる人のための診療所も多い。"
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -148,4 +152,4 @@ formerly:
   - {id: general_clinics_per_100k_koso, unit: koso_kuiki}
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.3.1: 値の種類ごとに、計算式・分母・なぜこの分母かを書いた
+updated: "2026-11-30"  # 0.3.2: 値の種類ごとに読み方を書いた

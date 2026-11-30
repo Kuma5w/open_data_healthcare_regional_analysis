@@ -103,6 +103,8 @@ def test_measure_texts_are_carried_to_results(tmp_path):
     assert ms["adjusted"]["formula"] == "病院数 ÷ 需要人口 × 100,000"
     assert ms["area"]["denominator_datasets"] == ["municipal_base_2026"]
     assert ms["future"]["why_this_denominator"].startswith("新たな地域医療構想は2040年")
+    assert ms["adjusted"]["interpretation"].startswith("値が大きいほど、年齢・性別の構成から見込んだ入院の需要")
+    assert "interpretation" not in ms["rate"]
 
 
 def test_area_type_groups_only_for_secondary_and_koso(tmp_path):

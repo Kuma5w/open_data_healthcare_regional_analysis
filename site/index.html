@@ -66,6 +66,9 @@ ul.c{margin:6px 0;padding-left:1.2em}ul.c li{margin:4px 0}
 .cols table{margin:0;font-size:14px}
 .note{font-size:14px;color:var(--mut)}
 td.num{white-space:nowrap}
+/* 分子と分母の表：値の種類を切り替えても列の幅を変えない（時点が長いときは折り返す） */
+@media(min-width:601px){table.terms{table-layout:fixed;width:100%}table.terms col.c-l{width:3.6em}table.terms col.c-t{width:10em}}
+table.terms td{overflow-wrap:anywhere}table.terms td.num{white-space:normal}
 /* chat */
 .chat{position:sticky;top:16px;border:2px solid var(--ink);display:flex;flex-direction:column;max-height:calc(100vh - 32px);background:var(--bg)}
 @media(max-width:900px){.chat{position:static;max-height:none}}
@@ -328,7 +331,7 @@ function term(t) {
   const ds = CAT.datasets.find((d) => d.id === t.dataset);
   return `<td>${esc(t.description)}</td><td>${ds ? `<a href="#ds-${toHash(ds.id)}">${esc(ds.title)}</a>` : esc(t.dataset)}</td><td class="num">${esc(t.as_of || "")}</td>`;
 }
-// 「値」で選んだ値の種類に合わせて、計算式・分母の行・なぜこの分母かを差し替える。
+// 「値」で選んだ値の種類に合わせて、計算式・分母の行・なぜこの分母か・読み方を差し替える。
 // 値の種類に説明が書いてなければ（人口あたり・割合など）、カードの文に戻す。どれもカード（作成者）の文で、サイトでは作らない
 function showMeasureText(c, m) {
   const f = $("card-formula"), row = $("den-row"), h = $("why-h"), p = $("why-p");
@@ -337,10 +340,16 @@ function showMeasureText(c, m) {
   f.textContent = (m && m.formula) || c.formula;
   if (m && m.denominator_description) {
     const ds = (m.denominator_datasets || []).map((id) => CAT.datasets.find((d) => d.id === id) || { id, title: id });
-    row.innerHTML = `<th>分母</th><td>${esc(m.denominator_description)}</td><td>${ds.length ? ds.map((d) => `<a href="#ds-${toHash(d.id)}">${esc(d.title)}</a>`).join("<br>") : "—"}</td><td class="num">${esc(m.denominator_as_of || "")}</td>`;
+    row.innerHTML = `<th>分母</th><td>${esc(m.denominator_description)}</td><td>${ds.length ? ds.map((d) => `<a href="#ds-${toHash(d.id)}">${esc(d.title)}</a>`).join("<br>") : "—"}</td><td class="num">${(m.denominator_as_of || "").split("、").map(esc).join("<br>")}</td>`;
   } else row.innerHTML = `<th>分母</th>${term(c.denominator)}`;
   h.textContent = !own ? "なぜこの分母か" : m.kind === "count" ? "なぜ実数で見るか" : `なぜこの分母か（${m.label}）`;
   p.textContent = own ? m.why_this_denominator : c.why_this_denominator;
+  const ih = $("interp-h"), ip = $("interp-p");
+  if (ih && ip) {
+    const ownI = m && m.interpretation, text = ownI ? m.interpretation : c.interpretation || "";
+    ih.textContent = ownI ? `読み方（${m.label}）` : "読み方";
+    ip.textContent = text; ih.hidden = ip.hidden = !text;
+  }
 }
 
 function viewIndicator(c, params) {
@@ -354,11 +363,11 @@ function viewIndicator(c, params) {
   <div class="intent"><h3>この指標の意図</h3><p>${esc(c.intent)}</p></div>
   <section class="res" id="res" aria-labelledby="res-h"><h3 id="res-h">結果を見る</h3><p class="note">結果を読み込んでいます…</p></section>
   <h3>分子と分母</h3>
-  <table class="stack"><thead><tr><th></th><th>内容</th><th>データ</th><th>時点</th></tr></thead><tbody>
+  <table class="stack terms"><colgroup><col class="c-l"><col><col><col class="c-t"></colgroup><thead><tr><th></th><th>内容</th><th>データ</th><th>時点</th></tr></thead><tbody>
   <tr><th>分子</th>${term(c.numerator)}</tr><tr id="den-row"><th>分母</th>${term(c.denominator)}</tr></tbody></table>
   ${c.unit_note ? `<p class="note">${esc(c.unit_note)}</p>` : ""}
   <h3 id="why-h">なぜこの分母か</h3><p id="why-p">${esc(c.why_this_denominator)}</p>
-  ${c.interpretation ? `<h3>読み方</h3><p>${esc(c.interpretation)}</p>` : ""}
+  <h3 id="interp-h"${c.interpretation ? "" : " hidden"}>読み方</h3><p id="interp-p"${c.interpretation ? "" : " hidden"}>${esc(c.interpretation || "")}</p>
   ${(c.policy_questions || []).length ? `<h3>この指標で考えたい問い</h3><ul class="c">${c.policy_questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}
   <h3 id="caveats">注意点</h3><ul class="c">${(c.caveats || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
   ${alt ? `<h3>関連する指標</h3><ul class="c">${alt}</ul>` : ""}
@@ -928,6 +937,7 @@ function resultItem(q) {
   ];
   if (doc.measure.note) parts.push(`値の種類「${doc.measure.label}」の説明：${doc.measure.note}`);
   if (doc.measure.why_this_denominator) parts.push(`値の種類「${doc.measure.label}」の計算式：${doc.measure.formula || ""}。分母：${doc.measure.denominator_description || ""}。なぜこの分母か（作成者の説明）：${doc.measure.why_this_denominator}`);
+  if (doc.measure.interpretation) parts.push(`値の種類「${doc.measure.label}」の読み方（作成者の説明）：${doc.measure.interpretation}`);
   if (doc.types) {
     const T = doc.types;
     parts.push(`地域類型（${T.rule}。${T.basis}）ごとの値：` + Object.entries(T.labels).filter(([k]) => T.stats[k]).map(([k, label]) => { const st = T.stats[k]; return `${label} ${st.n}件、${v.pooled ? `計 ${fmt(st.pooled, d)}、` : ""}中央値 ${fmt(st.median, d)}`; }).join("。") + `。比べる相手：${CMPS[RS.cmp || ""]}。`);

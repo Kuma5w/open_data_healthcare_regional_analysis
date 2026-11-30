@@ -1,5 +1,5 @@
 id: homecare_offices_per_65plus
-version: 0.4.1
+version: 0.4.2
 status: draft
 name: 65歳以上人口1万人あたり訪問介護事業所数
 short_description: 高齢者人口に対する訪問介護の拠点の多さを、市区町村・二次医療圏・構想区域ごとに同じ方法で比べる入口の指標
@@ -89,6 +89,7 @@ output:
       formula: "訪問介護事業所数（実数）"
       denominator_description: "なし（実数）"
       why_this_denominator: "65歳以上人口でそろえず、訪問介護の事業所の数そのものを見る。区域に事業所がいくつあるかは、在宅を支える体制を話し合うときの出発点になる。地域の大きさがそれぞれ違うので、ほかの地域と比べるときは人口あたりなどの値と合わせて見る。"
+      interpretation: "値が大きいほど、区域に訪問介護の事業所が多い。人口や面積の大きい地域ほど大きく出るので、地域どうしの多い少ないは人口あたりなどの値で比べる。事業所の規模（職員数・定員・訪問回数）は反映しない。"
     - column: offices_adj
       kind: adjusted
       numerator: offices
@@ -100,6 +101,7 @@ output:
       denominator_datasets: [population_jumin_r8, ltc_recipients_r8]
       denominator_as_of: "2026年1月1日（人口）、令和8年7月審査分（受給者数）"
       why_this_denominator: "65歳以上の中でも、85歳以上が多い地域ほど介護サービスの需要は大きい。全国の男女・年齢別の受給率（介護給付費等実態統計の受給者数 ÷ 住民基本台帳人口）を地域の65歳以上の人口に当てて見込んだ需要で65歳以上人口を調整し、分母にした。訪問介護だけの受給率ではなく、介護サービス全体の受給率を使った。"
+      interpretation: "値が大きいほど、年齢・性別の構成から見込んだ介護サービスの需要に対して訪問介護の事業所が多い。需要の比（全国＝1）が1より大きい地域（85歳以上が多いなど）では、人口あたりの値より小さくなる。どれだけ違うかは需要の比の列で確かめる。地域ごとの受療や利用のしかたの違いと、患者・利用者の流出入は反映しない。"
     - column: offices_2040
       kind: future
       numerator: offices
@@ -111,6 +113,7 @@ output:
       denominator_datasets: [population_jumin_r8, ltc_recipients_r8, ipss_projection_r5]
       denominator_as_of: "2026年1月1日（人口）、令和8年7月審査分（受給者数）、2025年・2040年（推計人口）"
       why_this_denominator: "いまの訪問介護の事業所の数を、2040年の介護の需要に対して見る。85歳以上の人口は2040年に向けて増える地域が多く、65歳以上の人口が減る地域でも需要は増えることがある。事業所の数が2040年まで変わらないとしたときの目安で、事業所の規模（定員や職員数）は入らない。"
+      interpretation: "値が大きいほど、2040年の介護サービスの需要に対して、いまの訪問介護の事業所が多い。2040年の需要の伸び（2025年＝1）が1より大きい地域では、年齢調整の値より小さくなり、数が変わらなければ需要に対して少なくなっていく。推計人口による見込みで、開設・廃止や機能の変化は入らない。"
     - column: offices_per_100km2
       kind: area
       numerator: offices
@@ -122,6 +125,7 @@ output:
       denominator_datasets: [municipal_base_2026]
       denominator_as_of: "2024年"
       why_this_denominator: "人口が少なく広い地域では、65歳以上人口あたりで多く見えても、訪問介護では訪問先までの移動に時間がかかり、1日に回れる件数が少なくなる。人が住む範囲の広さに対する数を見るため、林野と主要湖沼を除いた可住地面積を分母にした（医師確保計画策定ガイドラインの評価指標も、医師数を人口あたりと可住地面積あたりの両方で見る）。人口あたりの値と合わせて見る。"
+      interpretation: "値が大きいほど、人が住む範囲の広さに対して訪問介護の事業所が多く、近くにある地域が多い。都市部ほど大きく出る。人口あたりの値が大きく可住地面積あたりの値が小さい地域は、人口が少なく広い地域で、数はあっても遠いことがある。区域の中のどこにあるかは分からない。事業所の規模や、送迎・訪問の範囲は反映しない。"
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -144,4 +148,4 @@ references:
     url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.4.1: 値の種類ごとに、計算式・分母・なぜこの分母かを書いた
+updated: "2026-11-30"  # 0.4.2: 値の種類ごとに読み方を書いた

@@ -1,5 +1,5 @@
 id: recovery_beds_per_100k_75plus
-version: 0.3.1
+version: 0.3.2
 status: draft
 name: 75歳以上人口10万人あたり回復期病床数
 short_description: 回復期と報告された病床の量を、75歳以上人口に対して構想区域・二次医療圏ごとに比べる指標
@@ -83,6 +83,7 @@ output:
       formula: "回復期の許可病床数（実数）"
       denominator_description: "なし（実数）"
       why_this_denominator: "75歳以上人口でそろえず、回復期病床の数そのものを見る。区域に何床あるかは、回復期の機能の確保を話し合うときの出発点になる。地域の大きさがそれぞれ違うので、ほかの地域と比べるときは人口あたりなどの値と合わせて見る。"
+      interpretation: "値が大きいほど、区域に回復期病床が多い。人口や面積の大きい地域ほど大きく出るので、地域どうしの多い少ないは人口あたりなどの値で比べる。回復期と報告された病床の数で、患者が区域をまたいで入院する流出入は反映しない。"
     - column: beds_recovery_adj
       kind: adjusted
       numerator: beds_recovery
@@ -94,6 +95,7 @@ output:
       denominator_datasets: [population_jumin_r7, patient_survey_r5_rates]
       denominator_as_of: "2025年1月1日（人口）、令和5年10月（受療率）"
       why_this_denominator: "75歳以上の中でも、85歳以上が多い地域ほど入院の需要は大きい。全国の男女・年齢別の入院受療率（患者調査）を地域の75歳以上の人口に当てて見込んだ需要で75歳以上人口を調整し、分母にした。回復期だけの受療率は公表されていないので、入院全体の受療率を使った。"
+      interpretation: "値が大きいほど、年齢・性別の構成から見込んだ75歳以上の入院の需要に対して回復期病床が多い。需要の比（全国＝1）が1より大きい地域（85歳以上が多いなど）では、人口あたりの値より小さくなる。どれだけ違うかは需要の比の列で確かめる。地域ごとの受療や利用のしかたの違いと、患者・利用者の流出入は反映しない。"
     - column: beds_recovery_2040
       kind: future
       numerator: beds_recovery
@@ -105,6 +107,7 @@ output:
       denominator_datasets: [population_jumin_r7, patient_survey_r5_rates, ipss_projection_r5]
       denominator_as_of: "2025年1月1日（人口）、令和5年10月（受療率）、2025年・2040年（推計人口）"
       why_this_denominator: "いまの回復期病床の数を、2040年の75歳以上の入院の需要に対して見る。75歳以上、とくに85歳以上の人口は2040年に向けて増える地域が多い。病床の数が2040年まで変わらないとしたときの目安で、病床機能の転換は入らない。"
+      interpretation: "値が大きいほど、2040年の75歳以上の入院の需要に対して、いまの回復期病床が多い。2040年の需要の伸び（2025年＝1）が1より大きい地域では、年齢調整の値より小さくなり、数が変わらなければ需要に対して少なくなっていく。推計人口による見込みで、開設・廃止や機能の変化は入らない。"
     - column: beds_recovery_per_100km2
       kind: area
       numerator: beds_recovery
@@ -116,6 +119,7 @@ output:
       denominator_datasets: [municipal_base_2026]
       denominator_as_of: "2024年"
       why_this_denominator: "人口が少なく広い地域では、75歳以上人口あたりで多く見えても、病院までの距離が長く、家族の通院や退院後の在宅への移行も難しくなる。人が住む範囲の広さに対する数を見るため、林野と主要湖沼を除いた可住地面積を分母にした（医師確保計画策定ガイドラインの評価指標も、医師数を人口あたりと可住地面積あたりの両方で見る）。人口あたりの値と合わせて見る。"
+      interpretation: "値が大きいほど、人が住む範囲の広さに対して回復期病床が多く、近くにある地域が多い。都市部ほど大きく出る。人口あたりの値が大きく可住地面積あたりの値が小さい地域は、人口が少なく広い地域で、数はあっても遠いことがある。区域の中のどこにあるかは分からない。患者の流出入は反映しないので、隣接する区域と合わせて見る。"
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -143,4 +147,4 @@ formerly:
   - {id: recovery_beds_per_100k_75plus_koso, unit: koso_kuiki}
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.3.1: 値の種類ごとに、計算式・分母・なぜこの分母かを書いた
+updated: "2026-11-30"  # 0.3.2: 値の種類ごとに読み方を書いた

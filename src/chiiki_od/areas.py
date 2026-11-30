@@ -1,4 +1,8 @@
-"""市区町村の値を構想区域にまとめる共通処理。"""
+"""市区町村の値を、二次医療圏・構想区域・都道府県にまとめる共通処理。
+
+集計単位（指標カードの output.units）ごとの地域の列は、どの単位でも area_code・area_name にそろえる。
+二次医療圏と構想区域は reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）で市区町村（政令市は区）をまとめる。
+"""
 
 from __future__ import annotations
 
@@ -185,3 +189,89 @@ def rate_by_koso(
     notes.append(f"全国計 {total[count_cols[0]] / total[pop_col] * scale:.{digits}f}（{len(res)} 構想区域）")
     out = res[["pref_code", "koso_kuiki_code", "koso_kuiki_name", *count_cols, pop_col, value_col]]
     return out.sort_values("koso_kuiki_code").reset_index(drop=True), notes
+
+
+# ---- 集計単位ごとの値（output.units のある指標） ------------------------------------
+# 市区町村（政令市は区）ごとの値を、指定の単位にまとめる。地域の列は area_code・area_name。
+
+AREA_UNITS = ("municipality", "secondary_medical_area", "koso_kuiki", "prefecture")
+UNIT_WORDS = {"municipality": "市区町村", "secondary_medical_area": "二次医療圏", "koso_kuiki": "構想区域",
+              "prefecture": "都道府県", "facility": "医療機関"}
+_REF_COLS = {"secondary_medical_area": ("secondary_area_code", "secondary_area_name"),
+             "koso_kuiki": ("koso_kuiki_code", "koso_kuiki_name")}
+
+
+def area_names(unit: str, ref: pd.DataFrame | None = None) -> dict[str, str]:
+    """二次医療圏・構想区域・都道府県のコード → 名前。"""
+    if unit == "prefecture":
+        return dict(codes.PREFECTURES)
+    ref = koso_reference() if ref is None else ref
+    code, name = _REF_COLS[unit]
+    return ref.drop_duplicates(code).set_index(code)[name].to_dict()
+
+
+def to_unit(
+    units: pd.DataFrame, value_cols: list[str], unit: str, ref: pd.DataFrame | None = None,
+    code_col: str = "municipality_code",
+) -> tuple[pd.DataFrame, list[str]]:
+    """市区町村（政令市は区）ごとの値を、二次医療圏・構想区域・都道府県ごとに合計する（列 area_code・area_name）。"""
+    notes: list[str] = []
+    u = units[[code_col, *value_cols]].copy()
+    if unit == "prefecture":
+        u["area_code"] = u[code_col].str[:2]
+        u = u[u["area_code"].isin(list(codes.PREFECTURES))]
+    else:
+        ref = koso_reference() if ref is None else ref
+        code, _ = _REF_COLS[unit]
+        m = u.merge(ref[["municipality_code5", code]], left_on=code_col, right_on="municipality_code5", how="left")
+        unmatched = m[m[code].isna()]
+        if len(unmatched):
+            nonzero = unmatched[unmatched[value_cols].fillna(0).sum(axis=1) > 0]
+            notes.append(
+                f"{UNIT_WORDS[unit]}の対応表にない市区町村 {len(unmatched)} 件（うち値が0でないもの {len(nonzero)} 件）は除外"
+                + (f"：{', '.join(nonzero[code_col].head(5))}" if len(nonzero) else "")
+            )
+        u = m.dropna(subset=[code]).rename(columns={code: "area_code"})
+    out = u.groupby("area_code", as_index=False)[value_cols].sum()
+    out.insert(1, "area_name", out["area_code"].map(area_names(unit, ref)))
+    return out, notes
+
+
+def rate_by_unit(
+    counts: pd.DataFrame,
+    population: pd.DataFrame,
+    count_cols: list[str],
+    pop_col: str,
+    value_col: str,
+    scale: float,
+    digits: int,
+    unit: str,
+    ward_level: bool = False,
+    ref: pd.DataFrame | None = None,
+) -> tuple[pd.DataFrame, list[str]]:
+    """市区町村（政令市は区）ごとの件数を、指定の単位ごとの人口あたりの値にする。
+
+    列は area_code・area_name・count_cols・pop_col・value_col。件数が0の地域も0として残る。
+    市区町村の単位は rate_by_municipality と同じ（政令市は市にまとめる。ward_level=True なら区のまま）。
+    """
+    if unit == "municipality":
+        res, notes = rate_by_municipality(counts, population, count_cols, pop_col, value_col, scale, digits, ward_level)
+        return res.rename(columns={"municipality_code5": "area_code", "municipality_name": "area_name"}), notes
+    if unit not in AREA_UNITS:
+        raise ValueError(f"集計単位 {unit!r} には対応していません（{', '.join(AREA_UNITS)}）")
+    c = counts[["code5", *count_cols]].rename(columns={"code5": "municipality_code"})
+    c = c.groupby("municipality_code", as_index=False)[count_cols].sum()
+    num, notes = to_unit(c, count_cols, unit, ref)
+    pop, pop_notes = to_unit(population_units(population), [pop_col], unit, ref)
+    notes += [f"人口：{n}" for n in pop_notes]
+    res = pop.merge(num.drop(columns="area_name"), on="area_code", how="outer")
+    if (n := int(res[pop_col].isna().sum())):
+        notes.append(f"人口が対応しない{UNIT_WORDS[unit]} {n} 件")
+    res["area_name"] = res["area_name"].fillna(res["area_code"].map(area_names(unit, ref)))
+    for col in count_cols:
+        res[col] = res[col].fillna(0).astype("Int64")
+    res[value_col] = _rate(res, count_cols[0], pop_col, scale, digits)
+    total = res[[count_cols[0], pop_col]].sum()
+    notes.append(f"全国計 {total[count_cols[0]] / total[pop_col] * scale:.{digits}f}（{len(res)} {UNIT_WORDS[unit]}）")
+    out = res[["area_code", "area_name", *count_cols, pop_col, value_col]]
+    return out.sort_values("area_code").reset_index(drop=True), notes

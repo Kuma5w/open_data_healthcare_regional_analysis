@@ -47,7 +47,7 @@ chiiki-od convert kaigo_jigyosho_130
 
 - `kaigo.load_offices(["150", "780"])`：サービスコードを指定して事業所一覧を読み、`service_code` 列を足して縦につなぐ
 - `kaigo.count_offices(offices, breakdown)`：市区町村（政令市は区）ごとに数える。`breakdown` で内訳の列（例：病院・診療所の数）を足せる
-- `kaigo.offices_per_population(...)`：人口あたりの値にする。人口の扱い（政令市の合計行、人口0の村の除外）は `homecare_offices_per_65plus` と同じ
+- `kaigo.offices_per_population(..., unit=...)`：集計単位（`municipality`・`secondary_medical_area`・`koso_kuiki`・`prefecture`）ごとの人口あたりの値にする（地域の列は `area_code`・`area_name`）。市区町村の単位では政令市を市にまとめ、人口は市の合計行を使う（合計行がなければ区を足す）。二次医療圏・構想区域・都道府県には、区単位の事業所数と人口を `reference/koso_kuiki.csv` でまとめる。人口0の村は除く
 
 ## 出典の書き方
 

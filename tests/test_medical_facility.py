@@ -1,4 +1,4 @@
-"""医療施設調査のパーサーと、人口10万人あたりの施設数の指標（構想区域・市区町村）を、合成サンプルで確かめる。
+"""医療施設調査のパーサーと、人口10万人あたりの施設数の指標（市区町村・二次医療圏・構想区域・都道府県）を、合成サンプルで確かめる。
 
 人口（総数、tests/fixtures/population_jumin_sample.csv）
   市区町村版：札幌市は市の合計行 50000、熊本市は区の足し上げ 6000+5000=11000、八代市 10000、人吉市 5000
@@ -32,14 +32,14 @@ def test_parse_table_detects_subtotal_mismatch(tmp_path):
     assert "secondary_area 4304" in report["subtotal_mismatches"]
 
 
-def _run(card_id, key, **options):
+def _run(card_id, **options):
     mod = runner.load_module(card_id)
     res, notes = mod.compute(**mod.load_inputs(sample=True), **options)
-    return res.set_index(key), notes
+    return res.set_index("area_code"), notes
 
 
 def test_hospitals_municipality():
-    d, notes = _run("hospitals_per_100k", "municipality_code5")
+    d, notes = _run("hospitals_per_100k")
     assert list(d.index) == ["01100", "43100", "43202", "43203"]
     assert d.loc["01100", ["hospitals", "general_hospitals", "psychiatric_hospitals", "pop_total"]].tolist() == [4, 3, 1, 50000]
     assert d.loc["01100", "hospitals_per_100k"] == pytest.approx(8.0)
@@ -49,38 +49,53 @@ def test_hospitals_municipality():
 
 
 def test_hospitals_ward_level():
-    d, _ = _run("hospitals_per_100k", "municipality_code5", ward_level=True)
+    d, _ = _run("hospitals_per_100k", ward_level=True)
     assert d.loc["01101", "hospitals_per_100k"] == pytest.approx(20.0)  # 3 ÷ 15000
     assert d.loc["43103", "hospitals"] == 0
 
 
 def test_hospitals_koso():
-    d, _ = _run("hospitals_per_100k_koso", "koso_kuiki_code")
+    d, _ = _run("hospitals_per_100k", unit="koso_kuiki")
     assert d.loc["0104", ["hospitals", "pop_total"]].tolist() == [4, 35000]
     assert d.loc["0104", "hospitals_per_100k"] == pytest.approx(11.43)
     assert d.loc["4312", "hospitals_per_100k"] == pytest.approx(18.18)
     assert d.loc["4308", "hospitals_per_100k"] == pytest.approx(10.0)
     assert d.loc["4310", "hospitals_per_100k"] == pytest.approx(0.0)  # 病院0でも区域は残る
-    assert d.loc["4312", "koso_kuiki_name"] == "熊本・上益城"
+    assert d.loc["4312", "area_name"] == "熊本・上益城"
+
+
+def test_hospitals_secondary_and_prefecture():
+    d, notes = _run("hospitals_per_100k", unit="secondary_medical_area")
+    assert d.loc["0104", ["area_name", "hospitals", "pop_total"]].tolist() == ["札幌", 4, 35000]
+    assert any("施設が0の二次医療圏 1 件" in n for n in notes)
+    p, _ = _run("hospitals_per_100k", unit="prefecture")
+    assert p.loc["01", "area_name"] == "北海道" and p.loc["01", "pop_total"] == 35000  # 区の行の合計（人口0の色丹村を含む）
+    assert p.loc["43", "pop_total"] == 6000 + 5000 + 10000 + 5000
 
 
 def test_clinics_and_dental():
-    d, _ = _run("general_clinics_per_100k_koso", "koso_kuiki_code")
+    d, _ = _run("general_clinics_per_100k", unit="koso_kuiki")
     assert d.loc["0104", ["general_clinics", "clinics_with_beds"]].tolist() == [30, 2]
     assert d.loc["0104", "general_clinics_per_100k"] == pytest.approx(85.7)
-    d, _ = _run("general_clinics_per_100k", "municipality_code5")
+    d, _ = _run("general_clinics_per_100k")
     assert d.loc["43100", "general_clinics_per_100k"] == pytest.approx(100.0)  # 11 ÷ 11000
-    d, _ = _run("dental_clinics_per_100k", "municipality_code5")
+    d, _ = _run("dental_clinics_per_100k")
     assert d.loc["43203", "dental_clinics_per_100k"] == pytest.approx(0.0)
-    d, _ = _run("dental_clinics_per_100k_koso", "koso_kuiki_code")
+    d, _ = _run("dental_clinics_per_100k", unit="koso_kuiki")
     assert d.loc["4308", "dental_clinics_per_100k"] == pytest.approx(40.0)
 
 
 def test_psychiatric_beds_koso():
     # 精神病床（合成）：札幌 中央区100、熊本 中央区50、八代市60。人口は上の説明のとおり
-    d, notes = _run("psychiatric_beds_per_100k_koso", "koso_kuiki_code")
+    d, notes = _run("psychiatric_beds_per_100k")  # 初期表示は構想区域
     assert d.loc["0104", "beds_psychiatric"] == 100 and d.loc["0104", "beds_psychiatric_per_100k"] == pytest.approx(285.7)
     assert d.loc["4312", "beds_psychiatric_per_100k"] == pytest.approx(454.5)  # 50 ÷ 11,000
     assert d.loc["4308", "beds_psychiatric_per_100k"] == pytest.approx(600.0)
     assert d.loc["4310", "beds_psychiatric"] == 0
     assert any("精神病床が0の構想区域 1 件" in n for n in notes)
+
+
+def test_psychiatric_beds_municipality():
+    d, notes = _run("psychiatric_beds_per_100k", unit="municipality")
+    assert d.loc["01100", "beds_psychiatric_per_100k"] == pytest.approx(200.0)  # 100 ÷ 50000（市の合計行）
+    assert any("精神病床が0の市区町村" in n for n in notes)

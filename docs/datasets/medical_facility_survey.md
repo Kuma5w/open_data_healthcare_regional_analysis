@@ -52,7 +52,7 @@ chiiki-od convert medical_facility_survey_r7
 指標スクリプトは `chiiki_od.iryo_shisetsu` を使います。
 
 - `load_facilities()`：変換後の表を読む
-- `per_population(facilities, population, count_cols, value_col, unit, digits)`：人口10万人あたりの値にする。`unit` は `"koso_kuiki"`（構想区域）か `"municipality"`（市区町村。政令市は市にまとめる）
+- `per_population(facilities, population, count_cols, value_col, unit, digits)`：人口10万人あたりの値にする（地域の列は `area_code`・`area_name`）。`unit` は `"municipality"`（市区町村。政令市は市にまとめる）・`"secondary_medical_area"`（二次医療圏）・`"koso_kuiki"`（構想区域）・`"prefecture"`（都道府県）。二次医療圏・構想区域は `reference/koso_kuiki.csv` でまとめる（表にある二次医療圏の行とも同じ区切り）
 
 ## 出典の書き方
 

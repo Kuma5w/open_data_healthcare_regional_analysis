@@ -12,7 +12,7 @@ def mod():
 
 
 def _as_dict(df):
-    return df.set_index("municipality_code5")[["offices", "pop_65plus", "offices_per_10k_65plus"]]
+    return df.set_index("area_code")[["offices", "pop_65plus", "offices_per_10k_65plus"]]
 
 
 def test_city_level(mod):
@@ -31,7 +31,7 @@ def test_city_level(mod):
     assert d.loc["43203"].tolist() == [0, 1000, 0.0]
     joined = " ".join(notes)
     assert "都道府県コード" in joined and "重複" in joined and "読めない" in joined
-    assert "人口が0" in joined  # 北方領土の村のような人口0の行は除く
+    assert "pop_65plus が0" in joined  # 北方領土の村のような人口0の行は除く
 
 
 def test_ward_level(mod):
@@ -48,4 +48,4 @@ def test_runner_writes_output(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "OUTPUTS", tmp_path)
     res, notes, out = runner.run("homecare_offices_per_65plus", sample=True)
     assert out.exists() and out.with_suffix(".json").exists()
-    assert len(pd.read_csv(out, dtype={"municipality_code5": str})) == len(res)
+    assert len(pd.read_csv(out, dtype={"area_code": str})) == len(res)

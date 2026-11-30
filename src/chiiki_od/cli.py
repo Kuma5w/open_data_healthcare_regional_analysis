@@ -4,7 +4,7 @@
   chiiki-od list                       登録済みのデータセットと指標を一覧する
   chiiki-od fetch <dataset> [--from-dir D]  元データを取得する（data/raw/）
   chiiki-od convert <dataset>          Parquetに変換する（data/processed/）
-  chiiki-od run <indicator> [--sample] 指標を計算する（data/outputs/）
+  chiiki-od run <indicator> [--sample] [--unit U]  指標を計算する（data/outputs/）
   chiiki-od results [indicator ...]    サイトに載せる結果を作る（site/results/）
   chiiki-od catalog                    site/catalog.json を作る
 """
@@ -45,7 +45,13 @@ def _list(_args) -> int:
 
 
 def _run(args) -> int:
-    result, notes, out = runner.run(args.indicator, sample=args.sample, ward_level=args.ward_level)
+    card = specs.load_card(args.indicator)
+    units = specs.units(card)
+    # 初期表示の単位（output.units の先頭）は compute の既定値なので渡さない（出力ファイル名に単位を付けない）
+    unit = args.unit if args.unit and args.unit != units[0] else None
+    if args.unit and args.unit not in units:
+        raise ValueError(f"{args.indicator} の集計単位は {', '.join(units)} です（--unit {args.unit} は使えません）")
+    result, notes, out = runner.run(args.indicator, sample=args.sample, ward_level=args.ward_level, unit=unit)
     if args.sample:
         print("※ 合成サンプルデータでの実行です（実際の値ではありません）")
     print(result.head(20).to_string(index=False))
@@ -59,7 +65,7 @@ def _results(args) -> int:
     ids = args.indicator or results.exportable()
     for cid in ids:
         out = results.export(cid, sample=args.sample, out_dir=args.out)
-        print(f"保存しました: {out} と {out.with_suffix('.csv').name}")
+        print(f"保存しました: {out} と CSV（集計単位ごと）")
     if not args.sample:
         catalog.build()
         print("site/catalog.json を作り直しました")
@@ -83,6 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("indicator")
     r.add_argument("--sample", action="store_true", help="tests/fixtures の合成サンプルで実行")
     r.add_argument("--ward-level", action="store_true", help="政令市を区単位のまま出力")
+    r.add_argument("--unit", help="集計単位（指標カードの output.units のどれか。省略すると先頭）")
     r.set_defaults(func=_run)
     rs = sub.add_parser("results", help="サイトの「結果を見る」に載せる結果を site/results/ に作る")
     rs.add_argument("indicator", nargs="*", help="指標のid（省略すると output のある全指標）")

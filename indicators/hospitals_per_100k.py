@@ -1,4 +1,4 @@
-"""人口10万人あたり病院数（市区町村別）
+"""人口10万人あたり病院数
 
 指標カード: indicators/hospitals_per_100k.yaml
 意図・分母を選んだ理由・注意点はカードに書く。このファイルには計算だけを書く。
@@ -22,8 +22,8 @@ def load_inputs(sample: bool = False) -> dict[str, pd.DataFrame]:
 
 
 def compute(
-    facilities: pd.DataFrame, population: pd.DataFrame, ward_level: bool = False
+    facilities: pd.DataFrame, population: pd.DataFrame, ward_level: bool = False, unit: str = "municipality"
 ) -> tuple[pd.DataFrame, list[str]]:
     return iryo_shisetsu.per_population(
-        facilities, population, COUNTS, "hospitals_per_100k", "municipality", 2, ward_level=ward_level
+        facilities, population, COUNTS, "hospitals_per_100k", unit, 2, ward_level=ward_level
     )

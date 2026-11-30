@@ -1,4 +1,4 @@
-"""65歳以上人口1万人あたり通所介護事業所数（地域密着型通所介護を含む）（市区町村別）
+"""65歳以上人口1万人あたり通所介護事業所数（地域密着型通所介護を含む）
 
 指標カード: indicators/day_service_offices_per_65plus.yaml
 意図・分母を選んだ理由・注意点はカードに書く。このファイルには計算だけを書く。
@@ -26,8 +26,8 @@ def load_inputs(sample: bool = False) -> dict[str, pd.DataFrame]:
 
 
 def compute(
-    offices: pd.DataFrame, population: pd.DataFrame, ward_level: bool = False
+    offices: pd.DataFrame, population: pd.DataFrame, ward_level: bool = False, unit: str = "municipality"
 ) -> tuple[pd.DataFrame, list[str]]:
     return kaigo.offices_per_population(
-        offices, population, "offices_per_10k_65plus", breakdown=BREAKDOWN, ward_level=ward_level
+        offices, population, "offices_per_10k_65plus", breakdown=BREAKDOWN, ward_level=ward_level, unit=unit
     )

@@ -88,12 +88,14 @@ def _results_index(cards: list[dict]) -> dict:
         if not p.exists():
             continue
         doc = json.loads(p.read_text(encoding="utf-8"))
+        views = doc.get("views") or {}
         out[c["id"]] = {
             "path": f"results/{c['id']}.json",
-            "csv": doc.get("csv"),
+            "units": doc.get("units") or list(views),
+            "csv": {u: v.get("csv") for u, v in views.items()},
+            "rows": {u: len(v.get("rows", [])) for u, v in views.items()},
             "generated_at": doc.get("generated_at"),
             "card_version": doc.get("card_version"),
-            "rows": len(doc.get("rows", [])),
             "stale": results.status(c, doc),
         }
     return out
@@ -110,6 +112,8 @@ def build() -> dict:
         "indicators": cards,
         "datasets": datasets,
         "results": _results_index(cards),
+        # 以前の指標id → いまの指標id・単位（サイトの古いリンクを読み替える。カードの formerly）
+        "formerly": {f["id"]: {"id": c["id"], "unit": f.get("unit")} for c in cards for f in c.get("formerly") or []},
         "prefectures": codes.PREFECTURES,
         # 地図の境界（scripts/make_boundaries.py が site/geo/ に作る）。新しい時点が先
         "geo": boundaries.load_index(),

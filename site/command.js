@@ -1,4 +1,4 @@
-/* 質問窓口に書かれた「表示の切り替え」の依頼（地域・並べ方・指標）を読み取る。
+/* 質問窓口に書かれた「表示の切り替え」の依頼（地域・並べ方・指標・集計単位・値の種類）を読み取る。
    決まった規則だけで読み取り、AIは使わない。数値も扱わない。
    site/index.html と、テスト（tests/test_site_command.py が node で実行）から使う。
 
@@ -28,6 +28,23 @@
     [/(大きい|多い|高い)順|降順/, "desc"],
     [/(コード|番号)順/, "code"],
   ];
+  // 集計単位：単位の名前のあとに「ごと」「別」「単位」「で見る」「に切り替え」などが続くときだけ読む（指標名の「病院数」などと区別する）
+  const UNITS = [
+    ["secondary_medical_area", "二次医療圏"],
+    ["koso_kuiki", "構想区域"],
+    ["municipality", "市区町村|市町村"],
+    ["facility", "医療機関|病院|施設"],
+    ["prefecture", "都道府県"],
+  ];
+  const UNIT_TAIL = "(?:ごと|別|単位|で(?:見|表示|出|切|並)|に(?:切り?替|して|変え|分け)|の値で)";
+  const UNIT_RES = UNITS.map(([u, w]) => [u, new RegExp(`(?:${w})${UNIT_TAIL}`)]);
+  const UNIT_G = new RegExp(`(?:${UNITS.map(([, w]) => w).join("|")})${UNIT_TAIL}`, "g");
+  // 値の種類：実数（count）か、人口あたり・割合（rate）か
+  const MEASURES = [
+    ["count", /実数|生の値|生データの値|件数そのもの|数そのもの|そのままの数/],
+    ["rate", /人口あたり|人口当たり|万人あたり|万対|割合で|率で/],
+  ];
+  const MEASURE_G = new RegExp(MEASURES.map(([, re]) => re.source).join("|"), "g");
   // 地名の一部かどうか（直前・直後が漢字やカタカナなら、もっと長い地名の一部とみなす）
   const NAMECH = /[㐀-鿿゠-ヿヶ]/;
   // 構想区域名のあとに付く言葉
@@ -58,7 +75,7 @@
     return out;
   }
 
-  function matchIndicator(text, indicators, current) {
+  function matchIndicator(text, indicators, current, min = 3) {
     const list = (indicators || []).map((x) => ({ id: x.id, g: bigrams(norm(x.name)) }));
     if (!list.length) return { indicator: null, ties: [] };
     // すべての指標名に共通する2文字組（「ごと」など）は手がかりにしない
@@ -67,7 +84,7 @@
     for (const g of common) qg.delete(g);
     const scored = list.map((x) => { let n = 0; for (const g of qg) if (x.g.has(g)) n++; return { id: x.id, n }; });
     const best = Math.max(...scored.map((x) => x.n));
-    if (best < 3) return { indicator: null, ties: [] };
+    if (best < min) return { indicator: null, ties: [] };
     const ties = scored.filter((x) => x.n === best).map((x) => x.id);
     if (ties.length === 1) return { indicator: ties[0], ties: [] };
     if (current && ties.includes(current)) return { indicator: current, ties: [] };
@@ -75,16 +92,20 @@
   }
 
   /**
-   * 1段階目：都道府県・全国・並べ方・指標・表示の依頼かどうかを読む。
-   * ctx = { prefectures: {"01": "北海道", ...}, indicators: [{id, name}], current: 表示中の指標id }
+   * 1段階目：都道府県・全国・並べ方・指標・集計単位（unit）・値の種類（measure）・表示の依頼かどうかを読む。
+   * ctx = { prefectures: {"01": "北海道", ...}, indicators: [{id, name}], current: 表示中の指標id, min: 指標名と一致する2文字組の最低数（既定3） }
    */
   function parse(q, ctx = {}) {
     const text = norm(q);
     const prefHits = findPrefs(text, ctx.prefectures);
     let sort = null;
     for (const [re, v] of SORTS) if (re.test(text)) { sort = v; break; }
-    const { indicator, ties } = matchIndicator(text, ctx.indicators, ctx.current);
-    return { q, text, prefHits, national: /全国/.test(text), sort, verb: VERB.test(text), indicator, ties };
+    const { indicator, ties } = matchIndicator(text, ctx.indicators, ctx.current, ctx.min);
+    let unit = null, at = Infinity;
+    for (const [u, re] of UNIT_RES) { const m = text.match(re); if (m && m.index < at) { unit = u; at = m.index; } }
+    let measure = null;
+    for (const [k, re] of MEASURES) if (re.test(text)) { measure = k; break; }
+    return { q, text, prefHits, national: /全国/.test(text), sort, verb: VERB.test(text), indicator, ties, unit, measure };
   }
 
   /**
@@ -140,10 +161,11 @@
     let rest = t;
     const cut = [...prefHits, ...spans].sort((a, b) => b.start - a.start);
     for (const c of cut) rest = rest.slice(0, c.start) + rest.slice(c.end);
+    rest = rest.replace(UNIT_G, "").replace(MEASURE_G, "");
     rest = rest.replace(/全国/g, "").replace(VERB_G, "").replace(REQUEST, "").replace(FILLER, "");
     for (const [re] of SORTS) rest = rest.replace(new RegExp(re.source, "g"), "");
     const bare = rest.replace(/[のをでにはへもとがかね。、！!?？「」]/g, "");
-    const targeted = prefs.length > 0 || found.length > 0 || p.national || !!p.sort;
+    const targeted = prefs.length > 0 || found.length > 0 || p.national || !!p.sort || !!p.unit || !!p.measure;
     const display = p.verb || (targeted && bare === "");
     const question = QWORDS.test(rest) || (/[?？]/.test(rest) && bare.length >= 4);
 

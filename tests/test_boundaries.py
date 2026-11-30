@@ -7,13 +7,16 @@ import zipfile
 
 import pytest
 
-from chiiki_od import boundaries, paths, results, specs
+from chiiki_od import boundaries, paths, results
 
 DESIGNATED = [{"code5": "43100", "pref_name": "熊本県", "city_name": "熊本市"}]
 KOSO = [
-    {"municipality_code5": "43101", "koso_kuiki_code": "4301", "koso_kuiki_name": "熊本・上益城"},
-    {"municipality_code5": "43202", "koso_kuiki_code": "4305", "koso_kuiki_name": "八代"},
-    {"municipality_code5": "43999", "koso_kuiki_code": "4309", "koso_kuiki_name": "（N03にない）"},
+    {"municipality_code5": "43101", "koso_kuiki_code": "4301", "koso_kuiki_name": "熊本・上益城",
+     "secondary_area_code": "4301", "secondary_area_name": "熊本・上益城"},
+    {"municipality_code5": "43202", "koso_kuiki_code": "4305", "koso_kuiki_name": "八代",
+     "secondary_area_code": "4305", "secondary_area_name": "八代"},
+    {"municipality_code5": "43999", "koso_kuiki_code": "4309", "koso_kuiki_name": "（N03にない）",
+     "secondary_area_code": "4309", "secondary_area_name": "（N03にない）"},
 ]
 
 
@@ -38,6 +41,7 @@ def test_対応表_政令市の区は市に_構想区域を付ける():
     assert by["43101"] | {} == {
         "code": "43101", "name": "熊本市中央区", "pref": "43", "city": "43100",
         "city_name": "熊本市", "koso": "4301", "koso_name": "熊本・上益城",
+        "secondary": "4301", "secondary_name": "熊本・上益城",
     }
     assert by["43202"]["city"] == "43202" and by["43202"]["koso"] == "4305"
     assert check["n03_without_koso"] == ["01695 色丹村"]
@@ -94,29 +98,47 @@ def test_結果の地域はすべて地図にある():
     layers = boundaries.layer_codes()
     for p in sorted((paths.SITE / "results").glob("*.json")):
         doc = json.loads(p.read_text(encoding="utf-8"))
-        card = specs.load_card(doc["indicator"])
-        ix = [c["name"] for c in doc["columns"]].index(doc["output"]["area_code"])
-        cov = boundaries.map_coverage(card["unit_of_analysis"], [r[ix] for r in doc["rows"]], layers)
-        if card["unit_of_analysis"] not in boundaries.UNIT_LAYERS:
-            # 境界のない単位（医療機関など）は地図を描かず、理由を出す
-            assert not cov["shown"] and cov["reason"], f"{p.name}: {cov}"
-            continue
-        assert cov["shown"] and cov["missing"] == [], f"{p.name}: {cov}"
+        for unit, v in doc["views"].items():
+            ix = [c["name"] for c in v["columns"]].index(doc["output"]["area_code"])
+            cov = boundaries.map_coverage(unit, [r[ix] for r in v["rows"]], layers)
+            if unit not in boundaries.UNIT_LAYERS:
+                # 境界のない単位（医療機関など）は地図を描かず、理由を出す
+                assert not cov["shown"] and cov["reason"], f"{p.name} {unit}: {cov}"
+                continue
+            assert cov["shown"] and cov["missing"] == [], f"{p.name} {unit}: {cov}"
+
+
+@pytest.mark.skipif(not GEO, reason="site/geo に境界がない")
+def test_二次医療圏の層は対応表と一致する():
+    """二次医療圏の層は reference/koso_kuiki.csv の二次医療圏（330）と過不足なく一致し、秋田県は3つ。"""
+    import csv
+
+    layers = boundaries.layer_codes()
+    with open(paths.REFERENCE / "koso_kuiki.csv", encoding="utf-8") as f:
+        ref = {r["secondary_area_code"] for r in csv.DictReader(f)}
+    assert layers["secondary_medical_area"] == ref and len(ref) == 330
+    assert sorted(c for c in layers["secondary_medical_area"] if c.startswith("05")) == ["0501", "0502", "0503"]
+    assert len([c for c in layers["koso_kuiki"] if c.startswith("05")]) == 8
 
 
 LAYERS = {
     "municipality": {"43100", "43202"},
     "municipality_ward": {"43101", "43202"},
+    "secondary_medical_area": {"4301", "4305", "0502"},
     "koso_kuiki": {"4301", "4305", "0503"},
     "prefecture": {"43"},
 }
 
 
 def test_地図の層は集計単位で決める():
-    # 二次医療圏は構想区域とコードが同じでも、構想区域の境界では塗らない
+    # 二次医療圏は構想区域とコードが同じでも、構想区域の層ではなく二次医療圏の層で塗る
     cov = boundaries.map_coverage("secondary_medical_area", ["4301", "4305"], LAYERS)
-    assert cov["layer"] is None and not cov["shown"] and "二次医療圏" in cov["reason"]
+    assert cov["layer"] == "secondary_medical_area" and cov["shown"]
+    assert not boundaries.map_coverage("secondary_medical_area", ["0503"], LAYERS)["shown"]
     assert boundaries.map_coverage("koso_kuiki", ["4301", "4305"], LAYERS)["layer"] == "koso_kuiki"
+    # 医療機関には境界がない
+    cov = boundaries.map_coverage("facility", ["43-F001"], LAYERS)
+    assert cov["layer"] is None and not cov["shown"] and "医療機関" in cov["reason"]
     # 市区町村は、政令市を市にまとめた層と区の層のうち、よく一致するほう
     assert boundaries.map_coverage("municipality", ["43100", "43202"], LAYERS)["layer"] == "municipality"
     assert boundaries.map_coverage("municipality", ["43101", "43202"], LAYERS)["layer"] == "municipality_ward"
@@ -133,13 +155,16 @@ def test_境界にないコードは数え_9割未満なら地図を出さない
 
 def test_checkの注意():
     card = {"unit_of_analysis": "municipality"}
-    doc = {"output": {"area_code": "code"}, "columns": [{"name": "code"}], "rows": [["43100"], ["43202"], ["43999"]]}
+    view = {"columns": [{"name": "code"}], "rows": [["43100"], ["43202"], ["43999"]]}
+    doc = {"output": {"area_code": "code"}, "views": {"municipality": view}}
     # 3件中1件が境界にない（9割未満）→ 地図は出ない
     assert "地図は出ません" in results.map_warnings(card, doc, LAYERS)[0]
-    doc["rows"] = [[c] for c in [f"43{i:03d}" for i in range(9)] + ["43100"]]
+    view["rows"] = [[c] for c in [f"43{i:03d}" for i in range(9)] + ["43100"]]
     layers = {"municipality": {f"43{i:03d}" for i in range(9)}}
     w = results.map_warnings(card, doc, layers)
-    assert "1件" in w[0] and "43100" in w[0]
+    assert "1件" in w[0] and "43100" in w[0] and w[0].startswith("市区町村：")
+    # 医療機関の単位は、もともと地図を出さないので注意しない
+    assert results.map_warnings(card, {"output": {"area_code": "code"}, "views": {"facility": view}}, layers) == []
 
 
 @pytest.mark.skipif(not GEO, reason="site/geo に境界がない")

@@ -1,12 +1,13 @@
 id: hospitals_per_100k
-version: 0.1.0
+version: 0.2.0
 status: draft
-name: 人口10万人あたり病院数（市区町村別）
-short_description: 病院の数を、人口に対して市区町村ごとに同じ方法で比べる入口の指標
+name: 人口10万人あたり病院数
+short_description: 病院の数を、人口に対して市区町村・二次医療圏・構想区域ごとに同じ方法で比べる入口の指標
 unit_of_analysis: municipality
 unit_note: >
-  政令指定都市は市単位に集約する（医療施設調査の表は区単位なので、区を足し上げる）。
-  区単位で見たいときは --ward-level で出力できる。
+  市区町村・二次医療圏・構想区域・都道府県を切り替えて見られる（初期表示は市区町村）。
+  市区町村の単位では、政令指定都市は市単位に集約する（医療施設調査の表は区単位なので、区を足し上げる）。区単位で見たいときは --ward-level で出力できる。
+  二次医療圏・構想区域・都道府県の値は、区単位の施設数と人口を reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ。二次医療圏330、構想区域339）でまとめたもの。
 
 numerator:
   description: 病院数（精神科病院を含む。内訳として一般病院・精神科病院・救急告示病院（再掲）も出す）
@@ -19,9 +20,10 @@ denominator:
 formula: 病院数 ÷ 総人口 × 100,000
 
 intent: >
-  市区町村ごとに、人口に対して病院がどれくらいあるかを全国で同じ方法で比べるための入口の指標。
-  構想区域版（hospitals_per_100k_koso）では区域の中の偏りが見えないため、地域医療構想策定ガイドラインが大都市型の地域で課題に挙げる「区域内の医療資源の偏在」を確かめる目的で、
-  市区町村の単位でも作った。介護サービスの指標（市区町村別）と同じ単位で並べられる。
+  人口に対して病院がどれくらいあるかを、市区町村・二次医療圏・構想区域ごとに、全国で同じ方法で比べるための入口の指標。
+  地域医療構想策定ガイドラインは、大都市型の地域で急性期医療が多数の医療機関に分散していることや、地方都市型の地域で手術や救急搬送の受入が小規模に分散していることを課題に挙げ、
+  医療機関の連携・再編・集約化を議論するよう求めている。構想区域・二次医療圏の単位では、病院の多さ（分散の程度）を見る出発点として作った。
+  市区町村の単位では、ガイドラインが大都市型の地域で課題に挙げる「区域内の医療資源の偏在」を確かめる。病床数や医療機能ではなく、施設の数を見ている。
 
 why_this_denominator: >
   病院は全年齢の住民が使うため、総人口を分母にした（医療施設調査の公表値も人口10万対）。
@@ -32,6 +34,8 @@ interpretation: >
   病院が多いことは、選べる医療機関が多いことと、医療資源が小規模に分散していることの、両方の意味がありうる。病床数や医療機能の指標と合わせて見る。
 
 policy_questions:
+  - 人口に対して病院が多い（医療資源が分散している可能性がある）構想区域はどこか
+  - 病院が少なく、近接する構想区域との連携を前提にする必要がある区域はどこか
   - 構想区域の中で、病院のない市区町村や、病院が集中している市区町村はどこか
 
 caveats:
@@ -42,11 +46,14 @@ caveats:
   - 人口は住民基本台帳（2026年1月1日）の総数を使っている。医療施設調査の公表値の「人口10万対」（推計人口による）とは一致しない。
   - 施設数（2025年10月1日）と人口（2026年1月1日）の時点が3か月ずれている。
   - 医療施設調査（動態調査）は開設・廃止などの届出をもとにしており、届出の時期によって実態とずれることがある。
-  - 人口の少ない町村では、1施設の差で値が大きく変わる。
+  - 人口の少ない町村では、1施設の差で値が大きく変わる。二次医療圏・構想区域に切り替えると安定する。
+  - 二次医療圏・構想区域は令和7年度病床機能報告の構想区域マスタによる。両者が違うのは秋田県と三重県だけで、ほかの都道府県では同じ値になる。医療施設調査の表にある二次医療圏の行（令和7年10月1日時点、330圏）とも同じ区切り。
 
 alternatives:
-  - id: hospitals_per_100k_koso
-    reason: 構想区域ごとにまとめて見る（流出入の影響が小さくなる）
+  - id: recovery_bed_share
+    reason: 病床の機能の構成と合わせて見る
+  - id: general_clinics_per_100k
+    reason: 一般診療所の分布と並べて見る
 
 authors:
   - name: H.I.
@@ -54,8 +61,9 @@ authors:
 script: indicators/hospitals_per_100k.py
 
 output:
-  area_code: municipality_code5
-  area_name: municipality_name
+  units: [municipality, secondary_medical_area, koso_kuiki, prefecture]
+  area_code: area_code
+  area_name: area_name
   value: hospitals_per_100k
   numerator: hospitals
   denominator: pop_total
@@ -63,8 +71,8 @@ output:
   digits: 2
   unit: 施設／人口10万人
   columns:
-    - {name: municipality_code5, label: 市区町村コード}
-    - {name: municipality_name, label: 市区町村名}
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
     - {name: hospitals, label: 病院数, unit: 施設}
     - {name: general_hospitals, label: うち一般病院, unit: 施設}
     - {name: psychiatric_hospitals, label: うち精神科病院, unit: 施設}
@@ -79,5 +87,8 @@ references:
     url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
   - title: 地域医療構想策定ガイドライン（厚生労働省医政局）
 
+formerly:
+  - {id: hospitals_per_100k_koso, unit: koso_kuiki}
+
 created: "2026-11-26"
-updated: "2026-11-26"
+updated: "2026-11-30"  # 0.2.0: 二次医療圏・構想区域・都道府県に切り替えられるようにし、構想区域版（hospitals_per_100k_koso）をまとめた

@@ -6,13 +6,13 @@
 
 import pytest
 
-from chiiki_od import kaigo, runner
+from chiiki_od import runner
 
 
 def _run(card_id, **options):
     mod = runner.load_module(card_id)
     res, notes = mod.compute(**mod.load_inputs(sample=True), **options)
-    return res.set_index("municipality_code5"), notes
+    return res.set_index("area_code"), notes
 
 
 def test_visiting_nursing():
@@ -72,18 +72,29 @@ def test_short_stay():
     assert d["offices"].sum() == 2
 
 
-def test_helper_matches_homecare_indicator():
-    """共通処理で訪問介護を数えると、既存の homecare_offices_per_65plus と同じ結果になる。"""
-    from chiiki_od import paths
-    from chiiki_od.convert import read_with_spec
+def test_units_for_care_offices():
+    """二次医療圏・構想区域・都道府県には、区単位の事業所数と人口をまとめる。"""
+    d, notes = _run("visiting_nursing_offices_per_65plus", unit="koso_kuiki")
+    # 札幌（区の人口 3000+4000）：中央区1・北区1
+    assert d.loc["0104", ["area_name", "offices", "pop_65plus"]].tolist() == ["札幌", 2, 7000]
+    assert d.loc["0104", "offices_per_10k_65plus"] == pytest.approx(2.857)
+    s, _ = _run("visiting_nursing_offices_per_65plus", unit="secondary_medical_area")
+    assert s.loc["0104", "offices"] == 2
+    p, _ = _run("short_stay_offices_per_65plus", unit="prefecture")
+    assert p.loc["43", ["area_name", "pop_65plus"]].tolist() == ["熊本県", 1500 + 1200 + 2000 + 1000]
+    assert any("事業所が0の都道府県" in n for n in _run("short_stay_offices_per_65plus", unit="prefecture")[1])
 
-    mod = runner.load_module("homecare_offices_per_65plus")
-    inputs = mod.load_inputs(sample=True)
-    expected, _ = mod.compute(**inputs)
 
-    offices = read_with_spec("kaigo_jigyosho_110", paths.FIXTURES / "kaigo_jigyosho_110_sample.csv")
-    got, _ = kaigo.offices_per_population(
-        offices.assign(service_code="110"), kaigo.load_population(sample=True), "offices_per_10k_65plus"
-    )
-    cols = list(expected.columns)
-    assert got[cols].astype(str).equals(expected[cols].astype(str))
+def test_scripts_default_to_first_unit():
+    """compute の unit の既定値は、指標カードの output.units の先頭（初期表示の単位）と同じ。"""
+    import inspect
+
+    from chiiki_od import specs
+
+    for p in specs.card_files():
+        card = specs.load_card(p.stem)
+        if not specs.multi_unit(card):
+            continue
+        params = inspect.signature(runner.load_module(p.stem).compute).parameters
+        assert "unit" in params, p.stem
+        assert params["unit"].default == specs.units(card)[0], p.stem

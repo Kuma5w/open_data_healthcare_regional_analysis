@@ -20,7 +20,11 @@ def population(dataset_id: str, sample: bool = False, sex: str = "total") -> pd.
     return df[df["sex"] == sex].reset_index(drop=True)
 
 
-WARD_COLS = ["od_ward_code", "pref_code", "koso_kuiki_code", "koso_kuiki_name", "w016", "w017", "w019", "w023"]
+WARD_COLS = [
+    "od_ward_code", "od_facility_code", "facility_name", "medical_code_ika", "pref_code",
+    "secondary_area_code", "secondary_area_name", "koso_kuiki_code", "koso_kuiki_name",
+    "municipality_code", "municipality_name", "w016", "w017", "w019", "w023",
+]
 
 
 def bfr_wards(dataset_id: str = "bed_function_report_r7_ward", sample: bool = False) -> pd.DataFrame:

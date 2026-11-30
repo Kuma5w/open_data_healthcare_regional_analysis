@@ -139,6 +139,20 @@ output:
   - `future`：2040年の需要あたり。分母は「2040年の需要人口」（需要人口 × 2040年の需要の伸び）
   - `area`：可住地面積あたり（100km²あたり）
 - `adjusted`・`future`・`area` には `numerator`・`denominator`・`scale` を書きます（`rate` は省くと `output` のもの）。`note` に書いた説明は、サイトで値の種類を切り替えたときに出ます。
+- 値の種類ごとに、計算式（`formula`）・分母の内容（`denominator_description`）・分母のデータ（`denominator_datasets`、datasets/ の id）と時点（`denominator_as_of`）・なぜこの分母か（`why_this_denominator`）を書けます。サイトで値を切り替えると、ページの計算式・「分子と分母」の表の分母の行・「なぜこの分母か」が、その値の種類のものに変わります（実数なら見出しは「なぜ実数で見るか」）。書かなかった値の種類では、カードの `formula`・`denominator`・`why_this_denominator` が出ます。質問窓口にも、表示中の値の種類の文を渡します。
+
+```yaml
+    - column: hospitals_adj
+      kind: adjusted
+      numerator: hospitals
+      denominator: pop_adj
+      scale: 100000
+      formula: "病院数 ÷ 需要人口 × 100,000"
+      denominator_description: "需要人口：総人口に、年齢・性別の構成から見込んだ入院の需要の比（全国＝1）を掛けたもの"
+      denominator_datasets: [population_jumin_r8, patient_survey_r5_rates]
+      denominator_as_of: "2026年1月1日（人口）、令和5年10月（受療率）"
+      why_this_denominator: "高齢者の多い地域は入院の需要が大きく、…"
+```
 - ボタンの名前（`label`）を省くと、`rate` は分母が人口のデータなら「人口あたり」、そうでなければ「割合」、`count` は「実数」、`adjusted` は「年齢調整」、`future` は「2040年の需要あたり」、`area` は「可住地面積あたり」になります。
 - 都道府県計・全国計・四分位は、値の種類ごとに `chiiki-od results` が作ります。サイトでは新しい数値を計算しません。
 

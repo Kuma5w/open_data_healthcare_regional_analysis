@@ -14,7 +14,7 @@
 
 1. **サイトで指標を選ぶ**：[指標の一覧](https://kuma5w.github.io/open_data_healthcare_regional_analysis/)から、関心のある指標を開きます。
 2. **指標カードを読む**：作成者の意図、分子と分母、なぜその分母を選んだか、注意点が書いてあります。数値より先に、ここを読んでください。
-3. **結果を見る**：地域を選ぶと、表・グラフ・地図が出ます。指標によっては、単位（市区町村・二次医療圏・構想区域・都道府県・医療機関）と値の種類（人口あたり・実数）を切り替えられます。CSV をダウンロードしたり、印刷用の1枚を出したりできます。
+3. **結果を見る**：地域を選ぶと、表・グラフ・地図が出ます。指標によっては、単位（市区町村・二次医療圏・構想区域・都道府県・医療機関）と値の種類（人口あたり・実数・年齢調整・2040年の需要あたり・可住地面積あたり）を切り替えたり、同じ地域類型（大都市型・地方都市型・人口の少ない地域）の中で比べたりできます。CSV をダウンロードしたり、印刷用の1枚を出したりできます。
 4. **質問窓口に聞く**：指標の意味を、カードを根拠にAIが答えます。AIの接続先は各自で設定します（[docs/site.md](docs/site.md) の「質問窓口の接続先」）。「熊本県の結果を出して」のような表示の切り替えは、AIを設定しなくても使えます。
 5. **手元で再現する**：計算はすべてスクリプトで再現できます（下の「はじめかた」）。
 
@@ -34,7 +34,7 @@
 | 精神医療（構想区域など） | [人口10万人あたり精神病床数（医療施設調査）](indicators/psychiatric_beds_per_100k.yaml) | 構想区域・二次医療圏・市区町村・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
 | 精神医療（診療実績） | [精神科救急医療体制整備事業に参画する病院数](indicators/psy_emergency_hospitals_per_1m_pref.yaml)、専門外来を持つ病院数：[児童・思春期](indicators/child_adolescent_clinics_per_1m_pref.yaml)・[依存症](indicators/addiction_clinics_per_1m_pref.yaml)・[認知症](indicators/dementia_clinics_per_1m_pref.yaml)・[うつ病](indicators/depression_clinics_per_1m_pref.yaml)・[発達障害](indicators/developmental_clinics_per_1m_pref.yaml)・[摂食障害](indicators/eating_disorder_clinics_per_1m_pref.yaml)、[医療保護入院の1年時点の退院率](indicators/medical_protection_discharge_1y_pref.yaml) | 都道府県 | 精神保健福祉資料（630調査、令和7年度）、住民基本台帳人口 |
 
-人口あたりの指標の分母（総人口・65歳以上・75歳以上・20歳未満など）と、その理由は各カードに書いてあります。`chiiki-od list` でも一覧できます。単位を切り替えられる指標は、以前は構想区域版を別の指標にしていたものを1つにまとめました（古いリンクはまとめた指標に読み替えます）。二次医療圏と構想区域は、秋田県と三重県のほかは同じ区切りです。
+人口あたりの指標の分母（総人口・65歳以上・75歳以上・20歳未満など）と、その理由は各カードに書いてあります。二次医療圏・構想区域などに切り替えられる11指標は、年齢調整（患者調査の受療率・介護の受給率による）・2040年の需要あたり（社人研の地域別将来推計人口による）・可住地面積あたりの値も見られます（[docs/datasets/demand_adjustment.md](docs/datasets/demand_adjustment.md)）。`chiiki-od list` でも一覧できます。単位を切り替えられる指標は、以前は構想区域版を別の指標にしていたものを1つにまとめました（古いリンクはまとめた指標に読み替えます）。二次医療圏と構想区域は、秋田県と三重県のほかは同じ区切りです。
 
 ## 3つの約束
 
@@ -105,6 +105,7 @@ chiiki-od convert bed_function_report_r7_form2_monthly
 - [医療施設調査](docs/datasets/medical_facility_survey.md)
 - [精神保健福祉資料（630調査）](docs/datasets/mental_health_630.md)
 - [住民基本台帳人口](docs/datasets/population_jumin.md)
+- [年齢調整・2040年の需要・可住地面積に使うデータ](docs/datasets/demand_adjustment.md)（患者調査・介護給付費等実態統計・地域別将来推計人口・統計でみる市区町村のすがた）
 
 ### 変換後のデータを直接使う
 

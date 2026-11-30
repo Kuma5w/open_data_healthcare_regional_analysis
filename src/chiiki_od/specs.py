@@ -91,8 +91,14 @@ def _unit_errors(c: dict, where: str) -> list[str]:
     for m in out.get("measures") or []:
         if m["column"] not in names | extra:
             errs.append(f"{where}: output.measures の列 {m['column']} が output.columns にありません")
-        if m["kind"] == "rate" and not (out.get("numerator") and out.get("denominator") and out.get("scale")):
+        if m["kind"] == "rate" and not all(m.get(k) or out.get(k) for k in ("numerator", "denominator", "scale")):
             errs.append(f"{where}: output.measures の rate には output.numerator・denominator・scale が要ります")
+        if m["kind"] in ("adjusted", "future", "area"):
+            if not all(m.get(k) for k in ("numerator", "denominator", "scale")):
+                errs.append(f"{where}: output.measures の {m['kind']}（{m['column']}）には numerator・denominator・scale が要ります")
+            for k in ("numerator", "denominator"):
+                if m.get(k) and m[k] not in names | extra:
+                    errs.append(f"{where}: output.measures の {k}（{m[k]}）が output.columns にありません")
     return errs
 
 

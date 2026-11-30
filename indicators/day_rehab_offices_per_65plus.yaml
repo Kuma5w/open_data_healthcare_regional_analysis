@@ -1,5 +1,5 @@
 id: day_rehab_offices_per_65plus
-version: 0.2.0
+version: 0.3.0
 status: draft
 name: 65歳以上人口1万人あたり通所リハビリテーション事業所数
 short_description: 通いでリハビリテーションを受けられる拠点（デイケア）の多さを、市区町村・二次医療圏・構想区域ごとに同じ方法で比べる入口の指標
@@ -17,6 +17,11 @@ denominator:
   description: 65歳以上人口（総計＝日本人住民＋外国人住民）
   dataset: population_jumin_r8
   as_of: 2026年1月1日
+datasets:
+  - patient_survey_r5_rates
+  - ltc_recipients_r8
+  - ipss_projection_r5
+  - municipal_base_2026
 formula: 通所リハビリテーション事業所数 ÷ 65歳以上人口 × 10,000
 
 intent: >
@@ -45,6 +50,10 @@ caveats:
   - 分子（2026年6月末）と分母（2026年1月1日）の時点がずれている。
   - 市町村合併をまたぐ年の比較では、reference/ の対応表で現在のコードに揃える。
   - 二次医療圏・構想区域は令和7年度病床機能報告の構想区域マスタによる（二次医療圏330、構想区域339）。両者が違うのは秋田県と三重県だけで、ほかの都道府県では同じ値になる。
+  - 年齢調整・2040年の需要は、全国の率（介護給付費等実態統計（令和8年7月審査分）の受給者数を住民基本台帳人口（令和8年1月1日）で割った受給率（65歳以上の階級））を地域の男女・年齢別人口に当てた期待値で分母を調整したもの。地域ごとの受療行動・疾病構造の違いや、患者の流出入は反映しない。
+  - 2040年の需要は、社人研の地域別将来推計人口（令和5年推計）の2025年→2040年の伸びを、いまの需要人口に掛けたもの。福島県の浜通り地域13市町村は推計が1地域にまとめられているため、13市町村に地域全体の伸びを当てた。
+  - 可住地面積は「統計でみる市区町村のすがた 2026」（2024年の値）。浜松市は区ごとの値がないため、市の値を使った（市区町村の単位では浜松市、ほかの単位では浜松市の入る地域にまとめて入る）。
+  - 年齢調整の重みは介護サービス・介護予防サービスの受給率（要支援・要介護の全区分）。サービスの種類ごとの利用率ではない。
 
 alternatives:
   - id: visiting_rehab_offices_per_65plus
@@ -67,6 +76,27 @@ output:
   scale: 10000
   digits: 3
   unit: 事業所／65歳以上人口1万人
+  measures:
+    - {column: offices_per_10k_65plus, kind: rate}
+    - {column: offices, kind: count}
+    - column: offices_adj
+      kind: adjusted
+      numerator: offices
+      denominator: pop_adj
+      scale: 10000
+      note: 年齢・性別の構成による需要の違いを、介護給付費等実態統計（令和8年7月審査分）の受給者数を住民基本台帳人口（令和8年1月1日）で割った受給率（65歳以上の階級）で調整した値。地域の65歳以上人口に需要の比（全国の率を当てた期待値の、全国との比）を掛けた「需要人口」を分母にする（間接法。医師偏在指標の標準化受療率比と同じ考え方）。全国の値は「65歳以上人口あたり」と同じ。
+    - column: offices_2040
+      kind: future
+      numerator: offices
+      denominator: pop_2040_adj
+      scale: 10000
+      note: いまの事業所数を、2040年の需要人口あたりで見た値。需要の伸びは、社人研の推計人口（令和5年推計）の2025年と2040年の男女・年齢別人口に同じ率を当てて計算した。数が2040年まで変わらないとしたときの、需要に対する量の目安。
+    - column: offices_per_100km2
+      kind: area
+      numerator: offices
+      denominator: habitable_km2
+      scale: 100
+      note: 可住地面積（総面積から林野と主要湖沼を除いた面積、2024年）100km²あたり。人が住む範囲の広さに対する数で、移動の距離の目安。人口あたりと合わせて見る。
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -75,6 +105,14 @@ output:
     - {name: offices_roken, label: うち介護老人保健施設・介護医療院（事業所番号の区分による）, unit: 事業所}
     - {name: pop_65plus, label: 65歳以上人口, unit: 人}
     - {name: offices_per_10k_65plus, label: 65歳以上人口1万人あたり事業所数, unit: 事業所／1万人}
+    - {name: demand_ratio, label: 需要の比（全国＝1）}
+    - {name: pop_adj, label: 需要人口（65歳以上人口を年齢・性別の構成で調整）, unit: 人}
+    - {name: offices_adj, label: 年齢調整した65歳以上人口1万人あたり事業所数, unit: 事業所／需要人口1万人}
+    - {name: demand_growth_2040, label: 2040年の需要の伸び（2025年＝1）}
+    - {name: pop_2040_adj, label: 2040年の需要人口, unit: 人}
+    - {name: offices_2040, label: 2040年の需要人口1万人あたり事業所数, unit: 事業所／2040年の需要人口1万人}
+    - {name: habitable_km2, label: 可住地面積, unit: km²}
+    - {name: offices_per_100km2, label: 可住地面積100km²あたり事業所数, unit: 事業所／可住地面積100km²}
 
 references:
   - title: 介護サービス情報の公表システムデータのオープンデータ（厚生労働省）
@@ -84,4 +122,4 @@ references:
   - title: 地域医療構想策定ガイドライン（厚生労働省医政局）在宅医療・介護との連携の章
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 二次医療圏・構想区域・都道府県に切り替えられるようにした
+updated: "2026-11-30"  # 0.3.0: 値の種類に年齢調整・2040年の需要あたり・可住地面積あたりを足した

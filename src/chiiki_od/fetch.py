@@ -17,7 +17,7 @@ USER_AGENT = "chiiki-od/0.1 (research; +https://github.com/Kuma5w/open_data_heal
 
 
 def raw_path(dataset_id: str, file_spec: dict) -> Path:
-    suffix = {"csv": ".csv", "xlsx": ".xlsx", "zip": ".zip"}[file_spec["format"]]
+    suffix = {"csv": ".csv", "xlsx": ".xlsx", "xls": ".xls", "zip": ".zip"}[file_spec["format"]]
     return paths.RAW / dataset_id / f"{file_spec['key']}{suffix}"
 
 

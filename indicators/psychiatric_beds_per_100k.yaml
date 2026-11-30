@@ -1,5 +1,5 @@
 id: psychiatric_beds_per_100k
-version: 0.2.0
+version: 0.3.0
 status: draft
 name: 人口10万人あたり精神病床数（医療施設調査）
 short_description: 精神病床が人口に対してどれくらいあるかを、構想区域・二次医療圏・市区町村ごとに比べる（医療施設調査の市区町村別の値をまとめる）
@@ -17,6 +17,10 @@ denominator:
   description: 総人口（住民基本台帳の総計＝日本人住民＋外国人住民）
   dataset: population_jumin_r8
   as_of: 2026年1月1日
+datasets:
+  - patient_survey_r5_rates
+  - ipss_projection_r5
+  - municipal_base_2026
 formula: 精神病床数 ÷ 総人口 × 100,000
 
 intent: >
@@ -46,6 +50,10 @@ caveats:
   - 都道府県の単位の値も医療施設調査による。630調査による都道府県別の指標（psychiatric_beds_per_100k_pref）とは一致しない（上の注意のとおり）。
   - 市区町村の単位では、精神病床のない市区町村が多い。病院の所在地で数えるため、値は住民のための病床の量ではない。
   - 精神病床がない構想区域は 0（全国16区域）。
+  - 年齢調整・2040年の需要は、全国の率（患者調査（令和5年）入院の受療率のうち、精神及び行動の障害）を地域の男女・年齢別人口に当てた期待値で分母を調整したもの。地域ごとの受療行動・疾病構造の違いや、患者の流出入は反映しない。
+  - 2040年の需要は、社人研の地域別将来推計人口（令和5年推計）の2025年→2040年の伸びを、いまの需要人口に掛けたもの。福島県の浜通り地域13市町村は推計が1地域にまとめられているため、13市町村に地域全体の伸びを当てた。
+  - 可住地面積は「統計でみる市区町村のすがた 2026」（2024年の値）。浜松市は区ごとの値がないため、市の値を使った（市区町村の単位では浜松市、ほかの単位では浜松市の入る地域にまとめて入る）。
+  - 年齢調整の重み（患者調査の「精神及び行動の障害」）には、アルツハイマー病（神経系の疾患に分類）による認知症の入院は入らない。
 
 alternatives:
   - id: psychiatric_beds_per_100k_pref
@@ -68,6 +76,27 @@ output:
   scale: 100000
   digits: 1
   unit: 床／人口10万人
+  measures:
+    - {column: beds_psychiatric_per_100k, kind: rate}
+    - {column: beds_psychiatric, kind: count}
+    - column: beds_psychiatric_adj
+      kind: adjusted
+      numerator: beds_psychiatric
+      denominator: pop_adj
+      scale: 100000
+      note: 年齢・性別の構成による需要の違いを、患者調査（令和5年）入院の受療率のうち、精神及び行動の障害で調整した値。地域の人口に需要の比（全国の率を当てた期待値の、全国との比）を掛けた「需要人口」を分母にする（間接法。医師偏在指標の標準化受療率比と同じ考え方）。全国の値は「人口あたり」と同じ。
+    - column: beds_psychiatric_2040
+      kind: future
+      numerator: beds_psychiatric
+      denominator: pop_2040_adj
+      scale: 100000
+      note: いまの精神病床数を、2040年の需要人口あたりで見た値。需要の伸びは、社人研の推計人口（令和5年推計）の2025年と2040年の男女・年齢別人口に同じ率を当てて計算した。数が2040年まで変わらないとしたときの、需要に対する量の目安。
+    - column: beds_psychiatric_per_100km2
+      kind: area
+      numerator: beds_psychiatric
+      denominator: habitable_km2
+      scale: 100
+      note: 可住地面積（総面積から林野と主要湖沼を除いた面積、2024年）100km²あたり。人が住む範囲の広さに対する数で、移動の距離の目安。人口あたりと合わせて見る。
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -75,6 +104,14 @@ output:
     - {name: psychiatric_hospitals, label: 精神科病院数（精神病床のみの病院）, unit: 施設}
     - {name: pop_total, label: 総人口, unit: 人}
     - {name: beds_psychiatric_per_100k, label: 人口10万人あたり精神病床数, unit: 床／10万人}
+    - {name: demand_ratio, label: 需要の比（全国＝1）}
+    - {name: pop_adj, label: 需要人口（人口を年齢・性別の構成で調整）, unit: 人}
+    - {name: beds_psychiatric_adj, label: 年齢調整した人口10万人あたり精神病床数, unit: 床／需要人口10万人}
+    - {name: demand_growth_2040, label: 2040年の需要の伸び（2025年＝1）}
+    - {name: pop_2040_adj, label: 2040年の需要人口, unit: 人}
+    - {name: beds_psychiatric_2040, label: 2040年の需要人口10万人あたり精神病床数, unit: 床／2040年の需要人口10万人}
+    - {name: habitable_km2, label: 可住地面積, unit: km²}
+    - {name: beds_psychiatric_per_100km2, label: 可住地面積100km²あたり精神病床数, unit: 床／可住地面積100km²}
 
 references:
   - title: 医療施設調査（厚生労働省、e-Stat）
@@ -89,4 +126,4 @@ formerly:
   - {id: psychiatric_beds_per_100k_koso, unit: koso_kuiki}
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.2.0: 二次医療圏・市区町村・都道府県に切り替えられるようにした（id を psychiatric_beds_per_100k_koso から変更）
+updated: "2026-11-30"  # 0.3.0: 値の種類に年齢調整・2040年の需要あたり・可住地面積あたりを足した

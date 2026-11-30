@@ -1,5 +1,5 @@
 id: general_clinics_per_100k
-version: 0.2.0
+version: 0.3.0
 status: draft
 name: 人口10万人あたり一般診療所数
 short_description: 外来医療や在宅医療の担い手になる一般診療所の数を、人口に対して市区町村・二次医療圏・構想区域ごとに比べる入口の指標
@@ -17,6 +17,10 @@ denominator:
   description: 総人口（住民基本台帳の総計＝日本人住民＋外国人住民）
   dataset: population_jumin_r8
   as_of: 2026年1月1日
+datasets:
+  - patient_survey_r5_rates
+  - ipss_projection_r5
+  - municipal_base_2026
 formula: 一般診療所数 ÷ 総人口 × 100,000
 
 intent: >
@@ -49,6 +53,10 @@ caveats:
   - 医療施設調査（動態調査）は開設・廃止などの届出をもとにしており、届出の時期によって実態とずれることがある。
   - 人口の少ない町村では、1施設の差で値が大きく変わる。二次医療圏・構想区域に切り替えると安定する。
   - 二次医療圏・構想区域は令和7年度病床機能報告の構想区域マスタによる。両者が違うのは秋田県と三重県だけで、ほかの都道府県では同じ値になる。医療施設調査の表にある二次医療圏の行（令和7年10月1日時点、330圏）とも同じ区切り。
+  - 年齢調整・2040年の需要は、全国の率（患者調査（令和5年）外来の受療率（傷病総数から、う蝕・歯肉炎及び歯周疾患・その他の歯及び歯の支持組織の障害・歯の補てつを除く））を地域の男女・年齢別人口に当てた期待値で分母を調整したもの。地域ごとの受療行動・疾病構造の違いや、患者の流出入は反映しない。
+  - 2040年の需要は、社人研の地域別将来推計人口（令和5年推計）の2025年→2040年の伸びを、いまの需要人口に掛けたもの。福島県の浜通り地域13市町村は推計が1地域にまとめられているため、13市町村に地域全体の伸びを当てた。
+  - 可住地面積は「統計でみる市区町村のすがた 2026」（2024年の値）。浜松市は区ごとの値がないため、市の値を使った（市区町村の単位では浜松市、ほかの単位では浜松市の入る地域にまとめて入る）。
+  - 年齢調整の重みは外来の受療率（病院と一般診療所の外来の合計。歯科の傷病は除いた）。診療所だけの受療率ではない。
 
 alternatives:
   - id: hospitals_per_100k
@@ -73,6 +81,27 @@ output:
   scale: 100000
   digits: 1
   unit: 施設／人口10万人
+  measures:
+    - {column: general_clinics_per_100k, kind: rate}
+    - {column: general_clinics, kind: count}
+    - column: general_clinics_adj
+      kind: adjusted
+      numerator: general_clinics
+      denominator: pop_adj
+      scale: 100000
+      note: 年齢・性別の構成による需要の違いを、患者調査（令和5年）外来の受療率（傷病総数から、う蝕・歯肉炎及び歯周疾患・その他の歯及び歯の支持組織の障害・歯の補てつを除く）で調整した値。地域の人口に需要の比（全国の率を当てた期待値の、全国との比）を掛けた「需要人口」を分母にする（間接法。医師偏在指標の標準化受療率比と同じ考え方）。全国の値は「人口あたり」と同じ。
+    - column: general_clinics_2040
+      kind: future
+      numerator: general_clinics
+      denominator: pop_2040_adj
+      scale: 100000
+      note: いまの一般診療所数を、2040年の需要人口あたりで見た値。需要の伸びは、社人研の推計人口（令和5年推計）の2025年と2040年の男女・年齢別人口に同じ率を当てて計算した。数が2040年まで変わらないとしたときの、需要に対する量の目安。
+    - column: general_clinics_per_100km2
+      kind: area
+      numerator: general_clinics
+      denominator: habitable_km2
+      scale: 100
+      note: 可住地面積（総面積から林野と主要湖沼を除いた面積、2024年）100km²あたり。人が住む範囲の広さに対する数で、移動の距離の目安。人口あたりと合わせて見る。
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -80,6 +109,14 @@ output:
     - {name: clinics_with_beds, label: うち有床診療所, unit: 施設}
     - {name: pop_total, label: 総人口, unit: 人}
     - {name: general_clinics_per_100k, label: 人口10万人あたり一般診療所数, unit: 施設／10万人}
+    - {name: demand_ratio, label: 需要の比（全国＝1）}
+    - {name: pop_adj, label: 需要人口（人口を年齢・性別の構成で調整）, unit: 人}
+    - {name: general_clinics_adj, label: 年齢調整した人口10万人あたり一般診療所数, unit: 施設／需要人口10万人}
+    - {name: demand_growth_2040, label: 2040年の需要の伸び（2025年＝1）}
+    - {name: pop_2040_adj, label: 2040年の需要人口, unit: 人}
+    - {name: general_clinics_2040, label: 2040年の需要人口10万人あたり一般診療所数, unit: 施設／2040年の需要人口10万人}
+    - {name: habitable_km2, label: 可住地面積, unit: km²}
+    - {name: general_clinics_per_100km2, label: 可住地面積100km²あたり一般診療所数, unit: 施設／可住地面積100km²}
 
 references:
   - title: 医療施設調査（厚生労働省、e-Stat）
@@ -92,4 +129,4 @@ formerly:
   - {id: general_clinics_per_100k_koso, unit: koso_kuiki}
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.2.0: 二次医療圏・構想区域・都道府県に切り替えられるようにし、構想区域版（general_clinics_per_100k_koso）をまとめた
+updated: "2026-11-30"  # 0.3.0: 値の種類に年齢調整・2040年の需要あたり・可住地面積あたりを足した

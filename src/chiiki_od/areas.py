@@ -210,13 +210,30 @@ def area_names(unit: str, ref: pd.DataFrame | None = None) -> dict[str, str]:
     return ref.drop_duplicates(code).set_index(code)[name].to_dict()
 
 
+def former_codes() -> dict[str, str]:
+    """reference/municipality_mergers.csv の、古い市区町村（政令市の区）コード → いまのコード。"""
+    m = pd.read_csv(paths.REFERENCE / "municipality_mergers.csv", dtype=str)
+    return dict(zip(m["old_code5"], m["new_code5"], strict=True))
+
+
+def to_current(codes5: pd.Series) -> tuple[pd.Series, list[str]]:
+    """古い市区町村コード（浜松市の旧7区など）を、reference/municipality_mergers.csv でいまのコードに読み替える。"""
+    old = former_codes()
+    hit = codes5.isin(list(old))
+    notes = []
+    if hit.any():
+        found = sorted(codes5[hit].unique())
+        notes.append(f"古い市区町村コード {int(hit.sum())} 件（{', '.join(found[:5])}）を reference/municipality_mergers.csv でいまのコードに読み替えた")
+    return codes5.where(~hit, codes5.map(old)), notes
+
+
 def to_unit(
     units: pd.DataFrame, value_cols: list[str], unit: str, ref: pd.DataFrame | None = None,
     code_col: str = "municipality_code",
 ) -> tuple[pd.DataFrame, list[str]]:
     """市区町村（政令市は区）ごとの値を、二次医療圏・構想区域・都道府県ごとに合計する（列 area_code・area_name）。"""
-    notes: list[str] = []
     u = units[[code_col, *value_cols]].copy()
+    u[code_col], notes = to_current(u[code_col])
     if unit == "prefecture":
         u["area_code"] = u[code_col].str[:2]
         u = u[u["area_code"].isin(list(codes.PREFECTURES))]

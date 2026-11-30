@@ -98,3 +98,15 @@ def test_scripts_default_to_first_unit():
         params = inspect.signature(runner.load_module(p.stem).compute).parameters
         assert "unit" in params, p.stem
         assert params["unit"].default == specs.units(card)[0], p.stem
+
+
+def test_old_ward_codes_are_read_as_current():
+    """浜松市の旧区のコード（2024年1月の再編前）は、構想区域にまとめるときにいまの区のコードに読み替える。"""
+    import pandas as pd
+
+    from chiiki_od import areas
+
+    units = pd.DataFrame({"municipality_code": ["22131", "22137", "22138"], "n": [1, 2, 4]})
+    out, notes = areas.to_unit(units, ["n"], "koso_kuiki")
+    assert out.set_index("area_code").loc["2208", "n"] == 7  # 西部
+    assert any("古い市区町村コード 2 件" in n for n in notes)

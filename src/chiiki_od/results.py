@@ -135,9 +135,9 @@ def measures(card: dict) -> list[dict]:
         if m["kind"] in RATIO_KINDS:
             num, den, scale = _ratio_parts(m, out)
             item |= {"numerator": num, "denominator": den, "scale": scale}
-        # 値の種類ごとの説明（サイトで値を切り替えたときに、カードの計算式・分母・なぜこの分母かの代わりに出す）
+        # 値の種類ごとの説明（サイトで値を切り替えたときに、カードの計算式・分母・なぜこの分母か・読み方の代わりに出す）
         for key in ("note", "formula", "denominator_description", "denominator_datasets", "denominator_as_of",
-                    "why_this_denominator"):
+                    "why_this_denominator", "interpretation"):
             if m.get(key):
                 item[key] = " ".join(m[key].split()) if isinstance(m[key], str) else list(m[key])
         res.append(item)

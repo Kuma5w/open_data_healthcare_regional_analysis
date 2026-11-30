@@ -338,6 +338,10 @@
               "why_this_denominator": {
                 "type": "string",
                 "description": "なぜこの分母か（この値の種類を選んだときに、カードの why_this_denominator の代わりに出す）"
+              },
+              "interpretation": {
+                "type": "string",
+                "description": "読み方（この値の種類を選んだときに、カードの interpretation の代わりに出す）"
               }
             }
           }

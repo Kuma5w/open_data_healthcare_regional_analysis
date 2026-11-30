@@ -117,12 +117,17 @@ def offices_per_population(
     digits: int = 3,
     breakdown: Breakdown | None = None,
     ward_level: bool = False,
+    unit: str = "municipality",
 ) -> tuple[pd.DataFrame, list[str]]:
-    """市区町村（政令市は市。ward_level=True なら区）ごとの、人口あたり事業所数。"""
+    """集計単位ごとの、人口あたり事業所数（地域の列は area_code・area_name）。
+
+    unit は municipality（政令市は市。ward_level=True なら区）・secondary_medical_area・koso_kuiki・prefecture。
+    事業所の所在地は区単位のコードなので、二次医療圏・構想区域には区ごとに割り当てる。
+    """
     counts, notes = count_offices(offices, breakdown)
     count_cols = [c for c in counts.columns if c != "code5"]
-    res, rate_notes = areas.rate_by_municipality(
-        counts, population, count_cols, pop_col, value_col, scale, digits, ward_level=ward_level
+    res, rate_notes = areas.rate_by_unit(
+        counts, population, count_cols, pop_col, value_col, scale, digits, unit, ward_level=ward_level
     )
     zero = int((res["offices"] == 0).sum())
-    return res, notes + rate_notes + [f"事業所が0の市区町村 {zero} 件"]
+    return res, notes + rate_notes + [f"事業所が0の{areas.UNIT_WORDS[unit]} {zero} 件"]

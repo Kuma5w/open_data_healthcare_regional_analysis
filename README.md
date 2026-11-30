@@ -6,7 +6,7 @@
 
 サイト：https://kuma5w.github.io/open_data_healthcare_regional_analysis/
 
-> 状態（2026年11月）：データセット28、指標28。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
+> 状態（2026年11月）：データセット28、指標25（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
 
 ## はじめての方へ
 
@@ -14,7 +14,7 @@
 
 1. **サイトで指標を選ぶ**：[指標の一覧](https://kuma5w.github.io/open_data_healthcare_regional_analysis/)から、関心のある指標を開きます。
 2. **指標カードを読む**：作成者の意図、分子と分母、なぜその分母を選んだか、注意点が書いてあります。数値より先に、ここを読んでください。
-3. **結果を見る**：地域を選ぶと、表・グラフ・地図が出ます。CSV をダウンロードしたり、印刷用の1枚を出したりできます。
+3. **結果を見る**：地域を選ぶと、表・グラフ・地図が出ます。指標によっては、単位（市区町村・二次医療圏・構想区域・都道府県・医療機関）と値の種類（人口あたり・実数）を切り替えられます。CSV をダウンロードしたり、印刷用の1枚を出したりできます。
 4. **質問窓口に聞く**：指標の意味を、カードを根拠にAIが答えます。AIの接続先は各自で設定します（[docs/site.md](docs/site.md) の「質問窓口の接続先」）。「熊本県の結果を出して」のような表示の切り替えは、AIを設定しなくても使えます。
 5. **手元で再現する**：計算はすべてスクリプトで再現できます（下の「はじめかた」）。
 
@@ -26,14 +26,15 @@
 
 | 分野 | 指標 | 単位 | 使うデータ |
 |---|---|---|---|
-| 病床 | [回復期病床の割合](indicators/recovery_bed_share_koso.yaml)、[75歳以上人口10万人あたり回復期病床数](indicators/recovery_beds_per_100k_75plus_koso.yaml) | 構想区域 | 病床機能報告（令和7年度）、住民基本台帳人口 |
-| 医療施設 | 人口10万人あたりの[病院数](indicators/hospitals_per_100k.yaml)・[一般診療所数](indicators/general_clinics_per_100k.yaml)・[歯科診療所数](indicators/dental_clinics_per_100k.yaml)（市区町村）、同じく[病院数](indicators/hospitals_per_100k_koso.yaml)・[一般診療所数](indicators/general_clinics_per_100k_koso.yaml)・[歯科診療所数](indicators/dental_clinics_per_100k_koso.yaml)（構想区域） | 市区町村、構想区域 | 医療施設調査（令和7年）、住民基本台帳人口 |
-| 介護サービス | 65歳以上人口1万人あたり事業所数：[訪問介護](indicators/homecare_offices_per_65plus.yaml)・[訪問看護](indicators/visiting_nursing_offices_per_65plus.yaml)・[訪問リハビリテーション](indicators/visiting_rehab_offices_per_65plus.yaml)・[通所介護](indicators/day_service_offices_per_65plus.yaml)・[通所リハビリテーション](indicators/day_rehab_offices_per_65plus.yaml)・[短期入所生活介護](indicators/short_stay_offices_per_65plus.yaml) | 市区町村 | 介護サービス情報公表システム、住民基本台帳人口 |
+| 病床 | [回復期病床の割合](indicators/recovery_bed_share.yaml) | 構想区域・二次医療圏・市区町村・都道府県・医療機関 | 病床機能報告（令和7年度） |
+| 病床 | [75歳以上人口10万人あたり回復期病床数](indicators/recovery_beds_per_100k_75plus.yaml) | 構想区域・二次医療圏・市区町村・都道府県 | 病床機能報告（令和7年度）、住民基本台帳人口 |
+| 医療施設 | 人口10万人あたりの[病院数](indicators/hospitals_per_100k.yaml)・[一般診療所数](indicators/general_clinics_per_100k.yaml)・[歯科診療所数](indicators/dental_clinics_per_100k.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
+| 介護サービス | 65歳以上人口1万人あたり事業所数：[訪問介護](indicators/homecare_offices_per_65plus.yaml)・[訪問看護](indicators/visiting_nursing_offices_per_65plus.yaml)・[訪問リハビリテーション](indicators/visiting_rehab_offices_per_65plus.yaml)・[通所介護](indicators/day_service_offices_per_65plus.yaml)・[通所リハビリテーション](indicators/day_rehab_offices_per_65plus.yaml)・[短期入所生活介護](indicators/short_stay_offices_per_65plus.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 介護サービス情報公表システム、住民基本台帳人口 |
 | 精神医療（病床・医師） | 人口10万人あたりの[精神病床数](indicators/psychiatric_beds_per_100k_pref.yaml)・[在院患者数](indicators/psychiatric_inpatients_per_100k_pref.yaml)・[精神科医師数](indicators/psychiatrists_per_100k_pref.yaml)、[精神病床の利用率](indicators/psychiatric_bed_occupancy_pref.yaml)、[措置入院受入可能病床の利用状況](indicators/involuntary_bed_use_pref.yaml) | 都道府県 | 精神保健福祉資料（630調査、令和7年度）、住民基本台帳人口 |
-| 精神医療（構想区域） | [人口10万人あたり精神病床数](indicators/psychiatric_beds_per_100k_koso.yaml) | 構想区域 | 医療施設調査（令和7年）、住民基本台帳人口 |
+| 精神医療（構想区域など） | [人口10万人あたり精神病床数（医療施設調査）](indicators/psychiatric_beds_per_100k.yaml) | 構想区域・二次医療圏・市区町村・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
 | 精神医療（診療実績） | [精神科救急医療体制整備事業に参画する病院数](indicators/psy_emergency_hospitals_per_1m_pref.yaml)、専門外来を持つ病院数：[児童・思春期](indicators/child_adolescent_clinics_per_1m_pref.yaml)・[依存症](indicators/addiction_clinics_per_1m_pref.yaml)・[認知症](indicators/dementia_clinics_per_1m_pref.yaml)・[うつ病](indicators/depression_clinics_per_1m_pref.yaml)・[発達障害](indicators/developmental_clinics_per_1m_pref.yaml)・[摂食障害](indicators/eating_disorder_clinics_per_1m_pref.yaml)、[医療保護入院の1年時点の退院率](indicators/medical_protection_discharge_1y_pref.yaml) | 都道府県 | 精神保健福祉資料（630調査、令和7年度）、住民基本台帳人口 |
 
-人口あたりの指標の分母（総人口・65歳以上・75歳以上・20歳未満など）と、その理由は各カードに書いてあります。`chiiki-od list` でも一覧できます。
+人口あたりの指標の分母（総人口・65歳以上・75歳以上・20歳未満など）と、その理由は各カードに書いてあります。`chiiki-od list` でも一覧できます。単位を切り替えられる指標は、以前は構想区域版を別の指標にしていたものを1つにまとめました（古いリンクはまとめた指標に読み替えます）。二次医療圏と構想区域は、秋田県と三重県のほかは同じ区切りです。
 
 ## 3つの約束
 
@@ -132,7 +133,7 @@ df <- read_parquet("data/processed/kaigo_jigyosho_110.parquet")
 ## 作業の進め方
 
 1. 雛形：構成・指標カードの型・共通対応表（済）
-2. データの変換と指標（済。データセット28・指標28）
+2. データの変換と指標（済。データセット28・指標25）
 3. 指標カタログのサイトと解説チャットボット（済。[docs/site.md](docs/site.md)）
 4. ボタン出力：表・グラフ・CSV・印刷・再現の手順、塗り分け地図、質問窓口からの地域の指定、推移のグラフ（済）
 5. 公開して、プルリクエストの受け付けを始める（公開済み。少数の研究者に試してもらい、感想をもとに直している ← いま）

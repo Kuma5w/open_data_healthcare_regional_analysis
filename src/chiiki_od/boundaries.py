@@ -1,11 +1,12 @@
 """地図の境界（国土数値情報 行政区域 N03）から、サイトの地図に使う TopoJSON を作る。
 
-1つの TopoJSON に、境界線を共有する4つの層を入れる。
+1つの TopoJSON に、境界線を共有する5つの層を入れる。
 
 | 層 | 地域 | コード |
 |---|---|---|
 | municipality_ward | 市区町村（政令市は区） | 5桁の市区町村コード |
 | municipality | 市区町村（政令市は市にまとめる） | 5桁（政令市は市のコード） |
+| secondary_medical_area | 二次医療圏（reference/koso_kuiki.csv の二次医療圏で市区町村をまとめる） | 4桁の二次医療圏コード |
 | koso_kuiki | 構想区域（reference/koso_kuiki.csv で市区町村をまとめる） | 4桁の構想区域コード |
 | prefecture | 都道府県 | 2桁 |
 
@@ -44,13 +45,14 @@ SOURCE = {
 }
 ATTRIBUTION = "出典：国土交通省「国土数値情報（行政区域データ）」（令和8年1月1日時点）を加工して作成"
 DEFAULTS = {"interval_m": 200, "min_island_km2": 2, "quantization": 100000}
-LAYERS = ("municipality_ward", "municipality", "koso_kuiki", "prefecture")
+LAYERS = ("municipality_ward", "municipality", "secondary_medical_area", "koso_kuiki", "prefecture")
 # 指標の集計単位（unit_of_analysis）ごとに、地図に使える層。サイトと chiiki-od check が同じ表を使う。
-# ここにない単位（二次医療圏・医療機関・病棟）は地図を出さない。二次医療圏は構想区域とコードの多くが
-# 同じだが境界が違う地域があるため、構想区域の層で代用しない
+# ここにない単位（医療機関・病棟）は地図を出さない。二次医療圏は構想区域とコードの多くが
+# 同じだが境界が違う地域（秋田県・三重県）があるため、構想区域の層で代用せず、専用の層を使う
 UNIT_LAYERS = {
     "municipality": ["municipality", "municipality_ward"],
     "designated_city_ward": ["municipality_ward"],
+    "secondary_medical_area": ["secondary_medical_area"],
     "koso_kuiki": ["koso_kuiki"],
     "prefecture": ["prefecture"],
 }
@@ -126,6 +128,8 @@ def build_lookup(attrs: list[dict], koso: list[dict], designated: list[dict]) ->
             "city_name": a["N03_004"],
             "koso": k.get("koso_kuiki_code", ""),
             "koso_name": k.get("koso_kuiki_name", ""),
+            "secondary": k.get("secondary_area_code", ""),
+            "secondary_name": k.get("secondary_area_name", ""),
         })
     in_n03 = {r["code"] for r in rows}
     check = {
@@ -184,20 +188,24 @@ def build(src: str | Path, out_dir: Path | None = None, name: str | None = None,
         cmd = [
             *ms, "-i", str(shp), "encoding=utf8",
             "-filter", "!/000$/.test(N03_007)",  # 所属未定地を除く
-            "-join", str(lookup_csv), "keys=N03_007,code", "string-fields=code,pref,city,koso",
-            "-dissolve", "N03_007", "copy-fields=name,pref,city,city_name,koso,koso_name",
+            "-join", str(lookup_csv), "keys=N03_007,code", "string-fields=code,pref,city,koso,secondary",
+            "-dissolve", "N03_007", "copy-fields=name,pref,city,city_name,koso,koso_name,secondary,secondary_name",
             "-rename-fields", "code=N03_007",
             "-filter-islands", f"min-area={opts['min_island_km2']}km2",
             "-simplify", "weighted", "keep-shapes", f"interval={opts['interval_m']}",
             "-rename-layers", "municipality_ward",
             "-dissolve", "city", "copy-fields=city_name,pref", "+", "name=municipality",
+            "-dissolve", "secondary", "target=municipality_ward", "copy-fields=secondary_name,pref", "+",
+            "name=secondary_medical_area",
+            "-filter", 'secondary != ""', "target=secondary_medical_area",  # 北方領土の村は二次医療圏がない
             "-dissolve", "koso", "target=municipality_ward", "copy-fields=koso_name,pref", "+", "name=koso_kuiki",
             "-filter", 'koso != ""', "target=koso_kuiki",  # 北方領土の村は構想区域がない
             "-dissolve", "pref", "target=municipality_ward", "+", "name=prefecture",
             "-each", "code=city, name=city_name", "target=municipality",
+            "-each", "code=secondary, name=secondary_name", "target=secondary_medical_area",
             "-each", "code=koso, name=koso_name", "target=koso_kuiki",
             "-each", f"code=pref, name=({pref_names})[pref]", "target=prefecture",
-            "-filter-fields", "code,name,pref", "target=municipality,koso_kuiki,prefecture",
+            "-filter-fields", "code,name,pref", "target=municipality,secondary_medical_area,koso_kuiki,prefecture",
             "-filter-fields", "code,name,pref,city,koso", "target=municipality_ward",
             "-o", str(topo_path), "format=topojson", "target=*", f"quantization={opts['quantization']}",
         ]
@@ -223,13 +231,82 @@ def build(src: str | Path, out_dir: Path | None = None, name: str | None = None,
         "notes": [
             "所属未定地（コードの末尾が000）は除いた。",
             f"面積{opts['min_island_km2']}km²未満の島は省略した。境界は約{opts['interval_m']}mより細かい凹凸を省いて簡略化した（地図の表示用。面積や距離の計算には使わない）。",
-            "北方領土の6村は市区町村の層にはあるが、構想区域がないため構想区域の層にはない。",
-            "構想区域は reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）で市区町村（政令市は区）をまとめた。",
+            "北方領土の6村は市区町村の層にはあるが、構想区域・二次医療圏がないため、その層にはない。",
+            "構想区域・二次医療圏は reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）で市区町村（政令市は区）をまとめた。",
         ],
         # 手元のパスは公開リポジトリに残さない（ファイル名だけにする）
         "mapshaper_log": [re.sub(r"(?:[A-Za-z]:)?[\\/][^\s]*[\\/]", "", ln) for ln in (r.stderr or "").splitlines() if ln.strip()][-12:],
     }
     (out_dir / f"{name}.meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return meta
+
+
+MERGE_JS = r"""
+// 既存の TopoJSON の municipality_ward 層の地物を、対応表のコードごとに mergeArcs でまとめ、新しい層として加える。
+// 弧（境界線）は既存のものをそのまま使うので、ほかの層の形は変わらない。
+const fs = require("fs");
+const { mergeArcs } = require("topojson-client");
+const [topoPath, lookupPath, layer] = process.argv.slice(2);
+const topo = JSON.parse(fs.readFileSync(topoPath, "utf8"));
+const lookup = JSON.parse(fs.readFileSync(lookupPath, "utf8"));  // 区のコード → {code, name}
+const groups = new Map();
+for (const g of topo.objects.municipality_ward.geometries) {
+  const t = lookup[g.properties.code];
+  if (!t) continue;
+  if (!groups.has(t.code)) groups.set(t.code, { name: t.name, pref: g.properties.pref, geoms: [] });
+  groups.get(t.code).geoms.push(g);
+}
+const geometries = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([code, x]) => {
+  const m = mergeArcs(topo, x.geoms);
+  return { type: m.type, arcs: m.arcs, properties: { code, name: x.name, pref: x.pref } };
+});
+// 層の順は LAYERS と同じにする（koso_kuiki の前に入れる）
+const objects = {};
+for (const [k, v] of Object.entries(topo.objects)) {
+  if (k === "koso_kuiki") objects[layer] = { type: "GeometryCollection", geometries };
+  if (k !== layer) objects[k] = v;
+}
+if (!objects[layer]) objects[layer] = { type: "GeometryCollection", geometries };
+topo.objects = objects;
+fs.writeFileSync(topoPath, JSON.stringify(topo));
+"""
+
+
+def add_secondary_layer(topo_path: Path | None = None, node_modules: str | Path | None = None) -> dict:
+    """既存の TopoJSON（site/geo/）に二次医療圏の層を加え、meta.json を更新する。
+
+    国土数値情報の元ファイルがなくても、市区町村（政令市は区）の層を reference/koso_kuiki.csv の
+    二次医療圏でまとめて作れる。topojson-client（Node.js）の mergeArcs を使う。
+    node_modules は topojson-client を入れたフォルダ（例：npm install --prefix <D> topojson-client@3 の <D>/node_modules）。
+    """
+    index = load_index()
+    if not index and topo_path is None:
+        raise FileNotFoundError("site/geo に地図の境界がありません")
+    topo_path = Path(topo_path or paths.SITE / index[0]["path"])
+    meta_path = topo_path.with_name(topo_path.name.replace(".topo.json", ".meta.json"))
+    koso = _read_csv(paths.REFERENCE / "koso_kuiki.csv")
+    lookup = {r["municipality_code5"]: {"code": r["secondary_area_code"], "name": r["secondary_area_name"]} for r in koso}
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("node が見つかりません")
+    with tempfile.TemporaryDirectory() as td:
+        js, lk = Path(td) / "merge.cjs", Path(td) / "lookup.json"
+        js.write_text(MERGE_JS, encoding="utf-8")
+        lk.write_text(json.dumps(lookup, ensure_ascii=False), encoding="utf-8")
+        env = {**__import__("os").environ, "NODE_PATH": str(node_modules or "")}
+        subprocess.run([node, str(js), str(topo_path), str(lk), "secondary_medical_area"], check=True, env=env,
+                       capture_output=True, text=True)
+    topo = json.loads(topo_path.read_text(encoding="utf-8"))
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["layers"] = summarize(topo)
+    meta["bytes"] = topo_path.stat().st_size
+    note = ("二次医療圏の層は、市区町村（政令市は区）の層を reference/koso_kuiki.csv の二次医療圏でまとめた"
+            "（topojson-client の mergeArcs。境界線はほかの層と共有し、形は変えていない）。")
+    meta["notes"] = [n for n in meta.get("notes", []) if not n.startswith("二次医療圏の層は")] + [note]
+    meta["notes"] = [n.replace("構想区域がないため構想区域の層にはない", "構想区域・二次医療圏がないため、その層にはない")
+                     for n in meta["notes"]]
+    meta["secondary_layer_added_at"] = manifest.now()
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return meta
 
 

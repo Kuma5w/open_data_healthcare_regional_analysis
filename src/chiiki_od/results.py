@@ -1,7 +1,9 @@
 """サイトの「結果を見る」が読むファイルを site/results/ に作る。
 
-  site/results/<id>.json  結果の表（1行ずつ配列）、列の見出し、要約、都道府県計・全国計、注記、入力ファイルのハッシュ
-  site/results/<id>.csv   同じ表。列名は計算スクリプトのまま（UTF-8、BOM付き）
+  site/results/<id>.json         集計単位ごとの表（views）。各単位に、結果の表（1行ずつ配列）、列の見出し、
+                                 値の種類（measures）ごとの要約・都道府県計・全国計（stats）、注記。入力ファイルのハッシュ
+  site/results/<id>.csv          初期表示の単位の表。列名は計算スクリプトのまま（UTF-8、BOM付き）
+  site/results/<id>.<単位>.csv   ほかの単位の表（指標カードの output.units が2つ以上のとき）
 
 数値はすべて Python（指標スクリプトの compute と、このモジュールの要約）が作る。
 サイトは、ここで作った値の絞り込み・並べ替え・表示・ダウンロードだけを行う。
@@ -20,7 +22,7 @@ import pandas as pd
 
 from . import boundaries, codes, manifest, paths, runner, specs
 
-FORMAT = 1
+FORMAT = 2
 QUANTILES = {"min": 0.0, "p25": 0.25, "median": 0.5, "p75": 0.75, "max": 1.0}
 
 
@@ -69,18 +71,57 @@ def _summary(values: pd.Series, digits: int) -> dict:
     return out
 
 
-def _pooled(df: pd.DataFrame, out: dict, digits: int) -> dict:
-    """値のある行の分子・分母をそれぞれ合計し、scale を掛けた値（都道府県計・全国計）。"""
+def _pooled(df: pd.DataFrame, out: dict, digits: int, measure: dict | None = None) -> dict:
+    """都道府県計・全国計。
+
+    rate（分子・分母の比）：値のある行の分子・分母をそれぞれ合計し、scale を掛けた値。
+    count（実数）：値のある行の合計。value：計を出さない（空の辞書）。
+    measure を省略すると、output.value の値の種類（分子・分母・scale があれば rate）。
+    """
+    m = measure or _default_measures(out)[0]
+    if m["kind"] == "count":
+        rows = df[df[m["column"]].notna()]
+        total = rows[m["column"]].sum()
+        return {"numerator_sum": _cell(total), "pooled": _round(float(total), digits)}
     num, den, scale = out.get("numerator"), out.get("denominator"), out.get("scale")
-    if not (num and den and scale):
+    if m["kind"] != "rate" or not (num and den and scale):
         return {}
-    rows = df[df[out["value"]].notna()]
+    rows = df[df[m["column"]].notna()]
     n, d = float(rows[num].sum()), float(rows[den].sum())
     return {
         "numerator_sum": _cell(rows[num].sum()),
         "denominator_sum": _cell(rows[den].sum()),
         "pooled": _round(n / d * scale, digits) if d > 0 else None,
     }
+
+
+def _default_measures(out: dict) -> list[dict]:
+    """output.measures がないときの値の種類：value（分子・分母・scale があれば rate）と numerator（count）。"""
+    rate = bool(out.get("numerator") and out.get("denominator") and out.get("scale"))
+    ms = [{"column": out["value"], "kind": "rate" if rate else "value"}]
+    if out.get("numerator") and out["numerator"] != out["value"]:
+        ms.append({"column": out["numerator"], "kind": "count"})
+    return ms
+
+
+def measures(card: dict) -> list[dict]:
+    """地図・グラフで切り替える値の種類（列・種類・ボタンの名前・単位・桁数）。先頭が初期表示。"""
+    out = card["output"]
+    labels = {c["name"]: c for c in [*out["columns"], *(x for cs in (out.get("unit_columns") or {}).values() for x in cs)]}
+    per_person = str((card.get("denominator") or {}).get("dataset", "")).startswith("population_")
+    res = []
+    for m in out.get("measures") or _default_measures(out):
+        col = labels.get(m["column"], {"label": m["column"]})
+        word = {"rate": "人口あたり" if per_person else "割合", "count": "実数", "value": "値"}[m["kind"]]
+        res.append({
+            "column": m["column"],
+            "kind": m["kind"],
+            "label": m.get("label") or word,
+            "column_label": col["label"],
+            "unit": out.get("unit") if m["column"] == out["value"] else col.get("unit"),
+            "digits": int(out.get("digits", 1)) if m["kind"] != "count" else 0,
+        })
+    return res
 
 
 def _inputs(card: dict) -> list[dict]:
@@ -104,45 +145,118 @@ def _inputs(card: dict) -> list[dict]:
     return out
 
 
-def build(card_id: str, sample: bool = False) -> tuple[dict, pd.DataFrame]:
-    """指標を計算し、サイト用の結果（辞書）と、CSVに書く表を返す。"""
-    card = specs.load_card(card_id)
-    out = card.get("output")
-    if not out:
-        raise ValueError(f"{card_id}: 指標カードに output がないため、結果を書き出せません（docs/indicator_card_guide.md）")
-    df, notes, options = runner.execute(card_id, sample=sample)
+AREA_LABELS = {
+    "municipality": ("市区町村コード", "市区町村名"),
+    "designated_city_ward": ("政令市の区のコード", "区名"),
+    "secondary_medical_area": ("二次医療圏コード", "二次医療圏名"),
+    "koso_kuiki": ("構想区域コード", "構想区域名"),
+    "prefecture": ("都道府県コード", "都道府県名"),
+    "facility": ("医療機関の番号", "医療機関名"),
+    "ward_unit": ("病棟の番号", "病棟名"),
+}
 
-    names = [c["name"] for c in out["columns"]]
+
+def view_columns(card: dict, unit: str) -> list[dict]:
+    """その単位の結果の列（見出しつき）。output.units のあるカードは、地域の列の見出しを単位に合わせ、
+    output.unit_columns の列を地域名のすぐ後ろに入れる。"""
+    out = card["output"]
+    cols = [dict(c) for c in out["columns"]]
+    if not specs.multi_unit(card):
+        return cols
+    code_label, name_label = AREA_LABELS[unit]
+    for c in cols:
+        if c["name"] == out["area_code"]:
+            c["label"] = code_label
+        elif c["name"] == out["area_name"]:
+            c["label"] = name_label
+    extra = [dict(c) for c in (out.get("unit_columns") or {}).get(unit, [])]
+    at = max(i for i, c in enumerate(cols) if c["name"] in (out["area_code"], out["area_name"])) + 1
+    return cols[:at] + extra + cols[at:]
+
+
+def csv_name(card_id: str, unit: str, first: bool) -> str:
+    return f"{card_id}.csv" if first else f"{card_id}.{unit}.csv"
+
+
+def _view(card: dict, unit: str, sample: bool, first: bool) -> tuple[dict, pd.DataFrame]:
+    """1つの集計単位の結果（表・要約・都道府県計）と、CSVに書く表。"""
+    opts = {"unit": unit} if specs.multi_unit(card) else {}
+    df, notes, options = runner.execute(card["id"], sample=sample, **opts)
+    return make_view(card, unit, df, notes, options, first)
+
+
+def make_view(
+    card: dict, unit: str, df: pd.DataFrame, notes: list[str], options: dict, first: bool
+) -> tuple[dict, pd.DataFrame]:
+    """計算スクリプトの出力（df）から、1つの集計単位の結果を作る。"""
+    card_id, out = card["id"], card["output"]
+    cols = view_columns(card, unit)
+    names = [c["name"] for c in cols]
+    where = f"{card_id}（{boundaries.UNIT_NAMES.get(unit, unit)}）"
     if missing := [c for c in names if c not in df.columns]:
-        raise ValueError(f"{card_id}: output.columns の列 {missing} が計算結果にありません")
+        raise ValueError(f"{where}: output.columns の列 {missing} が計算結果にありません")
     if extra := [c for c in df.columns if c not in names]:
-        raise ValueError(f"{card_id}: 計算結果の列 {extra} を指標カードの output.columns に書いてください")
+        raise ValueError(f"{where}: 計算結果の列 {extra} を指標カードの output.columns（または unit_columns）に書いてください")
     for key in ("area_code", "area_name", "value", "numerator", "denominator"):
         if out.get(key) and out[key] not in names:
-            raise ValueError(f"{card_id}: output.{key}（{out[key]}）が output.columns にありません")
+            raise ValueError(f"{where}: output.{key}（{out[key]}）が output.columns にありません")
 
     df = df[names].reset_index(drop=True)
     full, times, time_col = df, None, out.get("time")
     if time_col:
         # 推移を持つ指標：表・地図・要約は最新の時点の行で作り、時点ごとの値は series に入れる
         if time_col not in names:
-            raise ValueError(f"{card_id}: output.time（{time_col}）が output.columns にありません")
+            raise ValueError(f"{where}: output.time（{time_col}）が output.columns にありません")
         times = sorted(full[time_col].dropna().astype(str).unique())
         df = full[full[time_col].astype(str) == times[-1]].reset_index(drop=True)
     area = df[out["area_code"]]
     if not all(isinstance(v, str) for v in area):
-        raise ValueError(f"{card_id}: 地域コードの列 {out['area_code']} は文字列にしてください（先頭の0を保つため）")
+        raise ValueError(f"{where}: 地域コードの列 {out['area_code']} は文字列にしてください（先頭の0を保つため）")
     if bad := sorted({v for v in area if v[:2] not in codes.PREFECTURES}):
-        raise ValueError(f"{card_id}: 先頭2桁が都道府県コードでない地域コードがあります: {bad[:5]}")
+        raise ValueError(f"{where}: 先頭2桁が都道府県コードでない地域コードがあります: {bad[:5]}")
+    if dup := sorted(area[area.duplicated()].unique()):
+        raise ValueError(f"{where}: 地域コードが重複しています: {dup[:5]}")
 
-    digits = int(out.get("digits", 1))
-    prec = digits + 2  # 要約は表示より2桁多く持つ
+    ms = measures(card)
     pref = area.str[:2]
-    by_pref = {}
-    for code, g in df.groupby(pref, sort=True):
-        by_pref[code] = {"name": codes.PREFECTURES[code]} | _summary(g[out["value"]], prec) | _pooled(g, out, prec)
+    stats = {}
+    for m in ms:
+        prec = m["digits"] + 2  # 要約は表示より2桁多く持つ
+        by_pref = {
+            code: {"name": codes.PREFECTURES[code]} | _summary(g[m["column"]], prec) | _pooled(g, out, prec, m)
+            for code, g in df.groupby(pref, sort=True)
+        }
+        stats[m["column"]] = {"summary": _summary(df[m["column"]], prec), "national": _pooled(df, out, prec, m),
+                              "by_pref": by_pref}
 
-    labels = {c["name"]: c for c in out["columns"]}
+    view = {
+        "unit": unit,
+        "options": options,
+        "columns": [
+            {"name": c["name"], "label": c["label"], "unit": c.get("unit"), "type": _col_type(df[c["name"]])}
+            for c in cols
+        ],
+        "measures": ms,
+        "stats": stats,
+        "notes": notes,
+        "csv": f"results/{csv_name(card_id, unit, first)}",
+        "rows": [[_cell(v) for v in row] for row in df.itertuples(index=False, name=None)],
+    }
+    if time_col:
+        view["series"] = _series(full, out, int(out.get("digits", 1)) + 2, times, time_col)
+    return view, full
+
+
+def build(card_id: str, sample: bool = False) -> tuple[dict, dict[str, pd.DataFrame]]:
+    """指標を集計単位ごとに計算し、サイト用の結果（辞書）と、単位ごとのCSVに書く表を返す。"""
+    card = specs.load_card(card_id)
+    out = card.get("output")
+    if not out:
+        raise ValueError(f"{card_id}: 指標カードに output がないため、結果を書き出せません（docs/indicator_card_guide.md）")
+    units = specs.units(card)
+    views, tables = {}, {}
+    for i, unit in enumerate(units):
+        views[unit], tables[unit] = _view(card, unit, sample, first=(i == 0))
     doc = {
         "format": FORMAT,
         "indicator": card_id,
@@ -152,23 +266,12 @@ def build(card_id: str, sample: bool = False) -> tuple[dict, pd.DataFrame]:
         "script_sha256": script_hash(card),
         "generated_at": manifest.now(),
         "sample": sample,
-        "options": options,
-        "output": {k: v for k, v in out.items() if k != "columns"},
-        "columns": [
-            {"name": n, "label": labels[n]["label"], "unit": labels[n].get("unit"), "type": _col_type(df[n])}
-            for n in names
-        ],
-        "summary": _summary(df[out["value"]], prec),
-        "national": _pooled(df, out, prec),
-        "by_pref": by_pref,
-        "notes": notes,
+        "output": {k: v for k, v in out.items() if k not in ("columns", "unit_columns", "measures")} | {"units": units},
+        "units": units,
         "inputs": "tests/fixtures の合成サンプル" if sample else _inputs(card),
-        "csv": f"results/{card_id}.csv",
-        "rows": [[_cell(v) for v in row] for row in df.itertuples(index=False, name=None)],
+        "views": views,
     }
-    if time_col:
-        doc["series"] = _series(full, out, prec, times, time_col)
-    return doc, full
+    return doc, tables
 
 
 def _series(full: pd.DataFrame, out: dict, digits: int, times: list[str], time_col: str) -> dict:
@@ -206,20 +309,31 @@ def _series(full: pd.DataFrame, out: dict, digits: int, times: list[str], time_c
 
 def _dump(doc: dict) -> str:
     """行は1行ずつ書く（作り直したときの差分を読みやすくする）。"""
-    head = {k: v for k, v in doc.items() if k != "rows"} | {"rows": "__ROWS__"}
+    head = json.loads(json.dumps(doc))
+    for unit, v in head["views"].items():
+        v["rows"] = f"__ROWS_{unit}__"
     text = json.dumps(head, ensure_ascii=False, indent=1)
-    rows = ",\n".join(json.dumps(r, ensure_ascii=False) for r in doc["rows"])
-    return text.replace('"__ROWS__"', "[\n" + rows + "\n]") + "\n"
+    for unit, v in doc["views"].items():
+        rows = ",\n".join(json.dumps(r, ensure_ascii=False) for r in v["rows"])
+        text = text.replace(f'"__ROWS_{unit}__"', "[\n" + rows + "\n]")
+    return text + "\n"
 
 
 def export(card_id: str, sample: bool = False, out_dir: Path | None = None) -> Path:
     if sample and out_dir is None:
         raise ValueError("合成サンプルの結果は site/results に書けません。--out で別のフォルダを指定してください")
     out_dir = Path(out_dir) if out_dir else results_dir()
-    doc, df = build(card_id, sample=sample)
+    doc, tables = build(card_id, sample=sample)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{card_id}.json").write_text(_dump(doc), encoding="utf-8")
-    df.to_csv(out_dir / f"{card_id}.csv", index=False, encoding="utf-8-sig", lineterminator="\n")
+    for unit, df in tables.items():
+        name = doc["views"][unit]["csv"].split("/")[-1]
+        df.to_csv(out_dir / name, index=False, encoding="utf-8-sig", lineterminator="\n")
+    # 単位を減らしたときに残る古いCSVを消す
+    keep = {doc["views"][u]["csv"].split("/")[-1] for u in tables}
+    for p in out_dir.glob(f"{card_id}.*.csv"):
+        if p.name not in keep and p.name.split(".")[1] in boundaries.UNIT_NAMES:
+            p.unlink()
     return out_dir / f"{card_id}.json"
 
 
@@ -233,32 +347,43 @@ def status(card: dict, doc: dict) -> list[str]:
     """結果がカード・スクリプトと食い違っている点（古い結果）を返す。"""
     cid = card["id"]
     out = []
+    if doc.get("format") != FORMAT:
+        out.append(f"結果の形式が古い版（format {doc.get('format')}）です")
     if doc.get("card_version") != card.get("version"):
         out.append(f"指標カードは v{card.get('version')}、結果は v{doc.get('card_version')} で作られています")
     if doc.get("script_sha256") != script_hash(card):
         out.append("計算スクリプトが、結果を作った後に変わっています")
-    names = [c["name"] for c in (card.get("output") or {}).get("columns", [])]
-    if [c["name"] for c in doc.get("columns", [])] != names:
-        out.append("結果の列が指標カードの output.columns と一致しません")
+    if card.get("output") and doc.get("format") == FORMAT:
+        if doc.get("units") != specs.units(card):
+            out.append("結果の集計単位が指標カードの output.units と一致しません")
+        for unit, v in (doc.get("views") or {}).items():
+            if unit in specs.units(card) and [c["name"] for c in v.get("columns", [])] != [
+                c["name"] for c in view_columns(card, unit)
+            ]:
+                out.append(f"結果の列（{boundaries.UNIT_NAMES.get(unit, unit)}）が指標カードの output.columns と一致しません")
     if out:
         out.append(f"chiiki-od results {cid} で作り直してください")
     return out
 
 
 def map_warnings(card: dict, doc: dict, geo: dict[str, set[str]]) -> list[str]:
-    """サイトの地図に出ない地域・出ない理由を返す（地図の境界は site/geo/。時点は令和8年1月1日の市区町村）。"""
-    try:
-        ix = [c["name"] for c in doc["columns"]].index(doc["output"]["area_code"])
-    except (KeyError, ValueError):
-        return []
-    cov = boundaries.map_coverage(card.get("unit_of_analysis", ""), [r[ix] for r in doc.get("rows", [])], geo)
-    if not cov["shown"]:
-        return [f"地図は出ません（{cov['reason']}）"]
-    if cov["missing"]:
-        eg = "、".join(cov["missing"][:5])
-        return [f"地図の境界にない地域コードが{len(cov['missing'])}件あり、地図では値なしになります（例：{eg}）。"
-                "境界は令和8年1月1日の市区町村・令和7年度の構想区域です"]
-    return []
+    """サイトの地図に出ない地域・出ない理由を、集計単位ごとに返す（地図の境界は site/geo/。時点は令和8年1月1日の市区町村）。"""
+    res = []
+    for unit, v in (doc.get("views") or {}).items():
+        word = boundaries.UNIT_NAMES.get(unit, unit)
+        try:
+            ix = [c["name"] for c in v["columns"]].index(doc["output"]["area_code"])
+        except (KeyError, ValueError):
+            continue
+        cov = boundaries.map_coverage(unit, [r[ix] for r in v.get("rows", [])], geo)
+        if not cov["shown"]:
+            if unit != "facility":  # 医療機関の単位は、もともと地図を出さない
+                res.append(f"{word}：地図は出ません（{cov['reason']}）")
+        elif cov["missing"]:
+            eg = "、".join(cov["missing"][:5])
+            res.append(f"{word}：地図の境界にない地域コードが{len(cov['missing'])}件あり、地図では値なしになります（例：{eg}）。"
+                       "境界は令和8年1月1日の市区町村・令和7年度の構想区域です")
+    return res
 
 
 def check(out_dir: Path | None = None) -> specs.CheckResult:
@@ -290,11 +415,17 @@ def check(out_dir: Path | None = None) -> specs.CheckResult:
         if doc.get("sample"):
             res.errors.append(f"{where}: 合成サンプルの結果です。公開する結果は実データで作ってください")
         if doc.get("format") != FORMAT:
-            res.warnings.append(f"{where}: 形式の版（format {doc.get('format')}）が古い可能性があります")
-        if not (d / f"{cid}.csv").exists():
-            res.errors.append(f"{where}: 対になる {cid}.csv がありません")
-        if len({len(r) for r in doc.get("rows", [])} | {len(doc.get("columns", []))}) > 1:
-            res.errors.append(f"{where}: 行の長さが列の数と一致しません")
+            # サイトは format 2（集計単位ごとの views）しか読めない
+            res.errors.append(f"{where}: 結果の形式が古い版（format {doc.get('format')}）です。chiiki-od results {cid} で作り直してください")
+            continue
+        for unit, v in (doc.get("views") or {}).items():
+            csv_file = str(v.get("csv", "")).split("/")[-1]
+            if not csv_file or not (d / csv_file).exists():
+                res.errors.append(f"{where}: 対になる {csv_file or cid + '.csv'}（{unit}）がありません")
+            if len({len(r) for r in v.get("rows", [])} | {len(v.get("columns", []))}) > 1:
+                res.errors.append(f"{where}: {unit} の行の長さが列の数と一致しません")
+        if not doc.get("views"):
+            res.errors.append(f"{where}: views がありません")
         res.warnings += [f"{where}: {m}" for m in status(cards[cid], doc)]
         if geo:
             res.warnings += [f"{where}: {m}" for m in map_warnings(cards[cid], doc, geo)]

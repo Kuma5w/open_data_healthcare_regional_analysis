@@ -11,7 +11,7 @@ process.stdin.on("end", () => {
     const target = p.indicator || c.current || null;
     const unit = target ? ctx.units[target] : null;
     const r = cmd.resolve(p, target ? ctx.areas[target] : [], unit);
-    return { indicator: p.indicator, ties: p.ties, sort: p.sort, unit: p.unit, measure: p.measure, ...r, areas: r.areas.map((a) => a.code) };
+    return { indicator: p.indicator, ties: p.ties, sort: p.sort, unit: p.unit, measure: p.measure, cmp: p.cmp, ...r, areas: r.areas.map((a) => a.code) };
   });
   process.stdout.write(JSON.stringify(out));
 });

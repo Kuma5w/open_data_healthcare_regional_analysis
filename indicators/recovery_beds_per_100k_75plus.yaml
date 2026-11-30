@@ -1,5 +1,5 @@
 id: recovery_beds_per_100k_75plus
-version: 0.2.0
+version: 0.3.0
 status: draft
 name: 75歳以上人口10万人あたり回復期病床数
 short_description: 回復期と報告された病床の量を、75歳以上人口に対して構想区域・二次医療圏ごとに比べる指標
@@ -17,6 +17,10 @@ denominator:
   description: 75歳以上人口（総計＝日本人住民＋外国人住民）。市区町村と政令市の区の行を集計単位ごとに合計
   dataset: population_jumin_r7
   as_of: 2025年1月1日
+datasets:
+  - patient_survey_r5_rates
+  - ipss_projection_r5
+  - municipal_base_2026
 formula: 回復期の許可病床数 ÷ 75歳以上人口 × 100,000
 
 intent: >
@@ -47,6 +51,9 @@ caveats:
   - 分子（2025年7月1日）と分母（2025年1月1日）の時点が半年ずれている。
   - 外国人住民が少ない市区町村では外国人住民の年齢内訳が非公表のため、75歳以上人口がわずかに少なく数えられる（人口データの age_sum_gap）。
   - 北方領土の6村は人口0で構想区域の対応表にないため、集計から除外される（影響なし）。
+  - 年齢調整・2040年の需要は、全国の率（患者調査（令和5年）入院の受療率（傷病総数）（75歳以上の階級））を地域の男女・年齢別人口に当てた期待値で分母を調整したもの。地域ごとの受療行動・疾病構造の違いや、患者の流出入は反映しない。
+  - 2040年の需要は、社人研の地域別将来推計人口（令和5年推計）の2025年→2040年の伸びを、いまの需要人口に掛けたもの。福島県の浜通り地域13市町村は推計が1地域にまとめられているため、13市町村に地域全体の伸びを当てた。
+  - 可住地面積は「統計でみる市区町村のすがた 2026」（2024年の値）。浜松市は区ごとの値がないため、市の値を使った（市区町村の単位では浜松市、ほかの単位では浜松市の入る地域にまとめて入る）。
 
 alternatives:
   - id: recovery_bed_share
@@ -69,12 +76,41 @@ output:
   scale: 100000
   digits: 1
   unit: 床／75歳以上人口10万人
+  measures:
+    - {column: recovery_beds_per_100k_75plus, kind: rate}
+    - {column: beds_recovery, kind: count}
+    - column: beds_recovery_adj
+      kind: adjusted
+      numerator: beds_recovery
+      denominator: pop_adj
+      scale: 100000
+      note: 年齢・性別の構成による需要の違いを、患者調査（令和5年）入院の受療率（傷病総数）（75歳以上の階級）で調整した値。地域の75歳以上人口に需要の比（全国の率を当てた期待値の、全国との比）を掛けた「需要人口」を分母にする（間接法。医師偏在指標の標準化受療率比と同じ考え方）。全国の値は「75歳以上人口あたり」と同じ。
+    - column: beds_recovery_2040
+      kind: future
+      numerator: beds_recovery
+      denominator: pop_2040_adj
+      scale: 100000
+      note: いまの回復期病床数を、2040年の需要人口あたりで見た値。需要の伸びは、社人研の推計人口（令和5年推計）の2025年と2040年の男女・年齢別人口に同じ率を当てて計算した。数が2040年まで変わらないとしたときの、需要に対する量の目安。
+    - column: beds_recovery_per_100km2
+      kind: area
+      numerator: beds_recovery
+      denominator: habitable_km2
+      scale: 100
+      note: 可住地面積（総面積から林野と主要湖沼を除いた面積、2024年）100km²あたり。人が住む範囲の広さに対する数で、移動の距離の目安。人口あたりと合わせて見る。
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
     - {name: beds_recovery, label: 回復期の許可病床数, unit: 床}
     - {name: pop_75plus, label: 75歳以上人口, unit: 人}
     - {name: recovery_beds_per_100k_75plus, label: 75歳以上人口10万人あたり回復期病床数, unit: 床／10万人}
+    - {name: demand_ratio, label: 需要の比（全国＝1）}
+    - {name: pop_adj, label: 需要人口（75歳以上人口を年齢・性別の構成で調整）, unit: 人}
+    - {name: beds_recovery_adj, label: 年齢調整した75歳以上人口10万人あたり回復期病床数, unit: 床／需要人口10万人}
+    - {name: demand_growth_2040, label: 2040年の需要の伸び（2025年＝1）}
+    - {name: pop_2040_adj, label: 2040年の需要人口, unit: 人}
+    - {name: beds_recovery_2040, label: 2040年の需要人口10万人あたり回復期病床数, unit: 床／2040年の需要人口10万人}
+    - {name: habitable_km2, label: 可住地面積, unit: km²}
+    - {name: beds_recovery_per_100km2, label: 可住地面積100km²あたり回復期病床数, unit: 床／可住地面積100km²}
 
 references:
   - title: 令和7年度病床機能報告公表データ（厚生労働省）
@@ -88,4 +124,4 @@ formerly:
   - {id: recovery_beds_per_100k_75plus_koso, unit: koso_kuiki}
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.2.0: 二次医療圏・市区町村・都道府県に切り替えられるようにした（id を recovery_beds_per_100k_75plus_koso から変更）
+updated: "2026-11-30"  # 0.3.0: 値の種類に年齢調整・2040年の需要あたり・可住地面積あたりを足した

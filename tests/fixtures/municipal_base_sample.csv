@@ -1,0 +1,11 @@
+﻿code5,name,level,total_area_km2,habitable_area_km2,year
+01100,札幌市,designated_city,1100,440,2024
+01101,中央区,ward,46,26,2024
+01102,北区,ward,64,63,2024
+43100,熊本市,designated_city,390,250,2024
+43101,中央区,ward,25,25,2024
+43103,西区,ward,89,,2024
+43202,八代市,municipality,680,200,2024
+43203,人吉市,municipality,210,40,2024
+01695,色丹村,municipality,250,,2024
+13100,特別区部,aggregate,627,627,2024

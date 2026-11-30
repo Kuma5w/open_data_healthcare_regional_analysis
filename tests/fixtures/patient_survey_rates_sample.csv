@@ -1,0 +1,144 @@
+﻿region,category,level,setting,sex,age,rate
+全国,総数,0,inpatient,male,00_04,300
+全国,総数,0,outpatient,male,00_04,6000
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,00_04,60
+全国,う蝕,1,outpatient,male,00_04,100
+全国,歯肉炎及び歯周疾患,1,outpatient,male,00_04,120
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,00_04,140
+全国,歯の補てつ,1,outpatient,male,00_04,160
+全国,総数,0,inpatient,male,05_14,90
+全国,総数,0,outpatient,male,05_14,4000
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,05_14,18
+全国,う蝕,1,outpatient,male,05_14,110
+全国,歯肉炎及び歯周疾患,1,outpatient,male,05_14,130
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,05_14,150
+全国,歯の補てつ,1,outpatient,male,05_14,170
+全国,総数,0,inpatient,male,15_24,120
+全国,総数,0,outpatient,male,15_24,2000
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,15_24,24
+全国,う蝕,1,outpatient,male,15_24,120
+全国,歯肉炎及び歯周疾患,1,outpatient,male,15_24,140
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,15_24,160
+全国,歯の補てつ,1,outpatient,male,15_24,180
+全国,総数,0,inpatient,male,25_34,200
+全国,総数,0,outpatient,male,25_34,2400
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,25_34,40
+全国,う蝕,1,outpatient,male,25_34,130
+全国,歯肉炎及び歯周疾患,1,outpatient,male,25_34,150
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,25_34,170
+全国,歯の補てつ,1,outpatient,male,25_34,190
+全国,総数,0,inpatient,male,35_44,250
+全国,総数,0,outpatient,male,35_44,2600
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,35_44,50
+全国,う蝕,1,outpatient,male,35_44,140
+全国,歯肉炎及び歯周疾患,1,outpatient,male,35_44,160
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,35_44,180
+全国,歯の補てつ,1,outpatient,male,35_44,200
+全国,総数,0,inpatient,male,45_54,380
+全国,総数,0,outpatient,male,45_54,3200
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,45_54,76
+全国,う蝕,1,outpatient,male,45_54,150
+全国,歯肉炎及び歯周疾患,1,outpatient,male,45_54,170
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,45_54,190
+全国,歯の補てつ,1,outpatient,male,45_54,210
+全国,総数,0,inpatient,male,55_64,700
+全国,総数,0,outpatient,male,55_64,4600
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,55_64,140
+全国,う蝕,1,outpatient,male,55_64,160
+全国,歯肉炎及び歯周疾患,1,outpatient,male,55_64,180
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,55_64,200
+全国,歯の補てつ,1,outpatient,male,55_64,220
+全国,総数,0,inpatient,male,65_74,1300
+全国,総数,0,outpatient,male,65_74,7600
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,65_74,260
+全国,う蝕,1,outpatient,male,65_74,170
+全国,歯肉炎及び歯周疾患,1,outpatient,male,65_74,190
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,65_74,210
+全国,歯の補てつ,1,outpatient,male,65_74,230
+全国,総数,0,inpatient,male,75_84,2400
+全国,総数,0,outpatient,male,75_84,10500
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,75_84,480
+全国,う蝕,1,outpatient,male,75_84,180
+全国,歯肉炎及び歯周疾患,1,outpatient,male,75_84,200
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,75_84,220
+全国,歯の補てつ,1,outpatient,male,75_84,240
+全国,総数,0,inpatient,male,85plus,5000
+全国,総数,0,outpatient,male,85plus,10000
+全国,Ⅴ　精神及び行動の障害,0,inpatient,male,85plus,1000
+全国,う蝕,1,outpatient,male,85plus,190
+全国,歯肉炎及び歯周疾患,1,outpatient,male,85plus,210
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,male,85plus,230
+全国,歯の補てつ,1,outpatient,male,85plus,250
+全国,総数,0,inpatient,male,total,900
+全国,総数,0,inpatient,female,00_04,330
+全国,総数,0,outpatient,female,00_04,6600
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,00_04,66
+全国,う蝕,1,outpatient,female,00_04,100
+全国,歯肉炎及び歯周疾患,1,outpatient,female,00_04,120
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,00_04,140
+全国,歯の補てつ,1,outpatient,female,00_04,160
+全国,総数,0,inpatient,female,05_14,99
+全国,総数,0,outpatient,female,05_14,4400
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,05_14,20
+全国,う蝕,1,outpatient,female,05_14,110
+全国,歯肉炎及び歯周疾患,1,outpatient,female,05_14,130
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,05_14,150
+全国,歯の補てつ,1,outpatient,female,05_14,170
+全国,総数,0,inpatient,female,15_24,132
+全国,総数,0,outpatient,female,15_24,2200
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,15_24,26
+全国,う蝕,1,outpatient,female,15_24,120
+全国,歯肉炎及び歯周疾患,1,outpatient,female,15_24,140
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,15_24,160
+全国,歯の補てつ,1,outpatient,female,15_24,180
+全国,総数,0,inpatient,female,25_34,220
+全国,総数,0,outpatient,female,25_34,2640
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,25_34,44
+全国,う蝕,1,outpatient,female,25_34,130
+全国,歯肉炎及び歯周疾患,1,outpatient,female,25_34,150
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,25_34,170
+全国,歯の補てつ,1,outpatient,female,25_34,190
+全国,総数,0,inpatient,female,35_44,275
+全国,総数,0,outpatient,female,35_44,2860
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,35_44,55
+全国,う蝕,1,outpatient,female,35_44,140
+全国,歯肉炎及び歯周疾患,1,outpatient,female,35_44,160
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,35_44,180
+全国,歯の補てつ,1,outpatient,female,35_44,200
+全国,総数,0,inpatient,female,45_54,418
+全国,総数,0,outpatient,female,45_54,3520
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,45_54,84
+全国,う蝕,1,outpatient,female,45_54,150
+全国,歯肉炎及び歯周疾患,1,outpatient,female,45_54,170
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,45_54,190
+全国,歯の補てつ,1,outpatient,female,45_54,210
+全国,総数,0,inpatient,female,55_64,770
+全国,総数,0,outpatient,female,55_64,5060
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,55_64,154
+全国,う蝕,1,outpatient,female,55_64,160
+全国,歯肉炎及び歯周疾患,1,outpatient,female,55_64,180
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,55_64,200
+全国,歯の補てつ,1,outpatient,female,55_64,220
+全国,総数,0,inpatient,female,65_74,1430
+全国,総数,0,outpatient,female,65_74,8360
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,65_74,286
+全国,う蝕,1,outpatient,female,65_74,170
+全国,歯肉炎及び歯周疾患,1,outpatient,female,65_74,190
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,65_74,210
+全国,歯の補てつ,1,outpatient,female,65_74,230
+全国,総数,0,inpatient,female,75_84,2640
+全国,総数,0,outpatient,female,75_84,11550
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,75_84,528
+全国,う蝕,1,outpatient,female,75_84,180
+全国,歯肉炎及び歯周疾患,1,outpatient,female,75_84,200
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,75_84,220
+全国,歯の補てつ,1,outpatient,female,75_84,240
+全国,総数,0,inpatient,female,85plus,5500
+全国,総数,0,outpatient,female,85plus,11000
+全国,Ⅴ　精神及び行動の障害,0,inpatient,female,85plus,1100
+全国,う蝕,1,outpatient,female,85plus,190
+全国,歯肉炎及び歯周疾患,1,outpatient,female,85plus,210
+全国,その他の歯及び歯の支持組織の障害,1,outpatient,female,85plus,230
+全国,歯の補てつ,1,outpatient,female,85plus,250
+全国,総数,0,inpatient,female,total,900
+熊本県,総数,0,inpatient,male,75_84,9999

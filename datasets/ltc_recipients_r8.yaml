@@ -1,0 +1,37 @@
+id: ltc_recipients_r8
+title: 介護給付費等実態統計 月報 令和8年7月審査分 第3表 受給者数，要介護（要支援）状態区分・性・年齢階級別
+publisher: 厚生労働省（介護給付費等実態統計。e-Stat で公表）
+source_page: https://www.e-stat.go.jp/index.php/stat-search/files?toukei=00450049&tstat=000001123535&cycle=1&tclass1=000001123536&tclass2=000001234822&layout=datalist&page=1&tclass3val=0
+license:
+  terms_url: https://www.e-stat.go.jp/terms-of-use
+  attribution: 出典：厚生労働省「介護給付費等実態統計」（令和8年7月審査分）を加工して作成
+  notes: 政府統計の総合窓口（e-Stat）の利用規約による。
+update_frequency: 毎月（月報）
+verified: true
+verified_note: 2026-11-30に e-Stat の CSV（mr_hyo0003.csv、Shift_JIS、千人単位）で確認。受給者総数・男・女 × 計・40〜64歳・65〜69歳 … 95歳以上、区分は総数・要支援1〜2・要介護1〜5。受給者総数の計は5,925.4千人。
+parser: ltc_recipients
+files:
+- key: main
+  url: https://www.e-stat.go.jp/index.php/stat-search/files?toukei=00450049&tstat=000001123535&cycle=1&tclass1=000001123536&tclass2=000001234822&layout=datalist&page=1&tclass3val=0
+  manual_download: true
+  local_name: mr_hyo0003.csv
+  as_of: 令和8年7月審査分
+  format: csv
+  encoding: cp932
+columns:
+- {source: 1列目, name: sex, type: str, description: total（受給者総数）・male・female}
+- {source: 2列目, name: age, type: str, description: total（計）・40_64・65_69・70_74・75_79・80_84・85_89・90_94・95plus}
+- {source: 総数, name: recipients, type: int, description: 受給者数（人）。表の千人単位の値を1000倍して丸めた}
+- {source: 要支援１, name: support1, type: int}
+- {source: 要支援２, name: support2, type: int}
+- {source: 要介護１, name: care1, type: int}
+- {source: 要介護２, name: care2, type: int}
+- {source: 要介護３, name: care3, type: int}
+- {source: 要介護４, name: care4, type: int}
+- {source: 要介護５, name: care5, type: int}
+output: ltc_recipients_r8
+notes:
+- e-Stat の介護給付費等実態統計（月報）の第3表を CSV でダウンロードして使う（ファイル名 mr_hyo0003.csv）。審査月の前月のサービス分。
+- 受給者数は介護予防サービス・介護サービスの受給者（審査月に給付費の請求があった人）。
+- 指標の年齢調整・2040年の需要には、この受給者数を住民基本台帳人口（令和8年1月1日、全国の男女別・5歳階級別）で割った受給率を使う（chiiki_od.demand）。
+- 表の値は千人単位で小数1桁のため、人に直した値は100人単位で丸められている。

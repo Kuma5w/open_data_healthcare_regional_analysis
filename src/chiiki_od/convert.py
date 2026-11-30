@@ -26,7 +26,7 @@ def read_raw(file_spec: dict, path: Path) -> pd.DataFrame:
         df = pd.read_csv(
             path, dtype=str, encoding=file_spec.get("encoding", "utf-8-sig"), keep_default_na=False
         )
-    elif fmt == "xlsx":
+    elif fmt in ("xlsx", "xls"):
         df = pd.read_excel(
             path,
             sheet_name=file_spec.get("sheet", 0),

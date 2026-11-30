@@ -1,0 +1,53 @@
+id: ipss_projection_r5
+title: 日本の地域別将来推計人口（令和5年推計） 男女・5歳階級別の推計人口（全都道府県・市区町村一括）
+publisher: 国立社会保障・人口問題研究所
+source_page: https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp
+license:
+  terms_url: https://www.ipss.go.jp/site-ad/link/anlink.html
+  attribution: 出典：国立社会保障・人口問題研究所「日本の地域別将来推計人口（令和5年推計）」（https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp）を加工して作成
+  notes: 研究所のホームページのコンテンツの利用条件による（出典の記載。加工したときはその旨を記載）。
+update_frequency: 5年ごと（国勢調査を基に推計）
+verified: true
+verified_note: 2026-11-30に公表ファイル（suikei_kekka.xlsx）で確認。都道府県47・政令市20・区（政令市の区と東京都の特別区）198・市769・町村916・福島県浜通り地域1、2020〜2050年の5年ごと。浜松市は再編前の7区のコード。
+parser: ipss_projection
+files:
+- key: main
+  url: https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp
+  manual_download: true
+  local_name: suikei_kekka.xlsx
+  as_of: 令和5年推計（2020〜2050年）
+  format: xlsx
+columns:
+- {source: コード, name: code5, type: str, description: 5桁。浜松市の区は2024年の再編前のコード（22131〜22137）}
+- {source: 市などの別, name: kind, type: str, description: a＝都道府県、0＝政令市の区・東京都の特別区、1＝政令市、2＝市、3＝町村、9＝福島県浜通り地域（07999）}
+- {source: 都道府県, name: pref_name, type: str}
+- {source: 市区町村, name: name, type: str, description: 都道府県の行は都道府県名}
+- {source: 年, name: year, type: int}
+- {source: 総数・男・女, name: sex, type: str, description: total・male・female}
+- {source: 計, name: pop_total, type: int}
+- {source: 0～4歳, name: age_00_04, type: int}
+- {source: 5～9歳, name: age_05_09, type: int}
+- {source: 10～14歳, name: age_10_14, type: int}
+- {source: 15～19歳, name: age_15_19, type: int}
+- {source: 20～24歳, name: age_20_24, type: int}
+- {source: 25～29歳, name: age_25_29, type: int}
+- {source: 30～34歳, name: age_30_34, type: int}
+- {source: 35～39歳, name: age_35_39, type: int}
+- {source: 40～44歳, name: age_40_44, type: int}
+- {source: 45～49歳, name: age_45_49, type: int}
+- {source: 50～54歳, name: age_50_54, type: int}
+- {source: 55～59歳, name: age_55_59, type: int}
+- {source: 60～64歳, name: age_60_64, type: int}
+- {source: 65～69歳, name: age_65_69, type: int}
+- {source: 70～74歳, name: age_70_74, type: int}
+- {source: 75～79歳, name: age_75_79, type: int}
+- {source: 80～84歳, name: age_80_84, type: int}
+- {source: 85～89歳, name: age_85_89, type: int}
+- {source: 90～94歳, name: age_90_94, type: int}
+- {source: 95歳～, name: age_95plus, type: int}
+output: ipss_projection_r5
+notes:
+- 社人研の地域別将来推計人口（令和5年推計）の「全都道府県・市区町村一括ファイル」の推計結果（男女・5歳階級別）を使う。
+- 福島県の浜通り地域13市町村（いわき市・相馬市・南相馬市・広野町・楢葉町・富岡町・川内村・大熊町・双葉町・浪江町・葛尾村・新地町・飯舘村）は1地域（07999）として推計されている。市町村別の値はない。
+- 全国の値は都道府県の行の合計（ファイルに全国の行はない）。
+- 指標の2040年の需要には、2025年と2040年の男女・年齢別の推計人口から計算した需要の伸びを使う（chiiki_od.demand）。

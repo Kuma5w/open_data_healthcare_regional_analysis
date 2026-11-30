@@ -37,6 +37,10 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 | `medical_facility_survey_r7` | e-Stat（医療施設調査） | `n0001.csv`・`n0002.csv` |
 | `population_jumin_r7` | e-Stat（住民基本台帳に基づく人口） | `2504ssnen.xlsx` |
 | `kouseikyoku_todokede_ika_r8` | 各地方厚生（支）局の「届出受理医療機関名簿」 | 医科のファイル（厚生局ごとに名前が違う。定義の `local_name`） |
+| `patient_survey_r5_rates` | e-Stat（患者調査 令和5年 都道府県編 第40表） | `tb0040.csv`（入院）・`tc0040.csv`（外来） |
+| `ltc_recipients_r8` | e-Stat（介護給付費等実態統計 月報 第3表） | `mr_hyo0003.csv` |
+| `municipal_base_2026` | e-Stat（統計でみる市区町村のすがた 2026） | `2026-b.xls`（B 自然環境） |
+| `ipss_projection_r5` | 国立社会保障・人口問題研究所（地域別将来推計人口 令和5年推計） | `suikei_kekka.xlsx`（全都道府県・市区町村一括の推計結果） |
 
 ほかのデータセットは、`chiiki-od fetch <id>` で公表元から取得できます。公表元が URL を変えたときは、定義の `url` を直します。
 

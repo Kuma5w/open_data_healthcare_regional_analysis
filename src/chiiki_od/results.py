@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import boundaries, codes, manifest, paths, runner, specs
+from . import boundaries, codes, demand, manifest, paths, runner, specs
 
 FORMAT = 2
 QUANTILES = {"min": 0.0, "p25": 0.25, "median": 0.5, "p75": 0.75, "max": 1.0}
@@ -71,10 +71,21 @@ def _summary(values: pd.Series, digits: int) -> dict:
     return out
 
 
+RATIO_KINDS = ("rate", "adjusted", "future", "area")
+KIND_LABELS = {"count": "実数", "value": "値", "adjusted": "年齢調整", "future": "2040年の需要あたり",
+               "area": "可住地面積あたり"}
+
+
+def _ratio_parts(m: dict, out: dict) -> tuple[str | None, str | None, float | None]:
+    """比の値の種類の分子・分母・scale。値の種類に書いてなければ output のもの。"""
+    return (m.get("numerator") or out.get("numerator"), m.get("denominator") or out.get("denominator"),
+            m.get("scale") or out.get("scale"))
+
+
 def _pooled(df: pd.DataFrame, out: dict, digits: int, measure: dict | None = None) -> dict:
     """都道府県計・全国計。
 
-    rate（分子・分母の比）：値のある行の分子・分母をそれぞれ合計し、scale を掛けた値。
+    比（rate・adjusted・future・area）：値のある行の分子・分母をそれぞれ合計し、scale を掛けた値。
     count（実数）：値のある行の合計。value：計を出さない（空の辞書）。
     measure を省略すると、output.value の値の種類（分子・分母・scale があれば rate）。
     """
@@ -83,8 +94,8 @@ def _pooled(df: pd.DataFrame, out: dict, digits: int, measure: dict | None = Non
         rows = df[df[m["column"]].notna()]
         total = rows[m["column"]].sum()
         return {"numerator_sum": _cell(total), "pooled": _round(float(total), digits)}
-    num, den, scale = out.get("numerator"), out.get("denominator"), out.get("scale")
-    if m["kind"] != "rate" or not (num and den and scale):
+    num, den, scale = _ratio_parts(m, out)
+    if m["kind"] not in RATIO_KINDS or not (num and den and scale):
         return {}
     rows = df[df[m["column"]].notna()]
     n, d = float(rows[num].sum()), float(rows[den].sum())
@@ -105,22 +116,28 @@ def _default_measures(out: dict) -> list[dict]:
 
 
 def measures(card: dict) -> list[dict]:
-    """地図・グラフで切り替える値の種類（列・種類・ボタンの名前・単位・桁数）。先頭が初期表示。"""
+    """地図・グラフで切り替える値の種類（列・種類・ボタンの名前・単位・桁数、比なら分子・分母・scale）。先頭が初期表示。"""
     out = card["output"]
     labels = {c["name"]: c for c in [*out["columns"], *(x for cs in (out.get("unit_columns") or {}).values() for x in cs)]}
     per_person = str((card.get("denominator") or {}).get("dataset", "")).startswith("population_")
     res = []
     for m in out.get("measures") or _default_measures(out):
         col = labels.get(m["column"], {"label": m["column"]})
-        word = {"rate": "人口あたり" if per_person else "割合", "count": "実数", "value": "値"}[m["kind"]]
-        res.append({
+        word = ("人口あたり" if per_person else "割合") if m["kind"] == "rate" else KIND_LABELS[m["kind"]]
+        item = {
             "column": m["column"],
             "kind": m["kind"],
             "label": m.get("label") or word,
             "column_label": col["label"],
             "unit": out.get("unit") if m["column"] == out["value"] else col.get("unit"),
             "digits": int(out.get("digits", 1)) if m["kind"] != "count" else 0,
-        })
+        }
+        if m["kind"] in RATIO_KINDS:
+            num, den, scale = _ratio_parts(m, out)
+            item |= {"numerator": num, "denominator": den, "scale": scale}
+        if m.get("note"):
+            item["note"] = m["note"]
+        res.append(item)
     return res
 
 
@@ -182,11 +199,35 @@ def _view(card: dict, unit: str, sample: bool, first: bool) -> tuple[dict, pd.Da
     """1つの集計単位の結果（表・要約・都道府県計）と、CSVに書く表。"""
     opts = {"unit": unit} if specs.multi_unit(card) else {}
     df, notes, options = runner.execute(card["id"], sample=sample, **opts)
-    return make_view(card, unit, df, notes, options, first)
+    types = demand.area_types(unit, sample) if specs.multi_unit(card) and unit in demand.TYPE_UNITS else None
+    return make_view(card, unit, df, notes, options, first, types)
+
+
+def _type_groups(df: pd.DataFrame, out: dict, ms: list[dict], types: pd.DataFrame) -> dict:
+    """地域類型（比べる相手）：地域ごとの類型と、類型ごとの要約・計（値の種類ごと）。"""
+    of = dict(zip(types["area_code"], types["type"], strict=True))
+    t = df[out["area_code"]].map(of)
+    stats = {}
+    for m in ms:
+        prec = m["digits"] + 2
+        groups = dict(list(df.groupby(t, sort=False)))
+        stats[m["column"]] = {k: _summary(groups[k][m["column"]], prec) | _pooled(groups[k], out, prec, m)
+                              for k in demand.AREA_TYPES if k in groups}
+    basis = types.set_index("area_code")
+    return {"area_type": {
+        "labels": dict(demand.AREA_TYPES),
+        "rule": demand.TYPE_RULE,
+        "basis": "人口は住民基本台帳（令和8年1月1日）の総数、人口密度は総面積（統計でみる市区町村のすがた 2026、2024年）による",
+        "of": {c: of.get(c) for c in df[out["area_code"]]},
+        "population": {c: _cell(basis["pop_total"].get(c)) for c in df[out["area_code"]]},
+        "density": {c: _round(basis["density"].get(c), 1) for c in df[out["area_code"]]},
+        "stats": stats,
+    }}
 
 
 def make_view(
-    card: dict, unit: str, df: pd.DataFrame, notes: list[str], options: dict, first: bool
+    card: dict, unit: str, df: pd.DataFrame, notes: list[str], options: dict, first: bool,
+    types: pd.DataFrame | None = None,
 ) -> tuple[dict, pd.DataFrame]:
     """計算スクリプトの出力（df）から、1つの集計単位の結果を作る。"""
     card_id, out = card["id"], card["output"]
@@ -242,6 +283,8 @@ def make_view(
         "csv": f"results/{csv_name(card_id, unit, first)}",
         "rows": [[_cell(v) for v in row] for row in df.itertuples(index=False, name=None)],
     }
+    if types is not None:
+        view["groups"] = _type_groups(df, out, ms, types)
     if time_col:
         view["series"] = _series(full, out, int(out.get("digits", 1)) + 2, times, time_col)
     return view, full

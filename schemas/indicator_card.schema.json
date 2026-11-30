@@ -289,13 +289,32 @@
                 "enum": [
                   "rate",
                   "count",
-                  "value"
+                  "value",
+                  "adjusted",
+                  "future",
+                  "area"
                 ],
-                "description": "rate：分子・分母の比（都道府県計・全国計は分子と分母をそれぞれ合計して計算）。count：実数（計は合計）。value：そのほかの値（計を出さず中央値）"
+                "description": "rate：分子・分母の比（都道府県計・全国計は分子と分母をそれぞれ合計して計算）。count：実数（計は合計）。value：そのほかの値（計を出さず中央値）。adjusted：年齢調整（分母は需要人口）、future：2040年の需要あたり、area：可住地面積あたり（この3つも比で、numerator・denominator・scale を書く。chiiki_od.demand）"
               },
               "label": {
                 "type": "string",
                 "description": "切り替えのボタンの名前（省略すると、rate は「人口あたり」か「割合」、count は「実数」）"
+              },
+              "numerator": {
+                "type": "string",
+                "description": "比の分子の列（rate では省略すると output.numerator）"
+              },
+              "denominator": {
+                "type": "string",
+                "description": "比の分母の列（rate では省略すると output.denominator）"
+              },
+              "scale": {
+                "type": "number",
+                "description": "比に掛ける数（rate では省略すると output.scale）"
+              },
+              "note": {
+                "type": "string",
+                "description": "値の種類の説明（サイトで切り替えたときに出す）"
               }
             }
           }

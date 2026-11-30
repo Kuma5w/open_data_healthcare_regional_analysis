@@ -1,0 +1,70 @@
+{
+  "dataset": "ipss_projection_r5",
+  "files": {
+    "main": {
+      "url": "https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp",
+      "as_of": "令和5年推計（2020〜2050年）",
+      "raw_path": "data/raw/ipss_projection_r5/main.xlsx",
+      "bytes": 7468240,
+      "sha256": "dc503ef87559db7f45d6baa754c8920de0be0d6073d00cef84705219ea9b2b92",
+      "fetched_at": "2026-11-30T06:43:02+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/ipss_projection_r5.parquet",
+    "rows": 40971,
+    "columns": [
+      "code5",
+      "kind",
+      "pref_name",
+      "name",
+      "year",
+      "sex",
+      "pop_total",
+      "age_00_04",
+      "age_05_09",
+      "age_10_14",
+      "age_15_19",
+      "age_20_24",
+      "age_25_29",
+      "age_30_34",
+      "age_35_39",
+      "age_40_44",
+      "age_45_49",
+      "age_50_54",
+      "age_55_59",
+      "age_60_64",
+      "age_65_69",
+      "age_70_74",
+      "age_75_79",
+      "age_80_84",
+      "age_85_89",
+      "age_90_94",
+      "age_95plus"
+    ],
+    "converted_at": "2026-11-30T06:43:04+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "rows": 40971,
+      "kinds": {
+        "3": 916,
+        "2": 769,
+        "0": 198,
+        "a": 47,
+        "1": 20,
+        "9": 1
+      },
+      "national": {
+        "2020": 126146099,
+        "2025": 123262450,
+        "2030": 120115783,
+        "2035": 116638900,
+        "2040": 112837404,
+        "2045": 108801339,
+        "2050": 104686386
+      }
+    }
+  }
+}

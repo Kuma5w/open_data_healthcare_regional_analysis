@@ -22,6 +22,16 @@
 
 住民基本台帳に基づく人口などは、総務省の利用規約に従います（URLは `datasets/population_jumin_r7.yaml`・`population_jumin_r8.yaml` に記載。要確認）。
 
+## e-Stat で公表されている統計（患者調査・介護給付費等実態統計・統計でみる市区町村のすがた）
+
+政府統計の総合窓口（e-Stat）の利用規約（https://www.e-stat.go.jp/terms-of-use）に従います。出典の書き方は `datasets/patient_survey_r5_rates.yaml`・`ltc_recipients_r8.yaml`・`municipal_base_2026.yaml` の `license.attribution` にあります。
+
+## 国立社会保障・人口問題研究所のデータ
+
+日本の地域別将来推計人口（令和5年推計）は、研究所のホームページのコンテンツの利用条件（https://www.ipss.go.jp/site-ad/link/anlink.html）に従います。出典を記載し、編集・加工したときはその旨を別に記載します。
+
+> 出典：国立社会保障・人口問題研究所「日本の地域別将来推計人口（令和5年推計）」（https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp）を加工して作成
+
 ## 国土交通省のデータ（地図の境界）
 
 サイトの地図の境界は、国土数値情報（行政区域データ、令和8年1月1日時点）から作っています（`site/geo/`、作り方は `reference/README.md`）。使用許諾条件は「オープンデータ（CC BY 4.0）」です（2026-11-26 に公表ページで確認）。

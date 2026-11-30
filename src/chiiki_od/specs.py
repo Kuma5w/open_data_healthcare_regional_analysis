@@ -149,6 +149,13 @@ def check_all() -> CheckResult:
             ds = (c.get(part) or {}).get("dataset")
             if ds and ds not in dataset_ids:
                 res.errors.append(f"{where}: {part}.dataset {ds!r} が datasets/ にありません")
+        for ds in c.get("datasets") or []:
+            if ds not in dataset_ids:
+                res.errors.append(f"{where}: datasets の {ds!r} が datasets/ にありません")
+        for m in (c.get("output") or {}).get("measures") or []:
+            for ds in m.get("denominator_datasets") or []:
+                if ds not in dataset_ids:
+                    res.errors.append(f"{where}: output.measures（{m.get('column')}）の denominator_datasets {ds!r} が datasets/ にありません")
         for alt in c.get("alternatives") or []:
             if alt.get("id") not in card_ids:
                 res.warnings.append(f"{where}: 代替指標 {alt.get('id')!r} はまだカードがありません（作成候補）")

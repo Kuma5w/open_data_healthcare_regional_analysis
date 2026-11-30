@@ -1,5 +1,5 @@
 id: hospitals_per_100k
-version: 0.3.0
+version: 0.3.1
 status: draft
 name: 人口10万人あたり病院数
 short_description: 病院の数を、人口に対して市区町村・二次医療圏・構想区域ごとに同じ方法で比べる入口の指標
@@ -79,25 +79,44 @@ output:
   unit: 施設／人口10万人
   measures:
     - {column: hospitals_per_100k, kind: rate}
-    - {column: hospitals, kind: count}
+    - column: hospitals
+      kind: count
+      formula: "病院数（実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "人口や面積でそろえず、病院の数そのものを見る。区域に病院がいくつあるかは、調整会議で役割分担や集約化を話し合うときの出発点になる。地域の大きさがそれぞれ違うので、ほかの地域と比べるときは人口あたりなどの値と合わせて見る。"
     - column: hospitals_adj
       kind: adjusted
       numerator: hospitals
       denominator: pop_adj
       scale: 100000
       note: 年齢・性別の構成による需要の違いを、患者調査（令和5年）入院の受療率（傷病総数）で調整した値。地域の人口に需要の比（全国の率を当てた期待値の、全国との比）を掛けた「需要人口」を分母にする（間接法。医師偏在指標の標準化受療率比と同じ考え方）。全国の値は「人口あたり」と同じ。
+      formula: "病院数 ÷ 需要人口 × 100,000"
+      denominator_description: "需要人口：総人口に、年齢・性別の構成から見込んだ入院の需要の比（全国＝1）を掛けたもの"
+      denominator_datasets: [population_jumin_r8, patient_survey_r5_rates]
+      denominator_as_of: "2026年1月1日（人口）、令和5年10月（受療率）"
+      why_this_denominator: "高齢者の多い地域は入院の需要が大きく、人口あたりで同じ数でも、需要に対しては少ないことがある。病院は入院医療が中心なので、全国の男女・年齢別の入院受療率（患者調査）を地域の人口に当てて見込んだ需要で総人口を調整し、分母にした（医師偏在指標の標準化受療率比と同じ考え方）。外来や精神科・小児の医療の需要の違いは、この調整には入らない。"
     - column: hospitals_2040
       kind: future
       numerator: hospitals
       denominator: pop_2040_adj
       scale: 100000
       note: いまの病院数を、2040年の需要人口あたりで見た値。需要の伸びは、社人研の推計人口（令和5年推計）の2025年と2040年の男女・年齢別人口に同じ率を当てて計算した。数が2040年まで変わらないとしたときの、需要に対する量の目安。
+      formula: "病院数 ÷ 2040年の需要人口 × 100,000"
+      denominator_description: "2040年の需要人口：需要人口に、2040年の需要の伸び（2025年＝1。社人研の推計人口に同じ率を当てて計算）を掛けたもの"
+      denominator_datasets: [population_jumin_r8, patient_survey_r5_rates, ipss_projection_r5]
+      denominator_as_of: "2026年1月1日（人口）、令和5年10月（受療率）、2025年・2040年（推計人口）"
+      why_this_denominator: "新たな地域医療構想は2040年に向けた体制を考えるので、いまの病院の数を2040年の入院の需要に対して見る。人口が減っても高齢者が増え、入院の需要は減らない地域がある。病院の数が2040年まで変わらないとしたときの目安で、病床の数や機能の変化は入らない。"
     - column: hospitals_per_100km2
       kind: area
       numerator: hospitals
       denominator: habitable_km2
       scale: 100
       note: 可住地面積（総面積から林野と主要湖沼を除いた面積、2024年）100km²あたり。人が住む範囲の広さに対する数で、移動の距離の目安。人口あたりと合わせて見る。
+      formula: "病院数 ÷ 可住地面積（km²）× 100"
+      denominator_description: "可住地面積（総面積から林野と主要湖沼を除いた面積、km²）"
+      denominator_datasets: [municipal_base_2026]
+      denominator_as_of: "2024年"
+      why_this_denominator: "人口が少なく広い地域では、人口あたりで多く見えても、病院までの距離が長いことがある。人が住む範囲の広さに対する数を見るため、林野と主要湖沼を除いた可住地面積を分母にした（医師確保計画策定ガイドラインの評価指標も、医師数を人口あたりと可住地面積あたりの両方で見る）。人口あたりの値と合わせて見る。"
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -127,4 +146,4 @@ formerly:
   - {id: hospitals_per_100k_koso, unit: koso_kuiki}
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.3.0: 値の種類に年齢調整・2040年の需要あたり・可住地面積あたりを足した
+updated: "2026-11-30"  # 0.3.1: 値の種類ごとに、計算式・分母・なぜこの分母かを書いた

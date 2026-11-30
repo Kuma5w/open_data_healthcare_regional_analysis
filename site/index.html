@@ -328,6 +328,21 @@ function term(t) {
   const ds = CAT.datasets.find((d) => d.id === t.dataset);
   return `<td>${esc(t.description)}</td><td>${ds ? `<a href="#ds-${toHash(ds.id)}">${esc(ds.title)}</a>` : esc(t.dataset)}</td><td class="num">${esc(t.as_of || "")}</td>`;
 }
+// 「値」で選んだ値の種類に合わせて、計算式・分母の行・なぜこの分母かを差し替える。
+// 値の種類に説明が書いてなければ（人口あたり・割合など）、カードの文に戻す。どれもカード（作成者）の文で、サイトでは作らない
+function showMeasureText(c, m) {
+  const f = $("card-formula"), row = $("den-row"), h = $("why-h"), p = $("why-p");
+  if (!f || !row || !h || !p) return;
+  const own = m && m.why_this_denominator;
+  f.textContent = (m && m.formula) || c.formula;
+  if (m && m.denominator_description) {
+    const ds = (m.denominator_datasets || []).map((id) => CAT.datasets.find((d) => d.id === id) || { id, title: id });
+    row.innerHTML = `<th>分母</th><td>${esc(m.denominator_description)}</td><td>${ds.length ? ds.map((d) => `<a href="#ds-${toHash(d.id)}">${esc(d.title)}</a>`).join("<br>") : "—"}</td><td class="num">${esc(m.denominator_as_of || "")}</td>`;
+  } else row.innerHTML = `<th>分母</th>${term(c.denominator)}`;
+  h.textContent = !own ? "なぜこの分母か" : m.kind === "count" ? "なぜ実数で見るか" : `なぜこの分母か（${m.label}）`;
+  p.textContent = own ? m.why_this_denominator : c.why_this_denominator;
+}
+
 function viewIndicator(c, params) {
   setNav("indicators");
   const alt = (c.alternatives || []).map((a) => { const t = CAT.indicators.find((x) => x.id === a.id); return `<li>${t ? `<a href="#ind-${toHash(t.id)}">${esc(t.name)}</a>` : `<code>${esc(a.id)}</code>（未作成）`}：${esc(a.reason)}</li>`; }).join("");
@@ -335,14 +350,14 @@ function viewIndicator(c, params) {
   $("view").innerHTML = `<a class="back" href="#indicators">← 指標の一覧</a>
   <h2>${esc(c.name)}</h2>
   <div class="meta"><span>単位：${esc(unitsText(c))}</span><span>状態：${esc(STATUS[c.status] || c.status)}</span><span class="num">v${esc(c.version)}</span><span>作成者：${esc((c.authors || []).map((a) => a.name).join("、"))}</span></div>
-  <div class="formula">${esc(c.formula)}</div>
+  <div class="formula" id="card-formula">${esc(c.formula)}</div>
   <div class="intent"><h3>この指標の意図</h3><p>${esc(c.intent)}</p></div>
   <section class="res" id="res" aria-labelledby="res-h"><h3 id="res-h">結果を見る</h3><p class="note">結果を読み込んでいます…</p></section>
   <h3>分子と分母</h3>
   <table class="stack"><thead><tr><th></th><th>内容</th><th>データ</th><th>時点</th></tr></thead><tbody>
-  <tr><th>分子</th>${term(c.numerator)}</tr><tr><th>分母</th>${term(c.denominator)}</tr></tbody></table>
+  <tr><th>分子</th>${term(c.numerator)}</tr><tr id="den-row"><th>分母</th>${term(c.denominator)}</tr></tbody></table>
   ${c.unit_note ? `<p class="note">${esc(c.unit_note)}</p>` : ""}
-  <h3>なぜこの分母か</h3><p>${esc(c.why_this_denominator)}</p>
+  <h3 id="why-h">なぜこの分母か</h3><p id="why-p">${esc(c.why_this_denominator)}</p>
   ${c.interpretation ? `<h3>読み方</h3><p>${esc(c.interpretation)}</p>` : ""}
   ${(c.policy_questions || []).length ? `<h3>この指標で考えたい問い</h3><ul class="c">${c.policy_questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}
   <h3 id="caveats">注意点</h3><ul class="c">${(c.caveats || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -573,6 +588,7 @@ function trendHtml(v) {
 function drawResult() {
   const el = $("res"); if (!el || !RS) return;
   const { c, doc, meta, pref } = RS;
+  showMeasureText(c, doc.measure);
   const v = resultView(), { d, o } = v;
   const s = pref ? doc.by_pref[pref] : doc.summary;
   const card = (l, val, u) => `<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${val}</div>${u ? `<div class="u">${esc(u)}</div>` : ""}</div>`;
@@ -911,6 +927,7 @@ function resultItem(q) {
     `全国の${v.unitWord}ごとの値：${doc.summary.n}件、中央値 ${fmt(doc.summary.median, d)}、最小 ${fmt(doc.summary.min, d)}、最大 ${fmt(doc.summary.max, d)}、25パーセント点 ${fmt(doc.summary.p25, d)}、75パーセント点 ${fmt(doc.summary.p75, d)}。`,
   ];
   if (doc.measure.note) parts.push(`値の種類「${doc.measure.label}」の説明：${doc.measure.note}`);
+  if (doc.measure.why_this_denominator) parts.push(`値の種類「${doc.measure.label}」の計算式：${doc.measure.formula || ""}。分母：${doc.measure.denominator_description || ""}。なぜこの分母か（作成者の説明）：${doc.measure.why_this_denominator}`);
   if (doc.types) {
     const T = doc.types;
     parts.push(`地域類型（${T.rule}。${T.basis}）ごとの値：` + Object.entries(T.labels).filter(([k]) => T.stats[k]).map(([k, label]) => { const st = T.stats[k]; return `${label} ${st.n}件、${v.pooled ? `計 ${fmt(st.pooled, d)}、` : ""}中央値 ${fmt(st.median, d)}`; }).join("。") + `。比べる相手：${CMPS[RS.cmp || ""]}。`);

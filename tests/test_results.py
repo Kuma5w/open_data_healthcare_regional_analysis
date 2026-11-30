@@ -94,6 +94,17 @@ def test_ratio_measures_pool_their_own_numerator_and_denominator(tmp_path):
         assert adj["pooled"] == pytest.approx(crude["pooled"], abs=1e-3)
 
 
+def test_measure_texts_are_carried_to_results(tmp_path):
+    """値の種類ごとの計算式・分母・なぜこの分母かは、結果のファイルの measures に入る（サイトが差し替えに使う）。"""
+    doc = _export(tmp_path, "hospitals_per_100k")
+    ms = {m["kind"]: m for m in doc["views"]["koso_kuiki"]["measures"]}
+    assert "why_this_denominator" not in ms["rate"]  # 人口あたりはカードの文のまま
+    assert ms["count"]["denominator_description"] == "なし（実数）"
+    assert ms["adjusted"]["formula"] == "病院数 ÷ 需要人口 × 100,000"
+    assert ms["area"]["denominator_datasets"] == ["municipal_base_2026"]
+    assert ms["future"]["why_this_denominator"].startswith("新たな地域医療構想は2040年")
+
+
 def test_area_type_groups_only_for_secondary_and_koso(tmp_path):
     doc = _export(tmp_path, "hospitals_per_100k")
     assert "groups" not in doc["views"]["municipality"] and "groups" not in doc["views"]["prefecture"]

@@ -1,5 +1,5 @@
 id: homecare_offices_per_65plus
-version: 0.4.0
+version: 0.4.1
 status: draft
 name: 65歳以上人口1万人あたり訪問介護事業所数
 short_description: 高齢者人口に対する訪問介護の拠点の多さを、市区町村・二次医療圏・構想区域ごとに同じ方法で比べる入口の指標
@@ -84,25 +84,44 @@ output:
   unit: 事業所／65歳以上人口1万人
   measures:
     - {column: offices_per_10k_65plus, kind: rate}
-    - {column: offices, kind: count}
+    - column: offices
+      kind: count
+      formula: "訪問介護事業所数（実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "65歳以上人口でそろえず、訪問介護の事業所の数そのものを見る。区域に事業所がいくつあるかは、在宅を支える体制を話し合うときの出発点になる。地域の大きさがそれぞれ違うので、ほかの地域と比べるときは人口あたりなどの値と合わせて見る。"
     - column: offices_adj
       kind: adjusted
       numerator: offices
       denominator: pop_adj
       scale: 10000
       note: 年齢・性別の構成による需要の違いを、介護給付費等実態統計（令和8年7月審査分）の受給者数を住民基本台帳人口（令和8年1月1日）で割った受給率（65歳以上の階級）で調整した値。地域の65歳以上人口に需要の比（全国の率を当てた期待値の、全国との比）を掛けた「需要人口」を分母にする（間接法。医師偏在指標の標準化受療率比と同じ考え方）。全国の値は「65歳以上人口あたり」と同じ。
+      formula: "訪問介護事業所数 ÷ 需要人口 × 10,000"
+      denominator_description: "需要人口：65歳以上人口に、年齢・性別の構成から見込んだ介護サービスの需要の比（全国＝1）を掛けたもの"
+      denominator_datasets: [population_jumin_r8, ltc_recipients_r8]
+      denominator_as_of: "2026年1月1日（人口）、令和8年7月審査分（受給者数）"
+      why_this_denominator: "65歳以上の中でも、85歳以上が多い地域ほど介護サービスの需要は大きい。全国の男女・年齢別の受給率（介護給付費等実態統計の受給者数 ÷ 住民基本台帳人口）を地域の65歳以上の人口に当てて見込んだ需要で65歳以上人口を調整し、分母にした。訪問介護だけの受給率ではなく、介護サービス全体の受給率を使った。"
     - column: offices_2040
       kind: future
       numerator: offices
       denominator: pop_2040_adj
       scale: 10000
       note: いまの事業所数を、2040年の需要人口あたりで見た値。需要の伸びは、社人研の推計人口（令和5年推計）の2025年と2040年の男女・年齢別人口に同じ率を当てて計算した。数が2040年まで変わらないとしたときの、需要に対する量の目安。
+      formula: "訪問介護事業所数 ÷ 2040年の需要人口 × 10,000"
+      denominator_description: "2040年の需要人口：需要人口に、2040年の需要の伸び（2025年＝1。社人研の推計人口に同じ率を当てて計算）を掛けたもの"
+      denominator_datasets: [population_jumin_r8, ltc_recipients_r8, ipss_projection_r5]
+      denominator_as_of: "2026年1月1日（人口）、令和8年7月審査分（受給者数）、2025年・2040年（推計人口）"
+      why_this_denominator: "いまの訪問介護の事業所の数を、2040年の介護の需要に対して見る。85歳以上の人口は2040年に向けて増える地域が多く、65歳以上の人口が減る地域でも需要は増えることがある。事業所の数が2040年まで変わらないとしたときの目安で、事業所の規模（定員や職員数）は入らない。"
     - column: offices_per_100km2
       kind: area
       numerator: offices
       denominator: habitable_km2
       scale: 100
       note: 可住地面積（総面積から林野と主要湖沼を除いた面積、2024年）100km²あたり。人が住む範囲の広さに対する数で、移動の距離の目安。人口あたりと合わせて見る。
+      formula: "訪問介護事業所数 ÷ 可住地面積（km²）× 100"
+      denominator_description: "可住地面積（総面積から林野と主要湖沼を除いた面積、km²）"
+      denominator_datasets: [municipal_base_2026]
+      denominator_as_of: "2024年"
+      why_this_denominator: "人口が少なく広い地域では、65歳以上人口あたりで多く見えても、訪問介護では訪問先までの移動に時間がかかり、1日に回れる件数が少なくなる。人が住む範囲の広さに対する数を見るため、林野と主要湖沼を除いた可住地面積を分母にした（医師確保計画策定ガイドラインの評価指標も、医師数を人口あたりと可住地面積あたりの両方で見る）。人口あたりの値と合わせて見る。"
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -125,4 +144,4 @@ references:
     url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.4.0: 値の種類に年齢調整・2040年の需要あたり・可住地面積あたりを足した
+updated: "2026-11-30"  # 0.4.1: 値の種類ごとに、計算式・分母・なぜこの分母かを書いた

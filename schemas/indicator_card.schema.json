@@ -315,6 +315,29 @@
               "note": {
                 "type": "string",
                 "description": "値の種類の説明（サイトで切り替えたときに出す）"
+              },
+              "formula": {
+                "type": "string",
+                "description": "この値の種類の計算式（サイトで値を切り替えたときに、カードの formula の代わりに出す）"
+              },
+              "denominator_description": {
+                "type": "string",
+                "description": "この値の種類の分母の内容（「分子と分母」の表の分母の行に出す）。実数なら「なし（実数）」など"
+              },
+              "denominator_datasets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "分母に使うデータセットの id（datasets/ にあるもの）"
+              },
+              "denominator_as_of": {
+                "type": "string",
+                "description": "分母のデータの時点"
+              },
+              "why_this_denominator": {
+                "type": "string",
+                "description": "なぜこの分母か（この値の種類を選んだときに、カードの why_this_denominator の代わりに出す）"
               }
             }
           }

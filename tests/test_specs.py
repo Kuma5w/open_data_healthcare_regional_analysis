@@ -46,14 +46,14 @@ def test_measure_denominator_datasets_must_exist(tmp_path, monkeypatch):
 
 def test_measure_texts_cover_every_switchable_value():
     # 年齢調整などを切り替えられる指標は、実数・年齢調整・2040年・可住地面積のそれぞれに、
-    # 計算式・分母・なぜこの分母かが書いてある（サイトで値を切り替えたときに差し替える）
+    # 計算式・分母・なぜこの分母か・読み方が書いてある（サイトで値を切り替えたときに差し替える）
     n = 0
     for p in specs.card_files():
         card = yaml.safe_load(p.read_text(encoding="utf-8"))
         for m in (card.get("output") or {}).get("measures") or []:
             if m["kind"] in ("adjusted", "future", "area") or (m["kind"] == "count" and len(card["output"]["measures"]) > 2):
                 n += 1
-                for key in ("formula", "denominator_description", "why_this_denominator"):
+                for key in ("formula", "denominator_description", "why_this_denominator", "interpretation"):
                     assert m.get(key), f"{p.name}: {m['column']} に {key} がない"
                 if m["kind"] != "count":
                     assert m.get("denominator_datasets") and m.get("denominator_as_of"), f"{p.name}: {m['column']}"

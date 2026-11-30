@@ -1,5 +1,5 @@
 id: psychiatric_beds_per_100k
-version: 0.3.1
+version: 0.3.2
 status: draft
 name: 人口10万人あたり精神病床数（医療施設調査）
 short_description: 精神病床が人口に対してどれくらいあるかを、構想区域・二次医療圏・市区町村ごとに比べる（医療施設調査の市区町村別の値をまとめる）
@@ -83,6 +83,7 @@ output:
       formula: "精神病床数（実数）"
       denominator_description: "なし（実数）"
       why_this_denominator: "人口や面積でそろえず、精神病床の数そのものを見る。区域に何床あるかは、病床の機能や地域移行を話し合うときの出発点になる。精神病床は区域の外からの入院も多いので、ほかの地域と比べるときは人口あたりなどの値と合わせて見る。"
+      interpretation: "値が大きいほど、区域に精神病床が多い。人口や面積の大きい地域ほど大きく出るので、地域どうしの多い少ないは人口あたりなどの値で比べる。大きな精神科病院が1つあるだけで大きくなる（精神科病院の数の列と合わせて見る）。"
     - column: beds_psychiatric_adj
       kind: adjusted
       numerator: beds_psychiatric
@@ -94,6 +95,7 @@ output:
       denominator_datasets: [population_jumin_r8, patient_survey_r5_rates]
       denominator_as_of: "2026年1月1日（人口）、令和5年10月（受療率）"
       why_this_denominator: "精神病床への入院の受療率は年齢で違い、中高年から高齢者で高い。全国の男女・年齢別の「精神及び行動の障害」の入院受療率（患者調査）を地域の人口に当てて見込んだ需要で総人口を調整し、分母にした。アルツハイマー病による認知症（神経系の疾患に分類される）の入院は、この需要に入らない。"
+      interpretation: "値が大きいほど、年齢・性別の構成から見込んだ精神科の入院の需要に対して精神病床が多い。需要の比（全国＝1）が1より大きい地域（中高年や高齢者が多いなど）では、人口あたりの値より小さくなる。どれだけ違うかは需要の比の列で確かめる。地域ごとの受療や利用のしかたの違いと、患者・利用者の流出入は反映しない。"
     - column: beds_psychiatric_2040
       kind: future
       numerator: beds_psychiatric
@@ -105,6 +107,7 @@ output:
       denominator_datasets: [population_jumin_r8, patient_survey_r5_rates, ipss_projection_r5]
       denominator_as_of: "2026年1月1日（人口）、令和5年10月（受療率）、2025年・2040年（推計人口）"
       why_this_denominator: "いまの精神病床の数を、2040年の精神科の入院の需要に対して見る。精神科の入院の需要は、人口の減少と高齢化の両方の影響を受ける。病床の数が2040年まで変わらないとしたときの目安で、地域移行による入院の減少は入らない。"
+      interpretation: "値が大きいほど、2040年の精神科の入院の需要に対して、いまの精神病床が多い。2040年の需要の伸び（2025年＝1）が1より大きい地域では、年齢調整の値より小さくなり、数が変わらなければ需要に対して少なくなっていく。推計人口による見込みで、開設・廃止や機能の変化は入らない。"
     - column: beds_psychiatric_per_100km2
       kind: area
       numerator: beds_psychiatric
@@ -116,6 +119,7 @@ output:
       denominator_datasets: [municipal_base_2026]
       denominator_as_of: "2024年"
       why_this_denominator: "精神病床は区域の外からの入院も多く、距離の目安としての意味は一般の病床より小さい。区域の広さに対する偏りを見る目安として、林野と主要湖沼を除いた可住地面積を分母にした。人口あたりの値と合わせて見る。"
+      interpretation: "値が大きいほど、人が住む範囲の広さに対して精神病床が多く、近くにある地域が多い。都市部ほど大きく出る。人口あたりの値が大きく可住地面積あたりの値が小さい地域は、人口が少なく広い地域で、数はあっても遠いことがある。区域の中のどこにあるかは分からない。精神病床は区域の外からの入院も多いので、距離の目安としては参考程度に見る。"
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -145,4 +149,4 @@ formerly:
   - {id: psychiatric_beds_per_100k_koso, unit: koso_kuiki}
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.3.1: 値の種類ごとに、計算式・分母・なぜこの分母かを書いた
+updated: "2026-11-30"  # 0.3.2: 値の種類ごとに読み方を書いた

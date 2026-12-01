@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import boundaries, codes, demand, manifest, paths, runner, specs
+from . import boundaries, codes, compare, demand, manifest, paths, runner, specs
 
 FORMAT = 2
 QUANTILES = {"min": 0.0, "p25": 0.25, "median": 0.5, "p75": 0.75, "max": 1.0}
@@ -288,6 +288,12 @@ def make_view(
     }
     if types is not None:
         view["groups"] = _type_groups(df, out, ms, types)
+    if unit != "facility":
+        # 比べる相手との差・比と、ファネルプロットの範囲（chiiki_od.compare）。医療機関の単位は作らない
+        of = dict(zip(types["area_code"], types["type"], strict=True)) if types is not None else None
+        parts = compare.view_parts(df, ms, out["area_code"], unit, of)
+        if parts:
+            view["compare"] = parts
     if time_col:
         view["series"] = _series(full, out, int(out.get("digits", 1)) + 2, times, time_col)
     return view, full
@@ -354,14 +360,21 @@ def _series(full: pd.DataFrame, out: dict, digits: int, times: list[str], time_c
 
 
 def _dump(doc: dict) -> str:
-    """行は1行ずつ書く（作り直したときの差分を読みやすくする）。"""
+    """行は1行ずつ書く（作り直したときの差分を読みやすくする）。比べる相手・ファネルの並びは、値の種類ごとに1行で書く。"""
     head = json.loads(json.dumps(doc))
+    compact = {}
     for unit, v in head["views"].items():
         v["rows"] = f"__ROWS_{unit}__"
+        for col, part in (v.get("compare") or {}).items():
+            key = f"__CMP_{unit}_{col}__"
+            compact[key] = part
+            v["compare"][col] = key
     text = json.dumps(head, ensure_ascii=False, indent=1)
     for unit, v in doc["views"].items():
         rows = ",\n".join(json.dumps(r, ensure_ascii=False) for r in v["rows"])
         text = text.replace(f'"__ROWS_{unit}__"', "[\n" + rows + "\n]")
+    for key, part in compact.items():
+        text = text.replace(f'"{key}"', json.dumps(part, ensure_ascii=False, separators=(",", ":")))
     return text + "\n"
 
 
@@ -381,6 +394,44 @@ def export(card_id: str, sample: bool = False, out_dir: Path | None = None) -> P
         if p.name not in keep and p.name.split(".")[1] in boundaries.UNIT_NAMES:
             p.unlink()
     return out_dir / f"{card_id}.json"
+
+
+def rederive(card_id: str, out_dir: Path | None = None) -> Path:
+    """いまの結果のファイルの行から、要約・比べる相手・ファネルなどを作り直す（計算スクリプトは動かさない）。
+
+    元データが手元にない指標で、計算の方法を変えずに results.py の要約だけを足し直すときに使う。
+    行・注記・計算の条件・入力のハッシュ・生成日時は元の結果のまま。指標カードと計算スクリプトが結果と食い違っていれば作らない。
+    """
+    out_dir = Path(out_dir) if out_dir else results_dir()
+    path = out_dir / f"{card_id}.json"
+    old = json.loads(path.read_text(encoding="utf-8"))
+    card = specs.load_card(card_id)
+    if problems := status(card, old):
+        raise ValueError(f"{card_id}: 結果がカード・スクリプトと食い違っているので、行から作り直せません（{problems[0]}）")
+    views = {}
+    for i, unit in enumerate(old["units"]):
+        v = old["views"][unit]
+        if v.get("series"):
+            raise ValueError(f"{card_id}: 推移のある結果は、行から作り直せません（chiiki-od results で作る）")
+        names = [c["name"] for c in view_columns(card, unit)]
+        data = {}
+        for j, name in enumerate(names):
+            vals = [r[j] for r in v["rows"]]
+            known = [x for x in vals if x is not None]
+            if known and all(isinstance(x, int) and not isinstance(x, bool) for x in known):
+                data[name] = pd.array(vals, dtype="Int64")
+            elif known and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in known):
+                data[name] = pd.array(vals, dtype="Float64")
+            else:
+                data[name] = pd.Series(vals, dtype="object")
+        df = pd.DataFrame(data)
+        types = demand.area_types(unit) if specs.multi_unit(card) and unit in demand.TYPE_UNITS else None
+        views[unit], _ = make_view(card, unit, df, v["notes"], v["options"], first=(i == 0), types=types)
+        if [r for r in views[unit]["rows"]] != v["rows"]:
+            raise ValueError(f"{card_id}（{unit}）: 作り直した行が元の行と一致しません")
+    doc = old | {"views": views}
+    path.write_text(_dump(doc), encoding="utf-8")
+    return path
 
 
 def exportable() -> list[str]:

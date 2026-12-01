@@ -1,0 +1,142 @@
+"""比べる相手との差・比と、ファネルプロットの範囲（chiiki_od.compare）。"""
+
+import json
+import shutil
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from chiiki_od import compare, paths, results
+
+RATE = {"column": "rate", "kind": "rate", "numerator": "n", "denominator": "d", "scale": 1000, "digits": 2, "label": "人口あたり"}
+COUNT = {"column": "n", "kind": "count", "digits": 0, "label": "実数"}
+
+
+def _df():
+    # 2つの都道府県（01・02）に3地域ずつ。値の列は分子 ÷ 分母 × 1000
+    df = pd.DataFrame({
+        "area_code": ["0101", "0102", "0103", "0201", "0202", "0203"],
+        "area_name": list("abcdef"),
+        "n": [10, 20, 30, 5, 5, 30],
+        "d": [1000, 1000, 2000, 1000, 500, 1500],
+    })
+    df["rate"] = df["n"] / df["d"] * 1000
+    return df
+
+
+def test_expected_difference_and_ratio_for_each_reference():
+    df = _df()
+    types = {"0101": "metro", "0102": "sparse", "0103": "metro", "0201": "sparse", "0202": "sparse", "0203": "metro"}
+    out = compare.compare(df, RATE, "area_code", "koso_kuiki", types, 2)
+    # 全国の計：100 ÷ 7000。期待数 = 計 × 分母、差 = 分子 − 期待数、比 = 分子 ÷ 期待数
+    p = 100 / 7000
+    assert out["national"]["expected"][0] == round(p * 1000, 1)
+    assert out["national"]["diff"][0] == round(10 - p * 1000, 1)
+    assert out["national"]["ratio"][0] == round(10 / (p * 1000), 2)
+    # 同じ都道府県（01：60 ÷ 4000）
+    assert out["pref"]["expected"][2] == round(60 / 4000 * 2000, 1)
+    # 同じ地域類型（metro：70 ÷ 4500）
+    assert out["type"]["expected"][5] == round(70 / 4500 * 1500, 1)
+    # 期待数の合計は分子の合計に一致する（比べる相手の計で割り戻しているため）
+    assert sum(out["national"]["expected"]) == pytest.approx(100, abs=0.5)
+    # 都道府県の単位では、同じ都道府県と比べない。実数は比べない
+    assert "pref" not in compare.compare(df, RATE, "area_code", "prefecture", None, 2)
+    assert compare.compare(df, COUNT, "area_code", "koso_kuiki", None, 0) is None
+
+
+def test_missing_values_are_left_out_of_the_reference():
+    df = _df()
+    df.loc[0, "rate"] = np.nan  # 値のない地域は計に入れず、その地域の期待数も出さない
+    out = compare.compare(df, RATE, "area_code", "koso_kuiki", None, 2)
+    assert out["national"]["expected"][0] is None and out["national"]["ratio"][0] is None
+    assert out["national"]["expected"][1] == round(90 / 6000 * 1000, 1)
+
+
+def test_overdispersion_is_trimmed_mean_of_squares_and_at_least_one():
+    assert compare.overdispersion(np.array([0.5, -0.5, 0.1])) == 1.0  # 10地域未満は1
+    z = np.array([0.1] * 9 + [-0.1] * 9 + [50.0, -50.0])
+    assert compare.overdispersion(z) == 1.0  # 外れ値は打ち切る。1より小さければ1
+    z = np.array([3.0, -3.0] * 10)
+    assert compare.overdispersion(z) == pytest.approx(9.0)
+
+
+def test_funnel_limits_positions_and_small_counts():
+    rng = np.random.default_rng(1)
+    d = np.r_[np.full(40, 10_000), [50, 100, 10_000, 10_000]]
+    n = np.r_[rng.binomial(10_000, 0.01, 40), [0, 1, 300, 20]]
+    df = pd.DataFrame({"area_code": [f"{i:04d}" for i in range(len(d))], "n": n, "d": d})
+    df["rate"] = df["n"] / df["d"] * 1000
+    f = compare.funnel(df, RATE, 2)
+    p = n.sum() / d.sum()
+    assert f["center"] == pytest.approx(p * 1000, abs=1e-3)
+    assert f["model"] == "binomial" and f["denominator"] == "d" and f["phi"] >= 1
+    # 範囲は分母が大きいほど狭い。99.8％の範囲は95％の範囲を含む
+    c = f["curve"]
+    assert c["den"][0] == 50 and c["den"][-1] == 10_000
+    width = np.array(c["hi95"]) - np.array(c["lo95"])
+    assert all(np.diff(width) <= 1e-9)
+    assert all(h998 >= h95 for h998, h95 in zip(c["hi998"], c["hi95"], strict=True))
+    assert min(c["lo998"]) >= 0
+    # 3% の地域は99.8％の範囲より上、0.2% の地域は下
+    assert f["position"][42] == 2 and f["position"][43] in (-1, -2)
+    # 少数：全国並みの期待数が 3.84 未満（分母50・100）
+    assert f["wide"][40] and f["wide"][41] and not f["wide"][0]
+    assert compare.funnel(df, COUNT, 0) is None
+
+
+def test_poisson_model_when_counts_can_exceed_the_denominator():
+    # 可住地面積あたりのように、分子が分母を超えうるものはポアソン
+    df = pd.DataFrame({"area_code": ["01", "02", "03", "04"], "n": [120, 30, 5, 40], "d": [10.0, 50.0, 3.0, 25.0]})
+    df["rate"] = df["n"] / df["d"] * 100
+    f = compare.funnel(df, RATE | {"scale": 100}, 2)
+    assert f["model"] == "poisson"
+
+
+def test_results_carry_compare_and_long_table(tmp_path):
+    p = results.export("hospitals_per_100k", sample=True, out_dir=tmp_path)
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    v = doc["views"]["koso_kuiki"]
+    cmp = v["compare"]
+    kinds = {m["column"]: m["kind"] for m in v["measures"]}
+    # 比の値の種類にだけ付く。実数には付かない
+    assert set(cmp) == {c for c, k in kinds.items() if k != "count"}
+    part = cmp["hospitals_per_100k"]
+    assert set(part["refs"]) == {"national", "pref", "type"}
+    assert len(part["refs"]["national"]["expected"]) == len(v["rows"]) == len(part["funnel"]["position"])
+    assert "pref" not in doc["views"]["prefecture"]["compare"]["hospitals_per_100k"]["refs"]
+    # 縦長の表（chiiki-od compare の CSV）
+    t = compare.long_table(v)
+    assert list(t.columns) == ["area_code", "area_name", "measure", "measure_label", "value", "reference", "reference_label",
+                               "reference_group", "expected", "difference", "ratio", "funnel_position", "wide_interval"]
+    assert set(t["reference"]) == {"national", "pref", "type"}
+    assert t.loc[t["reference"] != "national", "funnel_position"].isna().all()
+    assert set(t.loc[t["reference"] == "type", "reference_group"]) <= set(v["groups"]["area_type"]["labels"].values())
+
+
+def test_rederive_keeps_rows_and_rebuilds_compare(tmp_path):
+    src = paths.ROOT / "site" / "results" / "psychiatrists_per_100k_pref.json"
+    shutil.copy(src, tmp_path / src.name)
+    old = json.loads(src.read_text(encoding="utf-8"))
+    stripped = json.loads(src.read_text(encoding="utf-8"))
+    for v in stripped["views"].values():
+        v.pop("compare", None)
+    (tmp_path / src.name).write_text(json.dumps(stripped, ensure_ascii=False), encoding="utf-8")
+    new = json.loads(results.rederive("psychiatrists_per_100k_pref", out_dir=tmp_path).read_text(encoding="utf-8"))
+    assert new["generated_at"] == old["generated_at"] and new["inputs"] == old["inputs"]
+    for unit, v in new["views"].items():
+        assert v["rows"] == old["views"][unit]["rows"]
+        assert v["compare"] == old["views"][unit]["compare"]
+
+
+def test_cli_writes_the_long_table(tmp_path, capsys):
+    from chiiki_od import cli
+
+    out = tmp_path / "h.csv"
+    assert cli.main(["compare", "hospitals_per_100k", "--unit", "koso_kuiki", "--out", str(out)]) == 0
+    assert out.read_bytes().startswith(b"\xef\xbb\xbf")
+    t = pd.read_csv(out, dtype={"area_code": str})
+    assert {"national", "pref", "type"} == set(t["reference"]) and t["area_code"].str.len().eq(4).all()
+    # 医療機関の単位には比べる相手がない
+    assert cli.main(["compare", "recovery_bed_share", "--unit", "facility", "--out", str(tmp_path / "f.csv")]) != 0
+    assert "差・比がありません" in capsys.readouterr().err

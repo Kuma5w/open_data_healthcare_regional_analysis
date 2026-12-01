@@ -6,6 +6,8 @@
   chiiki-od convert <dataset>          Parquetに変換する（data/processed/）
   chiiki-od run <indicator> [--sample] [--unit U]  指標を計算する（data/outputs/）
   chiiki-od results [indicator ...]    サイトに載せる結果を作る（site/results/）
+  chiiki-od results --from-rows <id>   いまの結果の行から、要約・比べる相手・ファネルを作り直す
+  chiiki-od compare <indicator> [--unit U] [--out F]  比べる相手との差・比とファネルの位置を縦長のCSVに書く
   chiiki-od catalog                    site/catalog.json を作る
 """
 
@@ -13,8 +15,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
-from . import catalog, convert, fetch, results, runner, specs
+from . import catalog, compare, convert, fetch, results, runner, specs
 
 
 def _check(_args) -> int:
@@ -64,11 +67,34 @@ def _run(args) -> int:
 def _results(args) -> int:
     ids = args.indicator or results.exportable()
     for cid in ids:
+        if args.from_rows:
+            out = results.rederive(cid, out_dir=args.out)
+            print(f"行から作り直しました: {out}")
+            continue
         out = results.export(cid, sample=args.sample, out_dir=args.out)
         print(f"保存しました: {out} と CSV（集計単位ごと）")
     if not args.sample:
         catalog.build()
         print("site/catalog.json を作り直しました")
+    return 0
+
+
+def _compare(args) -> int:
+    import json
+
+    doc = json.loads((results.results_dir() / f"{args.indicator}.json").read_text(encoding="utf-8"))
+    unit = args.unit or doc["units"][0]
+    if unit not in doc["views"]:
+        raise ValueError(f"{args.indicator} には単位 {unit} がありません（{', '.join(doc['units'])}）")
+    table = compare.long_table(doc["views"][unit])
+    if table.empty:
+        raise ValueError(f"{args.indicator}（{unit}）には、比べる相手との差・比がありません（比の値の種類がない、または医療機関の単位）")
+    from . import paths
+
+    out = Path(args.out) if args.out else paths.OUTPUTS / f"{args.indicator}.{unit}.compare.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out, index=False, encoding="utf-8-sig", lineterminator="\n")
+    print(f"保存しました: {out}（{len(table):,}行）")
     return 0
 
 
@@ -95,7 +121,14 @@ def main(argv: list[str] | None = None) -> int:
     rs.add_argument("indicator", nargs="*", help="指標のid（省略すると output のある全指標）")
     rs.add_argument("--sample", action="store_true", help="合成サンプルで作る（--out が必要）")
     rs.add_argument("--out", help="書き出すフォルダ（既定は site/results）")
+    rs.add_argument("--from-rows", action="store_true",
+                    help="計算スクリプトを動かさず、いまの結果の行から要約・比べる相手・ファネルを作り直す（元データがないとき）")
     rs.set_defaults(func=_results)
+    cp = sub.add_parser("compare", help="比べる相手（全国・同じ都道府県・同じ地域類型）との差・比と、ファネルの位置をCSVに書く")
+    cp.add_argument("indicator")
+    cp.add_argument("--unit", help="集計単位（省略すると初期表示の単位）")
+    cp.add_argument("--out", help="書き出すCSV（既定は data/outputs/<id>.<単位>.compare.csv）")
+    cp.set_defaults(func=_compare)
     sub.add_parser("catalog").set_defaults(
         func=lambda a: (catalog.build(), print("site/catalog.json を作りました"), 0)[2]
     )

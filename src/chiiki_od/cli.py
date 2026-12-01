@@ -7,7 +7,8 @@
   chiiki-od run <indicator> [--sample] [--unit U]  指標を計算する（data/outputs/）
   chiiki-od results [indicator ...]    サイトに載せる結果を作る（site/results/）
   chiiki-od results --from-rows <id>   いまの結果の行から、要約・比べる相手・ファネルを作り直す
-  chiiki-od compare <indicator> [--unit U] [--out F]  比べる相手との差・比とファネルの位置を縦長のCSVに書く
+  chiiki-od compare <indicator> [--unit U] [--out F] [--wide]  比べる相手との差・比とファネルの位置をCSVに書く
+                                                     （--wide：値の種類を横に並べ、地域ごとに1行）
   chiiki-od catalog                    site/catalog.json を作る
 """
 
@@ -86,12 +87,18 @@ def _compare(args) -> int:
     unit = args.unit or doc["units"][0]
     if unit not in doc["views"]:
         raise ValueError(f"{args.indicator} には単位 {unit} がありません（{', '.join(doc['units'])}）")
-    table = compare.long_table(doc["views"][unit])
-    if table.empty:
+    view = doc["views"][unit]
+    if args.wide:
+        if args.reference != "national" and not any(args.reference in (p.get("refs") or {}) for p in (view.get("compare") or {}).values()):
+            raise ValueError(f"{args.indicator}（{unit}）には、比べる相手 {args.reference} がありません")
+        table = compare.wide_table(view, args.reference)
+    else:
+        table = compare.long_table(view)
+    if table.empty or not view.get("compare"):
         raise ValueError(f"{args.indicator}（{unit}）には、比べる相手との差・比がありません（比の値の種類がない、または医療機関の単位）")
     from . import paths
 
-    out = Path(args.out) if args.out else paths.OUTPUTS / f"{args.indicator}.{unit}.compare.csv"
+    out = Path(args.out) if args.out else paths.OUTPUTS / f"{args.indicator}.{unit}.{'wide' if args.wide else 'compare'}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(out, index=False, encoding="utf-8-sig", lineterminator="\n")
     print(f"保存しました: {out}（{len(table):,}行）")
@@ -127,7 +134,9 @@ def main(argv: list[str] | None = None) -> int:
     cp = sub.add_parser("compare", help="比べる相手（全国・同じ都道府県・同じ地域類型）との差・比と、ファネルの位置をCSVに書く")
     cp.add_argument("indicator")
     cp.add_argument("--unit", help="集計単位（省略すると初期表示の単位）")
-    cp.add_argument("--out", help="書き出すCSV（既定は data/outputs/<id>.<単位>.compare.csv）")
+    cp.add_argument("--out", help="書き出すCSV（既定は data/outputs/<id>.<単位>.compare.csv、--wide なら .wide.csv）")
+    cp.add_argument("--wide", action="store_true", help="値の種類を横に並べた表（地域ごとに1行。値と、比べる相手との比）にする")
+    cp.add_argument("--reference", default="national", choices=sorted(compare.REFS), help="--wide の比の比べる相手（既定は national）")
     cp.set_defaults(func=_compare)
     sub.add_parser("catalog").set_defaults(
         func=lambda a: (catalog.build(), print("site/catalog.json を作りました"), 0)[2]

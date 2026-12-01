@@ -211,3 +211,20 @@ def long_table(view: dict, labels: dict[str, str] | None = None) -> pd.DataFrame
         out["funnel_position"] = out["funnel_position"].astype("Int64")
         out["wide_interval"] = out["wide_interval"].astype("boolean")
     return out
+
+
+def wide_table(view: dict, ref: str = "national") -> pd.DataFrame:
+    """値の種類を横に並べた表（地域ごとに1行）。サイトの「値の種類を並べて見る」と同じ形。
+
+    列：area_code、area_name、値の種類ごとに <値の列>（値）と、比の値の種類なら <値の列>__ratio（比べる相手との比）。
+    比べる相手との比が1以上か未満かで、2つの値の種類の散布図を4つに分けられる（区切りは比べる相手の計）。
+    """
+    cols = [c["name"] for c in view["columns"]]
+    df = pd.DataFrame(view["rows"], columns=cols)
+    out = pd.DataFrame({"area_code": df.iloc[:, 0].astype(str), "area_name": df.iloc[:, 1]})
+    for m in view["measures"]:
+        out[m["column"]] = df[m["column"]]
+        arr = ((view.get("compare") or {}).get(m["column"]) or {}).get("refs", {}).get(ref)
+        if arr:
+            out[f"{m['column']}__ratio"] = pd.array(arr["ratio"], dtype="Float64")
+    return out

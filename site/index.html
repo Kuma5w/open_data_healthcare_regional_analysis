@@ -164,12 +164,25 @@ details.rd summary{cursor:pointer;min-height:44px;display:flex;align-items:cente
 .map path.a[tabindex]:focus-visible{stroke:var(--link);stroke-width:3}
 .map .msg{padding:24px;color:var(--mut);font-size:14px}
 .trw{margin:10px 0 4px;break-inside:avoid}
-.fun{margin:14px 0 4px;break-inside:avoid}.fun .sv{overflow-x:auto}.fun svg{display:block;width:100%;min-width:560px;height:auto;max-width:760px}
+.fun{margin:14px 0 4px;break-inside:avoid}.fun .sv{overflow-x:auto}.fun .sv svg{display:block;width:100%;min-width:560px;height:auto;max-width:760px}
 .fun .ax{stroke:var(--grid);stroke-width:1}.fun .axl{fill:var(--mut);font:12px "Hanken Grotesk","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
 .fun .fl{fill:none;stroke:var(--ink);stroke-width:1.4}.fun .fl.c{stroke-width:2}.fun .fl.l95{stroke-dasharray:6 4}.fun .fl.l998{stroke-dasharray:2 3}
 .fun .fp{fill:var(--q2);fill-opacity:.55;stroke:none}.fun .fp.ot{fill:var(--nod);fill-opacity:.9}.fun .fp.me{fill:var(--q4);fill-opacity:.9;stroke:var(--bg);stroke-width:1}
 .fun .fp.hl{fill:var(--y);stroke:var(--ink);stroke-width:1.5;fill-opacity:1}
 .rt th.cmp{background:var(--pl)}
+.figtools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 2px;font-size:13px;color:var(--mut)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}.figtools .fst{color:var(--mut)}.figtools .fl2{margin-right:2px}
+.fun .legend svg,.sct .legend svg{overflow:visible}
+.side{margin:18px 0 4px}.side .rt td .rr{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.side .rt th .u{display:block;font-weight:400;color:var(--mut);font-size:12px}.side .rt tr.tot td{background:var(--pl)}
+.sct{margin:18px 0 4px;break-inside:avoid}.sct .sv{overflow-x:auto}.sct .sv svg{display:block;width:100%;min-width:560px;height:auto;max-width:760px}
+.sct .ax{stroke:var(--grid);stroke-width:1}.sct .axl{fill:var(--mut);font:12px "Hanken Grotesk","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
+.sct .zb{fill:var(--pl)}.sct .qd{stroke:var(--ink);stroke-width:1.4}.sct .ql{fill:var(--mut);font:12px "BIZ UDPGothic",sans-serif}
+.sct .sp{fill:var(--q2);fill-opacity:.55;stroke:none}.sct .sp.ot{fill:var(--nod);fill-opacity:.9}.sct .sp.me{fill:var(--q4);fill-opacity:.9;stroke:var(--bg);stroke-width:1}
+.sct .sp.hl{fill:var(--y);stroke:var(--ink);stroke-width:1.5;fill-opacity:1}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);font-size:13px;margin:6px 0}
+.quad .q{background:var(--bg);padding:8px 10px;line-height:1.6}.quad .q b{display:block;font-size:12px;color:var(--mut);font-weight:700}
+@media(max-width:600px){.quad{grid-template-columns:1fr}}
 .trw .sv{overflow-x:auto}.trw svg{display:block;width:100%;min-width:600px;height:auto;max-width:760px;overflow:visible}
 .trw .ax{stroke:var(--grid);stroke-width:1}.trw .axl{fill:var(--mut);font:12px "Hanken Grotesk","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
 .trw .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.trw .pt{stroke:var(--bg);stroke-width:1.5}
@@ -443,7 +456,8 @@ async function loadResult(c, params) {
   if (!pref && hl.length && doc.by_pref[hl[0].slice(0, 2)]) pref = hl[0].slice(0, 2);
   hl = hl.filter((h) => h.slice(0, 2) === pref);
   const cmp = cmpOk(doc, params.get("cmp")) ? params.get("cmp") : "";
-  RS = { c, full, doc, meta, unit: doc.unit, measure: doc.measure.kind, pref, sort: SORTS[sort] ? sort : "desc", hl, cmp };
+  const kinds = new Set(doc.measures.map((m) => m.kind)), axis = (k) => (kinds.has(params.get(k)) ? params.get(k) : "");
+  RS = { c, full, doc, meta, unit: doc.unit, measure: doc.measure.kind, pref, sort: SORTS[sort] ? sort : "desc", hl, cmp, sx: axis("sx"), sy: axis("sy") };
   drawResult();
   renderSug();
 }
@@ -577,9 +591,11 @@ function reproHtml() {
   <p class="note">列名は計算スクリプトのままです。コードの列は文字列として読み込みます（先頭の0を保つため）。</p>
   <pre><code>${esc(py)}</code></pre><pre><code>${esc(r)}</code></pre>
   ${doc.compare && Object.keys(doc.compare).length ? `<h4>比べる相手との差・比とファネルの位置を書き出す</h4>
-  <p class="note">リポジトリを取得していれば、元データがなくても、公開している結果から縦長の表（地域 × 値の種類 × 比べる相手）を作れます。計算の方法は <code>src/chiiki_od/compare.py</code> にあります。</p>
+  <p class="note">リポジトリを取得していれば、元データがなくても、公開している結果から作れます。縦長の表（地域 × 値の種類 × 比べる相手）と、値の種類を横に並べた表（地域ごとに1行。値と全国比）の2つの形があります。計算の方法は <code>src/chiiki_od/compare.py</code> にあります。</p>
   <pre><code>${esc(`chiiki-od compare ${c.id} --unit ${RS.unit}
-# → data/outputs/${c.id}.${RS.unit}.compare.csv`)}</code></pre>` : ""}</details>`;
+# → data/outputs/${c.id}.${RS.unit}.compare.csv
+chiiki-od compare ${c.id} --unit ${RS.unit} --wide
+# → data/outputs/${c.id}.${RS.unit}.wide.csv`)}</code></pre>` : ""}</details>`;
 }
 
 function recordHtml() {
@@ -630,7 +646,373 @@ function trendHtml(v) {
   return `<section class="trw" aria-labelledby="tr-h"><p class="ch" id="tr-h">推移（${esc(o.unit || "")}）</p>
   <div class="sv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lines.map((l) => l.name).join("・"))}の${esc(tcol?.label || "時点")}ごとの値">${g}</svg></div>
   <div class="tw"><table class="rt"><thead><tr><th>${esc(tcol?.label || "時点")}</th>${sr.times.map((tm) => `<th class="num">${esc(tm)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="note">表・地図・棒グラフは最新の${esc(tcol?.label || "時点")}（${esc(sr.times[n - 1])}）の値です。${RS.pref ? "" : "都道府県を選ぶと、その都道府県の線が加わります。"}地域を強調すると（グラフや地図で選ぶ、チャットで頼む）、その地域の線も描きます（3つまで）。すべての時点の値は「スクリプトの列名のままのCSV」に入っています。</p></section>`;
+  <p class="note">表・地図・棒グラフは最新の${esc(tcol?.label || "時点")}（${esc(sr.times[n - 1])}）の値です。${RS.pref ? "" : "都道府県を選ぶと、その都道府県の線が加わります。"}地域を強調すると（グラフや地図で選ぶ、チャットで頼む）、その地域の線も描きます（3つまで）。すべての時点の値は「スクリプトの列名のままのCSV」に入っています。</p>${figTools("trend")}</section>`;
+}
+
+// ---- 値の種類を並べて見る ------------------------------------------------------
+// 1つの地域の、実数・人口あたり・年齢調整・2040年の需要あたり・可住地面積あたりを1行に並べる。
+// 値と全国比は結果のファイルの値（rows と compare.refs.national.ratio）。計は stats の pooled。サイトでは計算しない
+function sideCols(doc) {
+  return doc.measures.map((m) => ({ m, i: doc.columns.findIndex((x) => x.name === m.column), ratio: doc.compare?.[m.column]?.refs?.national?.ratio || null, st: doc.stats?.[m.column] }));
+}
+function sideList(v) {
+  const { doc, pref, sort } = RS;
+  if (pref) return v.items.map((x) => ({ code: x.code, name: x.name, r: x.r }));
+  const list = doc.rows.map((r) => ({ code: r[v.CODE], name: r[v.NAME], r, v: r[v.V] }));
+  const cmp = sort === "code" ? (a, b) => a.code.localeCompare(b.code)
+    : (a, b) => (a.v === null) - (b.v === null) || (sort === "asc" ? a.v - b.v : b.v - a.v) || a.code.localeCompare(b.code);
+  return list.sort(cmp);
+}
+function sideTotals(v, cols) {
+  const tot = (pick) => cols.map(({ st }) => pick(st)?.pooled ?? null);
+  const out = [{ name: "全国計", vals: tot((st) => st?.national) }];
+  if (RS.pref) out.push({ name: `${v.region}計`, vals: tot((st) => st?.by_pref?.[RS.pref]) });
+  return out;
+}
+const sideOk = (doc) => doc.measures.length >= 3 && RS.unit !== "facility";
+function sideHtml(v) {
+  const { doc, pref } = RS;
+  if (!sideOk(doc)) return "";
+  const head = `<p class="ch" id="side-h">値の種類を並べて見る${pref ? `（${esc(v.region)}）` : ""}</p>`;
+  if (!pref && RS.unit !== "prefecture") {
+    return `<section class="side" aria-labelledby="side-h">${head}<p class="note">都道府県を選ぶと、その都道府県の${esc(v.unitWord)}ごとに、${esc(doc.measures.map((m) => m.label).join("・"))}を1行に並べた表が出ます。</p></section>`;
+  }
+  const cols = sideCols(doc), list = sideList(v);
+  const cell = (m, val, ratio) => `<td class="num">${fmt(val, m.digits ?? 1)}${ratio === undefined ? "" : `<span class="rr">${ratio === null ? "全国比 —" : `全国比 ${fmt(ratio, 2)}`}</span>`}</td>`;
+  const tr = (cls, name, ty, cells) => `<tr${cls}><td>${name}</td>${doc.types ? `<td>${ty}</td>` : ""}${cells}</tr>`;
+  const totals = sideTotals(v, cols).map((t) => tr(` class="tot"`, esc(t.name), "", cols.map((c, k) => cell(c.m, t.vals[k])).join(""))).join("");
+  const body = list.map((x) => tr(v.hl.has(x.code) ? ` class="hl"` : "", esc(x.name), esc(v.typeOf(x.code)),
+    cols.map((c) => cell(c.m, x.r[c.i], c.ratio ? c.ratio[doc.rowIx.get(x.code)] ?? null : undefined)).join(""))).join("");
+  return `<section class="side" aria-labelledby="side-h">${head}
+  <div class="tw"><table class="rt" id="side-t"><thead><tr><th>${esc(v.unitWord)}</th>${doc.types ? "<th>地域類型</th>" : ""}${cols.map(({ m }) => `<th class="num">${esc(m.label)}<span class="u">${esc(m.unit || "")}</span></th>`).join("")}</tr></thead>
+  <tbody>${totals}${body}</tbody></table></div>
+  <p class="note">全国比は、その値を全国の計で割ったもの（実際の数 ÷ 全国並みの数）で、1より大きければ全国の計より多いことを示します。値の種類ごとに単位が違うので、横に見比べるときは全国比を使ってください。実数には全国比がありません。並び順は「並べ方」（選んでいる値の種類）に従います。</p>
+  <div class="figtools np"><button class="btn ghost sm" type="button" id="side-csv">この表のCSV</button>${figBtns("side")}<span class="fst" role="status"></span></div></section>`;
+}
+function downloadSide() {
+  const { c, doc } = RS, v = resultView(), cols = sideCols(doc), list = sideList(v);
+  const q = (x) => { const t = x === null || x === undefined ? "" : String(x); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const ty = doc.types ? 1 : 0;
+  const head = [`${v.unitWord}コード`, v.unitWord, ...(ty ? ["地域類型"] : []), ...cols.flatMap(({ m, ratio }) => [`${m.label}：${m.column_label}（${m.unit || ""}）`, ...(ratio ? [`${m.label}の全国比`] : [])])];
+  const rows = [
+    ...sideTotals(v, cols).map((t) => ["", t.name, ...(ty ? [""] : []), ...cols.flatMap(({ ratio }, k) => [t.vals[k], ...(ratio ? [""] : [])])]),
+    ...list.map((x) => [x.code, x.name, ...(ty ? [v.typeOf(x.code)] : []), ...cols.flatMap(({ i, ratio }) => [x.r[i], ...(ratio ? [ratio[doc.rowIx.get(x.code)]] : [])])]),
+  ];
+  saveFile(`${c.id}_${RS.unit}_measures_${RS.pref || "all"}.csv`, "﻿" + [head, ...rows].map((r) => r.map(q).join(",")).join("\r\n") + "\r\n", document.querySelector(".side .fst"));
+}
+
+// ---- 2つの値の種類の散布図 -----------------------------------------------------
+// 縦と横の線は全国の計（stats の pooled）。線より右・上は全国の計以上（全国との比が1以上）。
+// 点の位置は結果のファイルの値。4つの区分は値と全国の計を比べるだけで、サイトでは新しい数値を作らない
+const scatterMs = (doc) => doc.measures.filter((m) => doc.compare?.[m.column]?.refs?.national && doc.stats?.[m.column]?.national?.pooled != null);
+function scatterPair(doc) {
+  if (RS.unit === "facility") return null;
+  const ms = scatterMs(doc); if (ms.length < 2) return null;
+  const by = (k) => ms.find((m) => m.kind === k);
+  const x = by(RS.sx) || by("rate") || ms[0];
+  let y = by(RS.sy);
+  if (!y || y === x) y = (by("area") !== x && by("area")) || ms.find((m) => m !== x);
+  return [x, y];
+}
+const QUADS = [["tl", false, true], ["tr", true, true], ["bl", false, false], ["br", true, false]];
+const quadName = (mx, my, hx, hy) => `${mx.label}：全国${hx ? "以上" : "未満"}・${my.label}：全国${hy ? "以上" : "未満"}`;
+function scatterHtml(v) {
+  const { doc } = RS, p = scatterPair(doc);
+  if (!p) return "";
+  const [mx, my] = p, ms = scatterMs(doc);
+  const opt = (sel) => ms.map((m) => `<option value="${m.kind}" ${m === sel ? "selected" : ""}>${esc(m.label)}</option>`).join("");
+  const x0 = doc.stats[mx.column].national.pooled, y0 = doc.stats[my.column].national.pooled;
+  const area = my.kind === "area" && mx.kind !== "area"
+    ? `右下（${esc(mx.label)}は全国以上、${esc(my.label)}は全国未満）の${esc(v.unitWord)}は、人口のわりには多いが、広い地域に散らばっている（遠い）ことを示します。` : "";
+  const k = (cls, t) => `<span class="k"><svg width="12" height="12" aria-hidden="true"><circle class="sp ${cls}" cx="6" cy="6" r="4.5"/></svg>${esc(t)}</span>`;
+  const legend = RS.pref ? k("me", `${v.region}の${v.unitWord}`) + k("ot", `ほかの${v.unitWord}`) + (v.hl.size ? k("hl", "強調している地域") : "") : k("", v.unitWord);
+  return `<section class="sct" aria-labelledby="sct-h"><p class="ch" id="sct-h">2つの値の種類で見る（散布図）</p>
+  <div class="res-tools"><label>横軸<select id="sx">${opt(mx)}</select></label><label>縦軸<select id="sy">${opt(my)}</select></label></div>
+  <div class="sv" id="scatter"></div>
+  <div class="legend" id="sct-lg">${legend}</div>
+  <p class="note" id="sct-note">点は${esc(v.unitWord)}。縦と横の線は全国の計（${esc(mx.label)} ${fmt(x0, mx.digits ?? 1)} ${esc(mx.unit || "")}、${esc(my.label)} ${fmt(y0, my.digits ?? 1)} ${esc(my.unit || "")}）で、線より右・上は全国の計以上（全国比が1以上）です。両軸とも対数目盛で、値が0の${esc(v.unitWord)}は軸の外側の「0」の帯に置いています。${area}</p>
+  <div id="sct-q"></div>
+  ${figTools("scatter")}</section>`;
+}
+function drawScatter(v) {
+  const box = $("scatter"), p = scatterPair(RS.doc); if (!box || !p) return;
+  const { doc, pref } = RS, [mx, my] = p;
+  const col = (m) => doc.columns.findIndex((c) => c.name === m.column);
+  const XI = col(mx), YI = col(my);
+  const rx = doc.compare[mx.column].refs.national.ratio, ry = doc.compare[my.column].refs.national.ratio;
+  const x0 = doc.stats[mx.column].national.pooled, y0 = doc.stats[my.column].national.pooled;
+  const ok = (x) => x !== null && x !== undefined;
+  const pts = doc.rows.map((r, i) => ({ r, i, x: r[XI], y: r[YI], code: r[v.CODE], name: r[v.NAME] })).filter((q) => ok(q.x) && ok(q.y));
+  if (pts.length < 3) { box.innerHTML = `<p class="msg">値のある${esc(v.unitWord)}が少ないため、描けません。</p>`; return; }
+  const W = 720, H = 440, L = 70, R = 16, T = 12, B = 48, Z = 18;
+  const dom = (vals, c) => {
+    const pos = vals.filter((x) => x > 0); const lo = Math.log10(Math.min(...pos, c)), hi = Math.log10(Math.max(...pos, c));
+    const pad = (hi - lo) * 0.04 || 0.3; return [lo - pad, hi + pad];
+  };
+  const [ax, bx] = dom(pts.map((q) => q.x), x0), [ay, by] = dom(pts.map((q) => q.y), y0);
+  const zx = pts.some((q) => q.x <= 0), zy = pts.some((q) => q.y <= 0);
+  const xl = L + (zx ? Z + 6 : 0), yb = H - B - (zy ? Z + 6 : 0);
+  const X = (x) => (x <= 0 ? L + Z / 2 : xl + ((Math.log10(x) - ax) / (bx - ax)) * (W - R - xl));
+  const Y = (y) => (y <= 0 ? H - B - Z / 2 : yb - ((Math.log10(y) - ay) / (by - ay)) * (yb - T));
+  // 目盛：1・2・5。多すぎれば10のべき乗だけ、少なければ細かくする
+  const ticks = (a, b) => {
+    let out = [];
+    for (const ms of [[1, 2, 5], [1, 1.5, 2, 3, 5, 7], [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9]]) {
+      out = [];
+      for (let e = Math.floor(a); e <= Math.ceil(b); e++) for (const m of ms) { const t = m * 10 ** e; if (Math.log10(t) >= a && Math.log10(t) <= b) out.push(+t.toPrecision(6)); }
+      if (out.length > 9) return out.filter((t) => Math.abs(Math.log10(t) - Math.round(Math.log10(t))) < 1e-9);
+      if (out.length >= 3) return out;
+    }
+    return out;
+  };
+  const tl = (t) => t.toLocaleString("ja-JP", { maximumFractionDigits: Math.max(0, -Math.floor(Math.log10(t))) });
+  let g = "";
+  for (const t of ticks(ay, by)) g += `<line class="ax" x1="${xl}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="axl" x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${tl(t)}</text>`;
+  for (const t of ticks(ax, bx)) g += `<line class="ax" x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${yb}"/><text class="axl" x="${X(t)}" y="${H - B + 16}" text-anchor="middle">${tl(t)}</text>`;
+  if (zx) g += `<rect class="zb" x="${L}" y="${T}" width="${Z}" height="${H - B - T}"/><text class="axl" x="${L + Z / 2}" y="${H - B + 16}" text-anchor="middle">0</text>`;
+  if (zy) g += `<rect class="zb" x="${L}" y="${H - B - Z}" width="${W - R - L}" height="${Z}"/><text class="axl" x="${L - 8}" y="${H - B - Z / 2 + 4}" text-anchor="end">0</text>`;
+  g += `<text class="axl" x="${(xl + W - R) / 2}" y="${H - 8}" text-anchor="middle">${esc(mx.label)}（${esc(mx.unit || "")}、対数目盛）</text>`;
+  g += `<text class="axl" transform="translate(16 ${(T + yb) / 2}) rotate(-90)" text-anchor="middle">${esc(my.label)}（${esc(my.unit || "")}、対数目盛）</text>`;
+  g += `<line class="qd" x1="${X(x0)}" x2="${X(x0)}" y1="${T}" y2="${H - B}"/><line class="qd" x1="${L}" x2="${W - R}" y1="${Y(y0)}" y2="${Y(y0)}"/>`;
+  // 4つの区分の名前（描画域の四隅）
+  const corner = { tl: [xl + 8, T + 16, "start"], tr: [W - R - 8, T + 16, "end"], bl: [xl + 8, yb - 22, "start"], br: [W - R - 8, yb - 22, "end"] };
+  for (const [key, hx, hy] of QUADS) {
+    const [cx, cy, an] = corner[key];
+    g += `<text class="ql" x="${cx}" y="${cy}" text-anchor="${an}">${esc(mx.label)}：全国${hx ? "以上" : "未満"}</text><text class="ql" x="${cx}" y="${cy + 15}" text-anchor="${an}">${esc(my.label)}：全国${hy ? "以上" : "未満"}</text>`;
+  }
+  const mine = (q) => !pref || q.code.slice(0, 2) === pref;
+  const order = [...pts].sort((a, b) => mine(a) - mine(b) || v.hl.has(a.code) - v.hl.has(b.code));
+  g += order.map((q) => {
+    const cls = v.hl.has(q.code) ? "sp hl" : pref && mine(q) ? "sp me" : pref ? "sp ot" : "sp";
+    return `<circle class="${cls}" data-i="${q.i}" cx="${X(q.x).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="${v.hl.has(q.code) ? 5.5 : pref && mine(q) ? 4 : 2.6}"/>`;
+  }).join("");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.unitWord)}ごとの${esc(mx.label)}と${esc(my.label)}の散布図。全国の計で4つに分ける線つき">${g}</svg>`;
+  const svg = box.querySelector("svg"), byI = new Map(pts.map((q) => [String(q.i), q]));
+  const lines = (q) => [[q.name + (pref ? "" : `（${CAT.prefectures[q.code.slice(0, 2)] || ""}）`), "v"],
+    [`${mx.label}：${fmt(q.x, mx.digits ?? 1)} ${mx.unit || ""}（全国比 ${fmt(rx[q.i], 2)}）`, "s"], [`${my.label}：${fmt(q.y, my.digits ?? 1)} ${my.unit || ""}（全国比 ${fmt(ry[q.i], 2)}）`, "s"]];
+  svg.addEventListener("pointermove", (e) => { const t = e.target.closest?.(".sp"); const q = t && byI.get(t.dataset.i); if (q) showTip(lines(q), e.clientX, e.clientY); else tip.hidden = true; });
+  svg.addEventListener("pointerleave", () => (tip.hidden = true));
+  // 4つの区分ごとの地域名（都道府県を選んだとき、または都道府県の単位）
+  const qbox = $("sct-q"); if (!qbox) return;
+  if (!pref && RS.unit !== "prefecture") { qbox.innerHTML = ""; return; }
+  const list = pts.filter(mine);
+  const none = doc.rows.filter((r) => (!pref || r[v.CODE].slice(0, 2) === pref) && (!ok(r[XI]) || !ok(r[YI]))).map((r) => r[v.NAME]);
+  const cellOf = ([key, hx, hy]) => {
+    const names = list.filter((q) => (q.x >= x0) === hx && (q.y >= y0) === hy).sort((a, b) => a.code.localeCompare(b.code));
+    return `<div class="q q-${key}"><b>${esc(quadName(mx, my, hx, hy))}</b><span>${names.length ? names.map((q) => (v.hl.has(q.code) ? `<strong>${esc(q.name)}</strong>` : esc(q.name))).join("、") : "なし"}</span></div>`;
+  };
+  qbox.innerHTML = `<p class="note">${esc(pref ? v.region : "全国")}の${esc(v.unitWord)}を、散布図の4つの区分に分けると次のとおりです（並びはコード順）。</p><div class="quad">${QUADS.map(cellOf).join("")}</div>${none.length ? `<p class="note">どちらかの値がない${esc(v.unitWord)}：${none.map(esc).join("、")}</p>` : ""}`;
+}
+
+// ---- 図を画像で保存する（PNG・SVG）--------------------------------------------
+// 表示している図を、明るい配色で書き出す。図の上に題と表示の条件、下に凡例・注記・出典・計算日を入れる。
+// 書き出す数値は表示中のもの（結果のファイルの値）だけ
+const FIG_FONT = '"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif';
+const FIG_KIND = { map: "地図", bars: "棒グラフ", funnel: "ファネルプロット", scatter: "散布図", trend: "推移", side: "値の種類を並べた表" };
+const figBtns = (kind) => `<span class="fl2">図を保存</span><button class="btn ghost sm" type="button" data-fig="${kind}" data-fmt="png" aria-label="${FIG_KIND[kind]}をPNGで保存">PNG</button><button class="btn ghost sm" type="button" data-fig="${kind}" data-fmt="svg" aria-label="${FIG_KIND[kind]}をSVGで保存">SVG</button>`;
+const figTools = (kind) => `<div class="figtools np">${figBtns(kind)}<span class="fst" role="status"></span></div>`;
+const xesc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const textW = (s, fs) => [...String(s)].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x2e80 ? 0.56 : 1) * fs, 0);
+function wrapText(s, fs, maxW) {
+  const out = []; let line = "", w = 0;
+  for (const ch of String(s)) {
+    const cw = textW(ch, fs);
+    if (w + cw > maxW && line) { out.push(line); line = ""; w = 0; }
+    line += ch; w += cw;
+  }
+  if (line) out.push(line);
+  return out;
+}
+const clip = (s, fs, maxW) => (textW(s, fs) <= maxW ? s : wrapText(s, fs, maxW - fs)[0] + "…");
+const STYLE_PROPS = ["fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "stroke-linejoin", "stroke-linecap", "opacity", "vector-effect", "paint-order", "display", "visibility"];
+const TEXT_PROPS = ["font-size", "font-weight", "font-variant-numeric"];
+// 画面の図を複製し、CSS で決まっている色・線を属性に書き込む（書き出したファイルは CSS なしで同じに見える）
+function inlineSvg(src) {
+  const dst = src.cloneNode(true);
+  const a = [src, ...src.querySelectorAll("*")], b = [dst, ...dst.querySelectorAll("*")];
+  a.forEach((el, k) => {
+    const t = b[k], cs = getComputedStyle(el);
+    for (const n of ["class", "tabindex", "role", "aria-label", "aria-pressed", "aria-hidden", "data-i", "data-k", "data-x"]) t.removeAttribute(n);
+    if (k === 0) { t.removeAttribute("style"); return; }
+    const props = /^(text|tspan)$/i.test(el.tagName) ? [...STYLE_PROPS, ...TEXT_PROPS] : STYLE_PROPS;
+    t.setAttribute("style", props.map((p) => `${p}:${cs.getPropertyValue(p)}`).join(";") + (/^(text|tspan)$/i.test(el.tagName) ? `;font-family:${FIG_FONT}` : ""));
+  });
+  if (!dst.getAttribute("viewBox")) {
+    const w = +src.getAttribute("width") || src.getBoundingClientRect().width, h = +src.getAttribute("height") || src.getBoundingClientRect().height;
+    dst.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  }
+  return dst;
+}
+function placeSvg(src, x, y, w, h) {
+  const el = inlineSvg(src);
+  el.setAttribute("x", x); el.setAttribute("y", y); el.setAttribute("width", w); el.setAttribute("height", h);
+  if (!el.getAttribute("preserveAspectRatio")) el.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  el.setAttribute("overflow", getComputedStyle(src).overflow === "visible" ? "visible" : "hidden"); // 地図の周りの県などを枠で切る
+  return new XMLSerializer().serializeToString(el);
+}
+// 凡例（.legend の要素）：.t は文、.k は見本（.sw の色か、中の svg）と文字。sampleScale は見本の svg の拡大率（実数の地図の円）
+function legendSvg(box, x, y, maxW, sampleScale = 1) {
+  const fs = 13, lh = fs * 1.7;
+  let s = "", cx = x, cy = y, rowH = lh;
+  const newRow = () => { cx = x; cy += rowH; rowH = lh; };
+  for (const el of box?.children || []) {
+    if (el.classList.contains("t")) {
+      if (cx > x) newRow();
+      for (const line of wrapText(el.textContent.trim(), fs, maxW)) { s += `<text x="${x}" y="${cy + fs + 2}" font-size="${fs}" fill="#5d5d58">${xesc(line)}</text>`; cy += lh; }
+      continue;
+    }
+    if (!el.classList.contains("k")) continue;
+    const sw = el.querySelector(".sw"), g = el.querySelector("svg"), label = el.textContent.trim();
+    let sw_w = 16, sw_h = 12;
+    if (g) { const r = g.getBoundingClientRect(); sw_w = (r.width || 12) * sampleScale; sw_h = (r.height || 12) * sampleScale; }
+    const w = sw_w + 6 + textW(label, fs) + 18;
+    if (cx + w > x + maxW && cx > x) newRow();
+    const h = Math.max(lh, sw_h + 6);
+    if (h > rowH) rowH = h;
+    const sy = cy + (h - sw_h) / 2;
+    s += g ? placeSvg(g, cx, sy, sw_w, sw_h) : `<rect x="${cx}" y="${sy}" width="16" height="12" rx="2" fill="${getComputedStyle(sw).backgroundColor}"/>`;
+    s += `<text x="${cx + sw_w + 6}" y="${cy + h / 2 + fs * 0.38}" font-size="${fs}" fill="#141414">${xesc(label)}</text>`;
+    cx += w;
+  }
+  if (cx > x) cy += rowH;
+  return { svg: s, h: cy - y };
+}
+// 図に書く出典：図に使った値の種類の、分子と分母のデータ（値の種類ごとの denominator_datasets。書いていなければカードの分母）
+function figSources(kind) {
+  const { c, doc } = RS;
+  const ms = kind === "side" ? doc.measures : kind === "scatter" ? scatterPair(doc) || [] : [doc.measure];
+  const ids = [c.numerator.dataset, ...ms.flatMap((m) => (m.denominator_datasets?.length ? m.denominator_datasets : m.kind === "count" ? [] : [c.denominator.dataset]))];
+  const ins = Array.isArray(doc.inputs) ? doc.inputs.map((i) => i.dataset) : [];
+  const att = [...new Set((ids.some(Boolean) ? ids : ins).map((id) => CAT.datasets.find((d) => d.id === id)?.attribution).filter(Boolean))];
+  if (kind === "map" && CAT.geo?.[0]?.attribution) att.push(CAT.geo[0].attribution);
+  return [...att, `計算日 ${doc.generated_at.slice(0, 10)}。地域医療構想 指標カタログ「${c.name}」（指標カード v${doc.card_version}）${CAT.pages_url || ""}#ind-${toHash(c.id)}${rsQuery()}`];
+}
+function barsSvg(v, W) {
+  const { items, ref, refLabel, d } = v;
+  const shown = items.filter((x) => x.v !== null);
+  let list = shown;
+  if (shown.length > 60) {
+    list = []; let skip = 0;
+    shown.forEach((x, k) => { if (k < 25 || k >= shown.length - 25 || v.hl.has(x.code)) { if (skip) list.push({ gap: skip }); skip = 0; list.push(x); } else skip++; });
+  }
+  const NW = 180, VW = 86, RH = 20, top = 24, fs = 12;
+  const max = Math.max(...shown.map((x) => x.v), ref ?? 0) || 1;
+  const X = (x) => NW + 8 + (Math.max(0, x) / max) * (W - NW - VW - 8);
+  const bar = getComputedStyle(document.querySelector("#bars .bar") || document.body).backgroundColor;
+  let s = ref != null ? `<text x="${X(ref) + 6}" y="14" font-size="${fs}" fill="#5d5d58">${xesc(refLabel)} ${xesc(fmt(ref, d))}</text>` : "";
+  list.forEach((x, k) => {
+    const y = top + k * RH;
+    if (x.gap) { s += `<text x="${NW + 8}" y="${y + 14}" font-size="${fs}" fill="#5d5d58">中略（${x.gap.toLocaleString("ja-JP")}件）</text>`; return; }
+    const b = v.hl.has(x.code) ? ` font-weight="700"` : "";
+    s += `<text x="${NW}" y="${y + 14}" text-anchor="end" font-size="${fs}" fill="#141414"${b}>${xesc(clip(x.name, fs, NW - 4))}</text>`;
+    s += `<rect x="${NW + 8}" y="${y + 4}" width="${Math.max(0, X(x.v) - NW - 8).toFixed(1)}" height="12" rx="2" fill="${bar}"/>`;
+    s += `<text x="${W - 4}" y="${y + 14}" text-anchor="end" font-size="${fs}" fill="#141414"${b}>${xesc(fmt(x.v, d))}</text>`;
+  });
+  if (ref != null) s += `<line x1="${X(ref)}" x2="${X(ref)}" y1="18" y2="${top + list.length * RH}" stroke="#141414" stroke-width="2"/>`;
+  return { svg: s, h: top + list.length * RH + 4, w: W };
+}
+function sideSvg(v) {
+  const { doc } = RS, cols = sideCols(doc), list = sideList(v), ty = !!doc.types;
+  const NW = 170, TW = ty ? 120 : 0, CW = 132, RH = 36, HH = 54, fs = 13;
+  const W = NW + TW + cols.length * CW;
+  let s = `<rect x="0" y="0" width="${W}" height="${HH}" fill="#ecece8"/>`;
+  s += `<text x="6" y="${HH - 12}" font-size="${fs}" font-weight="700" fill="#141414">${xesc(v.unitWord)}</text>`;
+  if (ty) s += `<text x="${NW + 6}" y="${HH - 12}" font-size="${fs}" font-weight="700" fill="#141414">地域類型</text>`;
+  cols.forEach(({ m }, k) => {
+    const x = NW + TW + (k + 1) * CW - 6;
+    s += `<text x="${x}" y="17" text-anchor="end" font-size="${fs}" font-weight="700" fill="#141414">${xesc(clip(m.label, fs, CW - 8))}</text>`;
+    const ul = wrapText(m.unit || "", 11, CW - 8), lines = ul.length > 2 ? [ul[0], clip(ul.slice(1).join(""), 11, CW - 8)] : ul;
+    lines.forEach((line, j) => { s += `<text x="${x}" y="${32 + j * 14}" text-anchor="end" font-size="11" fill="#5d5d58">${xesc(line)}</text>`; });
+  });
+  const rows = [...sideTotals(v, cols).map((t) => ({ name: t.name, tot: true, vals: t.vals })), ...list.map((x) => ({ name: x.name, code: x.code, ty: v.typeOf(x.code), vals: cols.map((c) => x.r[c.i]), rs: cols.map((c) => (c.ratio ? c.ratio[doc.rowIx.get(x.code)] ?? null : undefined)) }))];
+  rows.forEach((r, k) => {
+    const y = HH + k * RH, b = r.tot || v.hl.has(r.code) ? ` font-weight="700"` : "";
+    if (r.tot || v.hl.has(r.code)) s += `<rect x="0" y="${y}" width="${W}" height="${RH}" fill="${r.tot ? "#f4f4f1" : "#fff7b3"}"/>`;
+    s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#d8d8d4"/>`;
+    s += `<text x="6" y="${y + 22}" font-size="${fs}" fill="#141414"${b}>${xesc(clip(r.name, fs, NW - 10))}</text>`;
+    if (ty && r.ty) s += `<text x="${NW + 6}" y="${y + 22}" font-size="12" fill="#5d5d58">${xesc(clip(r.ty, 12, TW - 10))}</text>`;
+    cols.forEach(({ m }, j) => {
+      const x = NW + TW + (j + 1) * CW - 6;
+      s += `<text x="${x}" y="${y + 16}" text-anchor="end" font-size="${fs}" fill="#141414"${b}>${xesc(fmt(r.vals[j], m.digits ?? 1))}</text>`;
+      if (r.rs && r.rs[j] !== undefined) s += `<text x="${x}" y="${y + 30}" text-anchor="end" font-size="11" fill="#5d5d58">全国比 ${xesc(r.rs[j] === null ? "—" : fmt(r.rs[j], 2))}</text>`;
+    });
+  });
+  s += `<line x1="0" x2="${W}" y1="${HH + rows.length * RH}" y2="${HH + rows.length * RH}" stroke="#d8d8d4"/>`;
+  return { svg: s, h: HH + rows.length * RH + 2, w: W };
+}
+function figureSvg(kind, v) {
+  const { c, doc } = RS, P = 24;
+  let W = 960, bw = W - 2 * P, body = "", bh = 0, legend = null, notes = [];
+  const sub = (extra) => `${FIG_KIND[kind]}${extra ? `（${extra}）` : ""}：${v.region}の${v.unitWord}ごと・${doc.measure.label}（${v.o.unit || ""}）${RS.cmp ? `・比べる相手：${CMPS[RS.cmp]}` : ""}`;
+  let subtitle = sub();
+  const live = (sel) => document.querySelector(sel);
+  const fromLive = (svg, maxH = 900) => {
+    const vb = svg.viewBox.baseVal; let h = bw * (vb.height / vb.width);
+    if (h > maxH) h = maxH;
+    return { place: (x, y) => placeSvg(svg, x, y, bw, h), h, scale: Math.min(bw / vb.width, h / vb.height), vb };
+  };
+  if (kind === "map" || kind === "funnel" || kind === "scatter" || kind === "trend") {
+    const sel = { map: "#map svg", funnel: "#funnel svg", scatter: "#scatter svg", trend: ".trw svg" }[kind];
+    const svg = live(sel); if (!svg) return null;
+    const f = fromLive(svg, kind === "map" ? 860 : 900);
+    bh = f.h; body = f.place(P, 0);
+    if (kind === "map") {
+      const r = svg.getBoundingClientRect(), liveScale = Math.min(r.width / f.vb.width, r.height / f.vb.height) || 1;
+      legend = { el: $("legend"), scale: doc.measure.kind === "count" ? f.scale / liveScale : 1 };
+    }
+    if (kind === "funnel") { legend = { el: $("fun-lg") }; notes.push(live(".fun .note")?.textContent || ""); }
+    if (kind === "scatter") {
+      const [mx, my] = scatterPair(doc);
+      subtitle = `散布図（横：${mx.label}、縦：${my.label}）：${v.region}の${v.unitWord}ごと`;
+      legend = { el: $("sct-lg") }; notes.push($("sct-note")?.textContent || "");
+    }
+    if (kind === "trend") subtitle = `推移：${doc.measure.label}（${v.o.unit || ""}）`;
+  } else if (kind === "bars") {
+    const b = barsSvg(v, bw); body = `<g transform="translate(${P} 0)">${b.svg}</g>`; bh = b.h;
+    subtitle = sub(v.pooled && !RS.pref ? "都道府県計" : "");
+    notes.push(`縦線は${v.refLabel}。`);
+  } else if (kind === "side") {
+    const t = sideSvg(v); W = Math.max(W, t.w + 2 * P); bw = W - 2 * P;
+    body = `<g transform="translate(${P} 0)">${t.svg}</g>`; bh = t.h;
+    subtitle = `値の種類を並べた表：${v.region}の${v.unitWord}ごと`;
+    notes.push("全国比は、その値を全国の計で割ったもの（実際の数 ÷ 全国並みの数）。値の種類ごとに単位が違うので、横に見比べるときは全国比を使う。");
+  }
+  // 組み立て（本体は y=0 に置いたものを、題の下へずらす）
+  let y = P, s = "";
+  for (const line of wrapText(c.name, 20, bw)) { s += `<text x="${P}" y="${y + 20}" font-size="20" font-weight="700" fill="#141414">${xesc(line)}</text>`; y += 28; }
+  for (const line of wrapText(subtitle, 14, bw)) { s += `<text x="${P}" y="${y + 15}" font-size="14" fill="#5d5d58">${xesc(line)}</text>`; y += 22; }
+  y += 10;
+  s += `<g transform="translate(0 ${y})">${body}</g>`; y += bh + 10;
+  if (legend?.el) { const lg = legendSvg(legend.el, P, y, bw, legend.scale || 1); s += lg.svg; y += lg.h + 6; }
+  for (const n of [...notes.filter(Boolean), ...figSources(kind)]) for (const line of wrapText(n, 12, bw)) { s += `<text x="${P}" y="${y + 13}" font-size="12" fill="#5d5d58">${xesc(line)}</text>`; y += 18; }
+  const H = Math.ceil(y + P - 6);
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FIG_FONT}'><rect width="100%" height="100%" fill="#ffffff"/>${s}</svg>`, w: W, h: H };
+}
+function svgToPng(svg, w, h, scale = 2) {
+  const draw = (src) => new Promise((ok, ng) => {
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement("canvas"); cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
+      const g = cv.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+      cv.toBlob((b) => (b ? ok(b) : ng(new Error("png"))), "image/png");
+    };
+    img.onerror = () => ng(new Error("svg"));
+    img.src = src;
+  });
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  return draw(url).catch(() => draw("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg))).finally(() => URL.revokeObjectURL(url));
+}
+async function exportFigure(kind, fmtx, btn) {
+  const st = btn?.closest(".figtools")?.querySelector(".fst");
+  const v = resultView(), root = document.documentElement, prev = root.style.colorScheme;
+  let out = null;
+  root.style.colorScheme = "light"; // 書き出しは明るい配色にそろえる（暗い表示でも）
+  try { out = figureSvg(kind, v); } finally { root.style.colorScheme = prev; }
+  if (!out) { if (st) st.textContent = "図がまだ描かれていません。"; return; }
+  const name = `${RS.c.id}_${RS.unit}_${RS.measure}_${RS.pref || "all"}_${kind}.${fmtx}`;
+  if (fmtx === "svg") return saveFile(name, new Blob([out.svg], { type: "image/svg+xml" }), st);
+  try { saveFile(name, await svgToPng(out.svg, out.w, out.h, 2), st); }
+  catch (_) { if (st) st.textContent = "PNGを作れませんでした。SVGで保存してください。"; }
 }
 
 // ---- ファネルプロット ----------------------------------------------------------
@@ -639,9 +1021,13 @@ function trendHtml(v) {
 function funnelHtml(v) {
   const F = v.F; if (!F) return "";
   const den = RS.doc.columns.find((x) => x.name === F.denominator);
+  const ln = (cls, t) => `<span class="k"><svg width="28" height="10" aria-hidden="true"><line class="fl ${cls}" x1="0" x2="28" y1="5" y2="5"/></svg>${esc(t)}</span>`;
+  const pt = (cls, t) => `<span class="k"><svg width="12" height="12" aria-hidden="true"><circle class="fp ${cls}" cx="6" cy="6" r="4.5"/></svg>${esc(t)}</span>`;
+  const legend = ln("c", "全国の計") + ln("l95", "95％の範囲") + ln("l998", "99.8％の範囲")
+    + (RS.pref ? pt("me", `${v.region}の${v.unitWord}`) + pt("ot", `ほかの${v.unitWord}`) + (v.hl.size ? pt("hl", "強調している地域") : "") : pt("", v.unitWord));
   return `<section class="fun" aria-labelledby="fun-h"><p class="ch" id="fun-h">分母の大きさと値（ファネルプロット）</p>
-  <div class="sv" id="funnel"></div>
-  <p class="note">点は${esc(v.unitWord)}、横は${esc(den?.label || "分母")}（対数目盛）、縦は${esc(RS.doc.measure.label)}の値（${esc(v.o.unit || "")}）。実線は全国の計（${fmt(F.center, v.d)}）、破線と点線は、偶然の増減で起こりうる範囲（95％・99.8％）です。分母の小さい${esc(v.unitWord)}ほど範囲が広く、線の外にある${esc(v.unitWord)}は、偶然だけでは説明しにくい違いがあります。${F.phi > 1 ? `地域の違いがもともと大きいため、範囲を過分散の係数 φ＝${fmt(F.phi, 2)} で広げています。` : ""}${RS.pref ? `色の濃い点が${esc(v.region)}の${esc(v.unitWord)}です。` : ""}</p></section>`;
+  <div class="sv" id="funnel"></div><div class="legend" id="fun-lg">${legend}</div>
+  <p class="note">点は${esc(v.unitWord)}、横は${esc(den?.label || "分母")}（対数目盛）、縦は${esc(RS.doc.measure.label)}の値（${esc(v.o.unit || "")}）。実線は全国の計（${fmt(F.center, v.d)}）、破線と点線は、偶然の増減で起こりうる範囲（95％・99.8％）です。分母の小さい${esc(v.unitWord)}ほど範囲が広く、線の外にある${esc(v.unitWord)}は、偶然だけでは説明しにくい違いがあります。${F.phi > 1 ? `地域の違いがもともと大きいため、範囲を過分散の係数 φ＝${fmt(F.phi, 2)} で広げています。` : ""}${RS.pref ? `色の濃い点が${esc(v.region)}の${esc(v.unitWord)}です。` : ""}</p>${figTools("funnel")}</section>`;
 }
 function drawFunnel(v) {
   const box = $("funnel"), F = v.F; if (!box || !F) return;
@@ -726,11 +1112,14 @@ function drawResult() {
   <p class="note">${doc.measure.kind === "count" ? "「計」は、表の行の値の合計です。" : "「計」は、表の行の分子と分母をそれぞれ合計して計算した値です。"}中央値は${esc(v.unitWord)}ごとの値の中央値です。どちらも計算スクリプトの出力から作成しています。${RS.full.units.length > 1 ? `「単位」で${esc(unitList(RS.full.units).map((u) => UNIT[u] || u).join("・"))}を切り替えられます。` : ""}${doc.types ? `「比べる相手」を「同じ地域類型」にすると、地図の色と下の表が、人口規模・人口密度の似た${esc(v.unitWord)}（大都市型・地方都市型・人口の少ない地域）の中での比較になります。` : ""}</p>
   ${typesHtml(v)}
   ${trendHtml(v)}
-  ${CAT.geo?.length ? `<section class="mapw" id="mapw" aria-labelledby="map-h"><p class="ch" id="map-h">${pref ? `${esc(v.region)}の` : "全国の"}${esc(v.unitWord)}ごとの値（地図）${pref ? "" : `<span class="note np" style="font-weight:400">　地域を押すと、その都道府県を表示します</span>`}</p><div class="map" id="map"><p class="msg">地図を読み込んでいます…</p></div><div class="legend" id="legend"></div><div class="maptools" id="maptools"></div></section>` : ""}
+  ${CAT.geo?.length ? `<section class="mapw" id="mapw" aria-labelledby="map-h"><p class="ch" id="map-h">${pref ? `${esc(v.region)}の` : "全国の"}${esc(v.unitWord)}ごとの値（地図）${pref ? "" : `<span class="note np" style="font-weight:400">　地域を押すと、その都道府県を表示します</span>`}</p><div class="map" id="map"><p class="msg">地図を読み込んでいます…</p></div><div class="legend" id="legend"></div><div class="maptools" id="maptools"></div>${figTools("map")}</section>` : ""}
   <p class="ch">${pref ? `${esc(v.region)}の${esc(v.unitWord)}ごとの値` : `都道府県ごとの${v.pooled ? "計" : "中央値"}`}（${esc(o.unit || "")}）${pref ? "" : `<span class="note np" style="font-weight:400">　棒を押すと、その都道府県の${esc(v.unitWord)}ごとの値を表示します</span>`}</p>
   ${barsHtml(v, !pref)}
   <p class="note">縦線は${esc(v.refLabel)}。読む前に<a href="#caveats" id="to-cav">注意点</a>を確認してください。</p>
+  ${figTools("bars")}
   ${funnelHtml(v)}
+  ${sideHtml(v)}
+  ${scatterHtml(v)}
   <div class="actions">
     <button class="btn" type="button" id="dl">${pref ? `${esc(v.region)}のCSV（${nRows.toLocaleString("ja-JP")}行）` : `全国のCSV（${nRows.toLocaleString("ja-JP")}行）`}</button>
     ${pref ? "" : `<button class="btn ghost" type="button" id="dl-pref">都道府県計のCSV（${v.items.length}行）</button>`}
@@ -762,7 +1151,27 @@ function drawResult() {
   $("hl-off")?.addEventListener("click", () => setResultState({ hl: [] }));
   bindBars(v);
   drawFunnel(v);
+  bindScatter(v);
+  $("side-csv")?.addEventListener("click", downloadSide);
+  document.querySelectorAll("#res [data-fig]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
   drawMap(v);
+}
+// 散布図の軸を変えたときは、散布図だけを描き直す（ページの位置を動かさない）
+function bindScatter(v) {
+  const sec = document.querySelector("#res .sct"); if (!sec) return;
+  const change = (key) => (e) => {
+    RS[key] = e.target.value;
+    history.replaceState(null, "", `#ind-${toHash(RS.c.id)}${rsQuery()}`);
+    const vv = resultView(), tmp = document.createElement("div");
+    tmp.innerHTML = scatterHtml(vv);
+    const fresh = tmp.firstElementChild; sec.replaceWith(fresh);
+    fresh.querySelectorAll("[data-fig]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
+    bindScatter(vv);
+    $(key)?.focus({ preventScroll: true });
+  };
+  $("sx")?.addEventListener("change", change("sx"));
+  $("sy")?.addEventListener("change", change("sy"));
+  drawScatter(v);
 }
 
 // ---- 塗り分け地図 ------------------------------------------------------------
@@ -934,6 +1343,8 @@ function viewQuery(s, units, kinds) {
   if (s.sort && s.sort !== "desc") qs.set("sort", s.sort);
   if (s.cmp) qs.set("cmp", s.cmp);
   if (s.hl?.length) qs.set("hl", s.hl.join(","));
+  if (s.sx) qs.set("sx", s.sx);
+  if (s.sy) qs.set("sy", s.sy);
   return qs.toString() ? "?" + qs.toString().replace(/%2C/g, ",") : "";
 }
 function scrollToResult() { (document.querySelector("#bars .br.hl") || $("res"))?.scrollIntoView({ block: "center" }); }
@@ -1013,16 +1424,17 @@ function downloadCsv(prefTable) {
 }
 // claude.ai 上ではページから直接ダウンロードできないため、downloads の機能で保存する
 let DL = null;
-async function saveFile(name, data) {
-  const st = $("dl-st");
+async function saveFile(name, data, stEl) {
+  const st = stEl || $("dl-st");
   if (DL) {
     try { await DL.save({ filename: name, data }); if (st) st.textContent = `${name} を保存しました。`; }
     catch (e) { if (st) st.textContent = e?.code === "declined" ? "保存を取りやめました。" : e?.code === "rate_limited" ? "少し待ってからもう一度押してください。" : "この表示環境では保存できません。GitHub Pages のサイトから保存してください。"; }
     return;
   }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" }));
+  a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "text/csv;charset=utf-8" }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  if (st && st !== $("dl-st")) st.textContent = `${name} を保存しました。`;
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
@@ -1047,6 +1459,11 @@ function mentionedRows(q, v) {
     const cols = [v.CODE, v.NAME, v.NUM, v.DEN, v.V].filter((i) => i !== null);
     const ty = doc.types ? (x) => `\t${v.typeOf(x[v.CODE])}` : () => "";
     out.push(`質問に出てきた・強調している${v.unitWord}の行：\n` + [cols.map((i) => col(i).label).join("\t") + (doc.types ? "\t地域類型" : "") + cmpHeadAi(v), ...rows.map((x) => cols.map((i) => fmtCell(col(i), x[i], d)).join("\t") + ty(x) + cmpCellsAi(v, x[v.CODE]))].join("\n"));
+    // 値の種類を並べた値（全国比は結果のファイルの比）
+    if (doc.measures.length > 1) {
+      const sc = sideCols(doc);
+      out.push(`それらの${v.unitWord}の、値の種類ごとの値（全国比は全国の計を1とした比）：\n` + rows.map((x) => `${x[v.NAME]}：` + sc.map(({ m, i, ratio }) => `${m.label} ${fmt(x[i], m.digits ?? 1)} ${m.unit || ""}${ratio ? `（全国比 ${fmt(ratio[doc.rowIx.get(x[v.CODE])], 2)}）` : ""}`).join("、")).join("\n"));
+    }
   }
   const prefs = r.prefs.filter((k) => k !== RS.pref && doc.by_pref[k]);
   if (prefs.length && RS.pref) out.push("質問に出てきた都道府県：" + prefs.map((k) => { const s = doc.by_pref[k]; return `${s.name}：${v.pooled ? `計 ${fmt(s.pooled, d)}、` : ""}${v.unitWord} ${s.n}件、中央値 ${fmt(s.median, d)}`; }).join("。") + "。");
@@ -1120,7 +1537,7 @@ function viewAbout() {
   $("view").innerHTML = `<h2>このサイトについて</h2>
   <p>地域医療構想の分析に携わる研究者どうしで、オープンデータを使った基本的な分析の考え方と方法を共有するためのサイトです。指標ごとに作成者の意図を「指標カード」に書き残し、計算はスクリプトで誰でも再現できるようにしています。</p>
   <h3>3つの約束</h3><ul class="c"><li>数値はスクリプトが作る。質問窓口のAIは数値を作らない。</li><li>指標には必ずカードを付ける（意図・分子と分母・なぜその分母か・注意点）。</li><li>出典と加工を明記する。</li></ul>
-  <h3>結果を見る（ボタン出力）</h3><p>指標のページで地域と並べ方を選ぶと、計算スクリプトの結果を表・グラフ・地図・CSV・印刷用の1枚で出します。都道府県計・全国計・中央値、比べる相手との差と比、ファネルプロットの範囲も、Pythonで計算してファイルに入れたものを表示しています。地図の色の区切りも、結果のファイルにある全国の四分位をそのまま使います。サイトの中で新しい数値は計算しません。結果は、各自が取得した元データから <code>chiiki-od results</code> で作り、計算日時・元データのハッシュ値と一緒にリポジトリに入れています。</p>
+  <h3>結果を見る（ボタン出力）</h3><p>指標のページで地域と並べ方を選ぶと、計算スクリプトの結果を表・グラフ・地図・CSV・印刷用の1枚で出します。都道府県計・全国計・中央値、比べる相手との差と比（全国比）、ファネルプロットの範囲も、Pythonで計算してファイルに入れたものを表示しています。地図・グラフ・表は、図ごとに PNG・SVG で保存できます（出典と計算日つき）。地図の色の区切りも、結果のファイルにある全国の四分位をそのまま使います。サイトの中で新しい数値は計算しません。結果は、各自が取得した元データから <code>chiiki-od results</code> で作り、計算日時・元データのハッシュ値と一緒にリポジトリに入れています。</p>
   <p>表示の切り替えは、右の窓口に「熊本県の結果を出して」「熊本市を表示して」「値の小さい順に並べて」のように書いてもできます。依頼の言葉はサイトが決まった規則で読み取るので、AIの設定がなくても使えます。</p>
   <h3>質問窓口のしくみ</h3><p>質問に近い指標カード・データの説明・列の見出しをこのサイトの中から探し、それだけを根拠にAIが答えます。根拠にした資料を回答の下に示します。カードに書かれていないことは「作成者の説明はありません」と答えます。</p>
   <p>接続先は「接続の設定」で選べます。claude.ai 上ではClaudeを、それ以外ではOpenAI互換のAPI（ローカルのOllamaなど）を使います。</p>

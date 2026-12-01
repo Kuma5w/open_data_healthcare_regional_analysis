@@ -183,13 +183,16 @@ details.rd summary{cursor:pointer;min-height:44px;display:flex;align-items:cente
 .quad{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);font-size:13px;margin:6px 0}
 .quad .q{background:var(--bg);padding:8px 10px;line-height:1.6}.quad .q b{display:block;font-size:12px;color:var(--mut);font-weight:700}
 @media(max-width:600px){.quad{grid-template-columns:1fr}}
-.trw .sv{overflow-x:auto}.trw svg{display:block;width:100%;min-width:600px;height:auto;max-width:760px;overflow:visible}
+.trw .sv{overflow-x:auto}.trw .sv svg{display:block;width:100%;min-width:600px;height:auto;max-width:760px;overflow:visible}
 .trw .ax{stroke:var(--grid);stroke-width:1}.trw .axl{fill:var(--mut);font:12px "Hanken Grotesk","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
 .trw .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.trw .pt{stroke:var(--bg);stroke-width:1.5}
 .trw .lb{font:600 12px "Hanken Grotesk","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
 :root{--t0:light-dark(#141414,#f1f1ec);--t1:light-dark(#257de0,#6aabf1);--t2:light-dark(#c2410c,#fb923c);--t3:light-dark(#15803d,#4ade80);--t4:light-dark(#7e22ce,#c084fc)}
 .trw .t0{stroke:var(--t0);fill:var(--t0)}.trw .t1{stroke:var(--t1);fill:var(--t1)}.trw .t2{stroke:var(--t2);fill:var(--t2)}.trw .t3{stroke:var(--t3);fill:var(--t3)}.trw .t4{stroke:var(--t4);fill:var(--t4)}
 .trw .ln.t0,.trw .ln.t1,.trw .ln.t2,.trw .ln.t3,.trw .ln.t4{fill:none}.trw .lb{stroke:none}
+.idx .ix-n{stroke:var(--t2);fill:var(--t2)}.idx .ix-d{stroke:var(--t3);fill:var(--t3)}.idx .ix-r{stroke:var(--t0);fill:var(--t0)}
+.idx .ln.ix-n,.idx .ln.ix-d,.idx .ln.ix-r{fill:none}.idx .ln.ix-r{stroke-width:3}.idx .lb{stroke:none}.idx .base{stroke:var(--mut);stroke-width:1.2;stroke-dasharray:4 3}
+.idx .legend svg{overflow:visible}.idx .rt tr.sub td{color:var(--mut);font-size:13px}.idx .rt td:first-child{white-space:normal;min-width:11em}
 .trw table td .sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 0 2px;font-size:13px}
 .legend .k{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-family:"Hanken Grotesk","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
@@ -609,6 +612,79 @@ function recordHtml() {
 }
 
 // ---- 推移（結果のファイルの series。値は Python が作ったものをそのまま描く） ----------------
+// ---- 推移の3本線（分子・分母・割合の指数。最初の時点＝100）-------------------------
+// 値は結果のファイルの series.index（Python が作った合計と指数）。サイトでは計算しない
+function indexEntities(v) {
+  const ix = RS.doc.series?.index; if (!ix) return [];
+  const sr = RS.doc.series, out = [{ key: "national", name: "全国", d: ix.national, rate: sr.national }];
+  if (RS.pref && ix.by_pref?.[RS.pref]) out.push({ key: "pref", name: `${v.region}計`, d: ix.by_pref[RS.pref], rate: sr.by_pref?.[RS.pref] || [] });
+  v.items.filter((x) => v.hl.has(x.code) && ix.areas?.[x.code]).slice(0, 3).forEach((x) => out.push({ key: x.code, name: x.name, d: ix.areas[x.code], rate: sr.areas?.[x.code] || [] }));
+  return out;
+}
+function indexHtml(v) {
+  const sr = RS.doc.series, ents = indexEntities(v);
+  if (!ents.length || RS.doc.measure.column !== RS.full.output.value) return "";
+  const cur = ents.find((e) => e.key === RS.ix) || ents[ents.length - 1];
+  const col = (name) => RS.doc.columns.find((c) => c.name === name);
+  const o = RS.full.output, nc = col(o.numerator), dc = col(o.denominator), vc = col(o.value);
+  const lines = [
+    { name: `分子：${nc?.label || "分子"}`, vals: cur.d.numerator_index, c: "ix-n" },
+    { name: `分母：${dc?.label || "分母"}`, vals: cur.d.denominator_index, c: "ix-d" },
+    { name: `${vc?.label || "値"}`, vals: cur.d.rate_index, c: "ix-r" },
+  ];
+  const all = lines.flatMap((l) => l.vals).filter((x) => x !== null && x !== undefined);
+  if (!all.length) return "";
+  const W = 720, H = 260, L = 52, R = 200, T = 14, B = 30, n = sr.times.length;
+  const hi = Math.max(...all, 100), lo = Math.min(...all, 100);
+  const step = (() => { const raw = (hi - lo) / 4 || 1, p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((m) => m >= raw); })();
+  const top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step;
+  const X = (i) => L + (n === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (n - 1));
+  const Y = (y) => T + ((top - y) / (top - bot || 1)) * (H - T - B);
+  let g = "";
+  for (let y = bot; y <= top + 1e-9; y += step) g += `<line class="ax" x1="${L}" x2="${W - R + 8}" y1="${Y(y)}" y2="${Y(y)}"/><text class="axl" x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${fmt(y, step < 1 ? 1 : 0)}</text>`;
+  g += `<line class="base" x1="${L}" x2="${W - R + 8}" y1="${Y(100)}" y2="${Y(100)}"/>`;
+  sr.times.forEach((tm, i) => { g += `<text class="axl" x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(tm)}</text>`; });
+  const ends = [];
+  for (const l of lines) {
+    const pts = l.vals.map((y, i) => (y === null || y === undefined ? null : [X(i), Y(y)]));
+    let seg = [], path = "";
+    pts.forEach((p) => { if (p) seg.push(p); else { if (seg.length > 1) path += `M${seg.map((q) => q.join(",")).join("L")}`; seg = []; } });
+    if (seg.length > 1) path += `M${seg.map((q) => q.join(",")).join("L")}`;
+    if (path) g += `<path class="ln ${l.c}" d="${path}"/>`;
+    pts.forEach((p, i) => { if (p) g += `<circle class="pt ${l.c}" cx="${p[0]}" cy="${p[1]}" r="3.5"><title>${esc(l.name)} ${esc(sr.times[i])}：${fmt(l.vals[i], 1)}</title></circle>`; });
+    const last = pts.map((p, i) => [p, i]).filter(([p]) => p).pop();
+    if (last) ends.push({ y: last[0][1], x: last[0][0], short: `${l.c === "ix-n" ? "分子" : l.c === "ix-d" ? "分母" : vc?.label || "値"} ${fmt(l.vals[last[1]], 1)}`, c: l.c });
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
+  for (const e of ends) g += `<text class="lb ${e.c}" x="${e.x + 8}" y="${e.y + 4}">${esc(e.short)}</text>`;
+  const d = RS.doc.output.digits ?? 1;
+  const row = (label, vals, dg, cls = "") => `<tr${cls}><td>${esc(label)}</td>${vals.map((x) => `<td class="num">${fmt(x, dg)}</td>`).join("")}</tr>`;
+  const opts = ents.length > 1 ? `<label>地域<select id="ix-of">${ents.map((e) => `<option value="${esc(e.key)}" ${e === cur ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select></label>` : "";
+  return `<section class="trw idx" aria-labelledby="ix-h"><p class="ch" id="ix-h">分子・分母・割合の推移（${esc(cur.name)}、${esc(sr.index.base)}＝100）</p>
+  ${opts ? `<div class="res-tools">${opts}</div>` : ""}
+  <div class="sv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cur.name)}の分子・分母・割合の指数の推移">${g}</svg></div>
+  <div class="legend" id="ix-lg">${lines.map((l) => `<span class="k"><svg width="28" height="10" aria-hidden="true"><line class="ln ${l.c}" x1="0" x2="28" y1="5" y2="5"/></svg>${esc(l.name)}</span>`).join("")}</div>
+  <div class="tw"><table class="rt"><thead><tr><th>${esc(cur.name)}</th>${sr.times.map((tm) => `<th class="num">${esc(tm)}</th>`).join("")}</tr></thead><tbody>
+  ${row(`${nc?.label || "分子"}（${nc?.unit || ""}）`, cur.d.numerator, 0)}${row("　指数", cur.d.numerator_index, 1, ` class="sub"`)}
+  ${row(`${dc?.label || "分母"}（${dc?.unit || ""}）`, cur.d.denominator, 0)}${row("　指数", cur.d.denominator_index, 1, ` class="sub"`)}
+  ${row(`${vc?.label || "値"}（${RS.doc.output.unit || ""}）`, cur.rate, d)}${row("　指数", cur.d.rate_index, 1, ` class="sub"`)}
+  </tbody></table></div>
+  <p class="note" id="ix-note">3本の線は、分子・分母・${esc(vc?.label || "値")}を、それぞれ${esc(sr.index.base)}を100とした指数です。${esc(vc?.label || "値")}の線が上がっていても、分子の線が横ばいで分母の線が下がっていれば、分子が増えたのではなく、分母が減ったために上がっています。${ents.length > 1 ? "「地域」で、全国・都道府県計・強調している地域を切り替えられます。" : `都道府県を選ぶと都道府県計、地域を強調するとその地域の3本線になります。`}全国・都道府県計は、値のある地域の分子と分母をそれぞれ合計したものです。</p>
+  ${figTools("index")}</section>`;
+}
+function bindIndex() {
+  const sec = document.querySelector("#res .idx"); if (!sec) return;
+  $("ix-of")?.addEventListener("change", (e) => {
+    RS.ix = e.target.value;
+    const tmp = document.createElement("div"); tmp.innerHTML = indexHtml(resultView());
+    const fresh = tmp.firstElementChild; sec.replaceWith(fresh);
+    fresh.querySelectorAll("[data-fig]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
+    bindIndex();
+    $("ix-of")?.focus({ preventScroll: true });
+  });
+}
+
 function trendHtml(v) {
   const sr = RS.doc.series; if (!sr || !sr.times?.length || RS.doc.measure.column !== RS.full.output.value) return "";
   const { d, o } = v, kindWord = { pooled: "計", mean: "の平均" }[sr.kind] || "の中央値";
@@ -810,7 +886,7 @@ function drawScatter(v) {
 // 表示している図を、明るい配色で書き出す。図の上に題と表示の条件、下に凡例・注記・出典・計算日を入れる。
 // 書き出す数値は表示中のもの（結果のファイルの値）だけ
 const FIG_FONT = '"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif';
-const FIG_KIND = { map: "地図", bars: "棒グラフ", funnel: "ファネルプロット", scatter: "散布図", trend: "推移", side: "値の種類を並べた表" };
+const FIG_KIND = { map: "地図", bars: "棒グラフ", funnel: "ファネルプロット", scatter: "散布図", trend: "推移", index: "分子・分母・割合の推移", side: "値の種類を並べた表" };
 const figBtns = (kind) => `<span class="fl2">図を保存</span><button class="btn ghost sm" type="button" data-fig="${kind}" data-fmt="png" aria-label="${FIG_KIND[kind]}をPNGで保存">PNG</button><button class="btn ghost sm" type="button" data-fig="${kind}" data-fmt="svg" aria-label="${FIG_KIND[kind]}をSVGで保存">SVG</button>`;
 const figTools = (kind) => `<div class="figtools np">${figBtns(kind)}<span class="fst" role="status"></span></div>`;
 const xesc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
@@ -884,6 +960,7 @@ function figSources(kind) {
   const { c, doc } = RS;
   const ms = kind === "side" ? doc.measures : kind === "scatter" ? scatterPair(doc) || [] : [doc.measure];
   const ids = [c.numerator.dataset, ...ms.flatMap((m) => (m.denominator_datasets?.length ? m.denominator_datasets : m.kind === "count" ? [] : [c.denominator.dataset]))];
+  if ((kind === "trend" || kind === "index") && RS.full.output.time) ids.push(...(c.datasets || [])); // 推移は過去の時点のデータも
   const ins = Array.isArray(doc.inputs) ? doc.inputs.map((i) => i.dataset) : [];
   const att = [...new Set((ids.some(Boolean) ? ids : ins).map((id) => CAT.datasets.find((d) => d.id === id)?.attribution).filter(Boolean))];
   if (kind === "map" && CAT.geo?.[0]?.attribution) att.push(CAT.geo[0].attribution);
@@ -953,8 +1030,8 @@ function figureSvg(kind, v) {
     if (h > maxH) h = maxH;
     return { place: (x, y) => placeSvg(svg, x, y, bw, h), h, scale: Math.min(bw / vb.width, h / vb.height), vb };
   };
-  if (kind === "map" || kind === "funnel" || kind === "scatter" || kind === "trend") {
-    const sel = { map: "#map svg", funnel: "#funnel svg", scatter: "#scatter svg", trend: ".trw svg" }[kind];
+  if (kind === "map" || kind === "funnel" || kind === "scatter" || kind === "trend" || kind === "index") {
+    const sel = { map: "#map svg", funnel: "#funnel svg", scatter: "#scatter svg", trend: ".trw:not(.idx) .sv svg", index: ".idx .sv svg" }[kind];
     const svg = live(sel); if (!svg) return null;
     const f = fromLive(svg, kind === "map" ? 860 : 900);
     bh = f.h; body = f.place(P, 0);
@@ -969,6 +1046,10 @@ function figureSvg(kind, v) {
       legend = { el: $("sct-lg") }; notes.push($("sct-note")?.textContent || "");
     }
     if (kind === "trend") subtitle = `推移：${doc.measure.label}（${v.o.unit || ""}）`;
+    if (kind === "index") {
+      subtitle = $("ix-h")?.textContent || FIG_KIND.index;
+      legend = { el: $("ix-lg") }; notes.push($("ix-note")?.textContent || "");
+    }
   } else if (kind === "bars") {
     const b = barsSvg(v, bw); body = `<g transform="translate(${P} 0)">${b.svg}</g>`; bh = b.h;
     subtitle = sub(v.pooled && !RS.pref ? "都道府県計" : "");
@@ -1099,7 +1180,7 @@ function drawResult() {
   const cmpList = Object.entries(CMPS).filter(([k]) => !k || cmpOk(doc, k));
   const cmpOpts = cmpList.map(([k, t]) => `<option value="${k}" ${k === (RS.cmp || "") ? "selected" : ""}>${esc(t)}</option>`).join("");
   el.innerHTML = `<h3 id="res-h">結果を見る</h3>
-  <p class="note">データ：${esc(ds(c.numerator))}（${esc(c.numerator.as_of || "")}）${same ? "" : `、${esc(ds(c.denominator))}（${esc(c.denominator.as_of || "")}）`}${(c.datasets || []).length ? `。年齢調整・2040年の需要・可住地面積に、${c.datasets.map((id) => esc(ds({ dataset: id }))).join("、")}` : ""}。計算日 <span class="num">${esc(doc.generated_at.slice(0, 10))}</span>。</p>
+  <p class="note">データ：${esc(ds(c.numerator))}（${esc(c.numerator.as_of || "")}）${same ? "" : `、${esc(ds(c.denominator))}（${esc(c.denominator.as_of || "")}）`}${(c.datasets || []).length ? `。${RS.full.output.time ? "過去の時点に" : "年齢調整・2040年の需要・可住地面積に"}、${c.datasets.map((id) => esc(ds({ dataset: id }))).join("、")}` : ""}。計算日 <span class="num">${esc(doc.generated_at.slice(0, 10))}</span>。</p>
   ${meta.stale?.length ? `<div class="warn" role="note"><b>この結果は、いまの指標カードや計算スクリプトと食い違っている可能性があります。</b><br>${meta.stale.map(esc).join("。")}</div>` : ""}
   <div class="res-tools">
     ${RS.full.units.length > 1 ? `<label>単位<select id="runit">${unitOpts}</select></label>` : ""}
@@ -1114,6 +1195,7 @@ function drawResult() {
   <p class="note">${doc.measure.kind === "count" ? "「計」は、表の行の値の合計です。" : "「計」は、表の行の分子と分母をそれぞれ合計して計算した値です。"}中央値は${esc(v.unitWord)}ごとの値の中央値です。どちらも計算スクリプトの出力から作成しています。${RS.full.units.length > 1 ? `「単位」で${esc(unitList(RS.full.units).map((u) => UNIT[u] || u).join("・"))}を切り替えられます。` : ""}${doc.types ? `「比べる相手」を「同じ地域類型」にすると、地図の色と下の表が、人口規模・人口密度の似た${esc(v.unitWord)}（大都市型・地方都市型・人口の少ない地域）の中での比較になります。` : ""}</p>
   ${typesHtml(v)}
   ${trendHtml(v)}
+  ${indexHtml(v)}
   ${CAT.geo?.length ? `<section class="mapw" id="mapw" aria-labelledby="map-h"><p class="ch" id="map-h">${pref ? `${esc(v.region)}の` : "全国の"}${esc(v.unitWord)}ごとの値（地図）${pref ? "" : `<span class="note np" style="font-weight:400">　地域を押すと、その都道府県を表示します</span>`}</p><div class="map" id="map"><p class="msg">地図を読み込んでいます…</p></div><div class="legend" id="legend"></div><div class="maptools" id="maptools"></div>${figTools("map")}</section>` : ""}
   <p class="ch">${pref ? `${esc(v.region)}の${esc(v.unitWord)}ごとの値` : `都道府県ごとの${v.pooled ? "計" : "中央値"}`}（${esc(o.unit || "")}）${pref ? "" : `<span class="note np" style="font-weight:400">　棒を押すと、その都道府県の${esc(v.unitWord)}ごとの値を表示します</span>`}</p>
   ${barsHtml(v, !pref)}
@@ -1154,6 +1236,7 @@ function drawResult() {
   bindBars(v);
   drawFunnel(v);
   bindScatter(v);
+  bindIndex();
   $("side-csv")?.addEventListener("click", downloadSide);
   document.querySelectorAll("#res [data-fig]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
   drawMap(v);

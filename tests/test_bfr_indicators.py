@@ -78,3 +78,40 @@ def test_recovery_beds_per_75plus_other_units():
     # 札幌市は市の合計行（6000）を使う。人吉市は病院はあるが回復期0
     assert muni.loc["01100", ["beds_recovery", "pop_75plus"]].tolist() == [50, 6000]
     assert muni.loc["43203", "recovery_beds_per_100k_75plus"] == pytest.approx(0.0)
+
+
+def test_recovery_bed_share_trend_matches_snapshot_in_2025():
+    # 推移の指標の最新の時点（2025年）は、回復期病床の割合（令和7年度）と同じ値
+    t, notes = _run("recovery_bed_share_trend")
+    now, _ = _run("recovery_bed_share")
+    last = t[t["report_year"] == "2025年"]
+    cols = ["beds_recovery", "beds_active", "beds_closed", "recovery_share_pct"]
+    assert last[cols].sort_index().equals(now[cols].sort_index())
+    assert sorted(t["report_year"].unique()) == ["2021年", "2022年", "2023年", "2024年", "2025年"]
+    assert sum("全体の回復期の割合" in n for n in notes) == 5
+    # 合成サンプルでは、さかのぼるほど一般病床を3%ずつ多くしている
+    first = t[t["report_year"] == "2021年"]
+    assert first.loc["0104", "beds_active"] > last.loc["0104", "beds_active"]
+
+
+def test_recovery_bed_share_trend_secondary_uses_current_areas():
+    # 二次医療圏は構想区域から令和7年度の二次医療圏に読み替える（令和3年度の病棟票には列がない）
+    mod = runner.load_module("recovery_bed_share_trend")
+    inp = mod.load_inputs(sample=True)
+    inp["wards_2021"] = inp["wards_2021"].drop(columns=["secondary_area_code", "secondary_area_name"])
+    t, _ = mod.compute(unit="secondary_medical_area", **inp)
+    assert set(t.loc[t["report_year"] == "2021年", "area_code"]) == set(t.loc[t["report_year"] == "2025年", "area_code"])
+
+
+def test_past_ward_columns_are_read_as_r7():
+    # 令和3年度の病棟票は、医療機能 w012・一般病床の許可病床 w015・療養病床の許可病床 w019（令和7年度は w016・w019・w023）
+    import pandas as pd
+
+    from chiiki_od import bfr
+
+    r3 = pd.DataFrame({"pref_code": ["43"], "koso_kuiki_code": ["4302"], "w012": ["回復期"], "w015": [40], "w016": [38], "w019": [10]})
+    got = bfr.as_r7_columns(r3, "ward", "r3")
+    assert got.loc[0, ["w016", "w019", "w023"]].tolist() == ["回復期", 40, 10]
+    assert list(got.columns).count("w016") == 1  # 令和3年度の w016（一般病床の最大使用病床数）は落とす
+    for report in ("r3", "r4", "r5", "r6", "r7"):
+        assert {"w016", "w019", "w023"} <= set(bfr.item_map("ward", report).values())

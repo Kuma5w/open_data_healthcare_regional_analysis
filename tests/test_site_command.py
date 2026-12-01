@@ -161,6 +161,19 @@ def test_指標を選ぶ():
     assert one("熊本県の結果を出して", current="share")["indicator"] is None
 
 
+
+def test_推移の指標と区別する(monkeypatch):
+    # 「回復期病床の割合」は割合の指標、「〜の推移」は推移の指標。表示中の指標があれば、それを優先する
+    trend = {"id": "trend", "name": "回復期病床の割合の推移（令和3〜7年度の病床機能報告）"}
+    monkeypatch.setitem(CTX, "indicators", [*INDICATORS, trend])
+    monkeypatch.setitem(CTX, "units", CTX["units"] | {"trend": "koso_kuiki"})
+    monkeypatch.setitem(CTX, "areas", CTX["areas"] | {"trend": KOSO})
+    assert one("熊本県の回復期病床の割合を出して", current=None)["indicator"] == "share"
+    assert one("回復期病床の割合の推移を熊本県で出して", current=None)["indicator"] == "trend"
+    assert one("熊本県の回復期病床の割合の推移", current="share")["indicator"] == "trend"
+    assert one("回復期病床の割合を熊本県で", current="trend")["indicator"] == "trend"
+
+
 KAIGO = [
     {"id": "homecare", "name": "65歳以上人口1万人あたり訪問介護事業所数"},
     {"id": "nursing", "name": "65歳以上人口1万人あたり訪問看護事業所数"},

@@ -35,4 +35,8 @@ def bfr_wards(dataset_id: str = "bed_function_report_r7_ward", sample: bool = Fa
             df[c] = pd.to_numeric(df[c]).astype("Int64")
         return df
     df = pd.read_parquet(paths.PROCESSED / f"{dataset_id}.parquet")
+    # 令和3〜6年度は、列を令和7年度の列名に読み替える（reference/bfr_item_map.csv）
+    if (report := dataset_id.removeprefix("bed_function_report_").removesuffix("_ward")) != "r7":
+        from .bfr import as_r7_columns
+        df = as_r7_columns(df, "ward", report)
     return df[[c for c in WARD_COLS if c in df.columns]]

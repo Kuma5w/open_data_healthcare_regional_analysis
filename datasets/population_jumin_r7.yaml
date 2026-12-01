@@ -8,6 +8,10 @@ update_frequency: 年1回（1月1日現在）
 verified: true
 parser: population_jumin_age
 related:
+- population_jumin_r3
+- population_jumin_r4
+- population_jumin_r5
+- population_jumin_r6
 - population_jumin_r7
 - population_jumin_r8
 id: population_jumin_r7

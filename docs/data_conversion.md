@@ -36,6 +36,7 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 |---|---|---|
 | `medical_facility_survey_r7` | e-Stat（医療施設調査） | `n0001.csv`・`n0002.csv` |
 | `population_jumin_r7` | e-Stat（住民基本台帳に基づく人口） | `2504ssnen.xlsx` |
+| `population_jumin_r3`〜`_r6` | e-Stat（住民基本台帳に基づく人口） | `2104ssnen.xlsx`〜`2404ssnen.xlsx` |
 | `kouseikyoku_todokede_ika_r8` | 各地方厚生（支）局の「届出受理医療機関名簿」 | 医科のファイル（厚生局ごとに名前が違う。定義の `local_name`） |
 | `patient_survey_r5_rates` | e-Stat（患者調査 令和5年 都道府県編 第40表） | `tb0040.csv`（入院）・`tc0040.csv`（外来） |
 | `ltc_recipients_r8` | e-Stat（介護給付費等実態統計 月報 第3表） | `mr_hyo0003.csv` |

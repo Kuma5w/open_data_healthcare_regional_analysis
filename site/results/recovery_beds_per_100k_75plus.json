@@ -2,10 +2,10 @@
  "format": 2,
  "indicator": "recovery_beds_per_100k_75plus",
  "name": "75歳以上人口10万人あたり回復期病床数",
- "card_version": "0.3.2",
+ "card_version": "0.3.3",
  "script": "indicators/recovery_beds_per_100k_75plus.py",
  "script_sha256": "e8f0a0b99845b9f3a38507a010929e842e478c1e4029b180d0f284dccf0f9477",
- "generated_at": "2026-12-01T03:37:26+00:00",
+ "generated_at": "2026-12-01T05:51:40+00:00",
  "sample": false,
  "output": {
   "units": [

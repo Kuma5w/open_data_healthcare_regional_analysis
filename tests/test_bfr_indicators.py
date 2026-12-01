@@ -115,3 +115,19 @@ def test_past_ward_columns_are_read_as_r7():
     assert list(got.columns).count("w016") == 1  # 令和3年度の w016（一般病床の最大使用病床数）は落とす
     for report in ("r3", "r4", "r5", "r6", "r7"):
         assert {"w016", "w019", "w023"} <= set(bfr.item_map("ward", report).values())
+
+
+def test_recovery_beds_per_75plus_trend_matches_snapshot_in_2025():
+    # 75歳以上人口あたりの推移も、最新の時点（2025年）は令和7年度の指標と同じ値
+    t, notes = _run("recovery_beds_per_100k_75plus_trend")
+    now, _ = _run("recovery_beds_per_100k_75plus")
+    last = t[t["report_year"] == "2025年"]
+    cols = ["beds_recovery", "pop_75plus", "recovery_beds_per_100k_75plus"]
+    assert last[cols].sort_index().equals(now[cols].sort_index())
+    assert sum("全体" in n for n in notes) == 5
+    # 合成サンプルでは、さかのぼるほど75歳以上人口を2%ずつ少なくしている
+    first = t[t["report_year"] == "2021年"]
+    assert first.loc["0104", "pop_75plus"] < last.loc["0104", "pop_75plus"]
+    for unit in ("secondary_medical_area", "municipality", "prefecture"):
+        u, _ = _run("recovery_beds_per_100k_75plus_trend", unit=unit)
+        assert sorted(u["report_year"].unique()) == ["2021年", "2022年", "2023年", "2024年", "2025年"]

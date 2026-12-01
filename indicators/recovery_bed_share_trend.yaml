@@ -1,5 +1,5 @@
 id: recovery_bed_share_trend
-version: 0.1.0
+version: 0.1.1
 status: draft
 name: 回復期病床の割合の推移（令和3〜7年度の病床機能報告）
 short_description: 回復期病床の割合を2021〜2025年の5時点で追い、割合の変化が回復期の病床の増減によるものか、病床全体の増減によるものかを分子・分母・割合の3本の線で見る指標
@@ -33,7 +33,7 @@ intent: >
 
 why_this_denominator: >
   各年度の数え方は回復期病床の割合（recovery_bed_share）と同じにした（休棟中の病床を除く4機能の許可病床数）。年度の間で数え方を変えないことを優先した。
-  人口を分母にすると人口の減少でも値が動くため、まず病床の構成だけで追う。人口あたりの推移は、過去の年の年齢別人口を取り込んでから別の指標にする。
+  人口を分母にすると人口の減少でも値が動くため、ここでは病床の構成だけで追う。人口あたりの推移は、75歳以上人口10万人あたり回復期病床数の推移（recovery_beds_per_100k_75plus_trend）で見る。
 
 interpretation: >
   3本の線のうち、割合の線が上がっていても、分子（回復期）の線が横ばいで分母（全体）の線が下がっていれば、回復期が増えたのではなく、ほかの機能の病床が減ったために割合が上がっている。
@@ -58,6 +58,8 @@ caveats:
 alternatives:
   - id: recovery_bed_share
     reason: 最新の時点（2025年）だけを、医療機関の単位も含めて見る
+  - id: recovery_beds_per_100k_75plus_trend
+    reason: 割合ではなく、75歳以上人口あたりの回復期病床の量の推移を、分子・分母・値の3本の線で見る
   - id: recovery_beds_per_100k_75plus
     reason: 割合ではなく、75歳以上人口あたりの回復期病床の量で比べる（2025年だけ）
 
@@ -98,4 +100,4 @@ references:
     url: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000055891.html
 
 created: "2026-12-01"
-updated: "2026-12-01"
+updated: "2026-12-01"  # 0.1.1: 75歳以上人口あたりの推移の指標を関連に足した

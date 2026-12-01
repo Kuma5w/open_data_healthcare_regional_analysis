@@ -2,10 +2,10 @@
  "format": 2,
  "indicator": "recovery_bed_share_trend",
  "name": "回復期病床の割合の推移（令和3〜7年度の病床機能報告）",
- "card_version": "0.1.0",
+ "card_version": "0.1.1",
  "script": "indicators/recovery_bed_share_trend.py",
  "script_sha256": "5a43add7e10f6dcf5277a70a562fa78666f229ae9d1dbab0cdd9cefec4ed161b",
- "generated_at": "2026-12-01T05:09:08+00:00",
+ "generated_at": "2026-12-01T05:51:52+00:00",
  "sample": false,
  "output": {
   "units": [

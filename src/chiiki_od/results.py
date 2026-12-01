@@ -349,7 +349,7 @@ def _series(full: pd.DataFrame, out: dict, digits: int, times: list[str], time_c
     by_pref = {code: [level(full[(pref == code) & (t == x)]) for x in times] for code in sorted(pref.unique())}
     piv = full.assign(_t=t).groupby([out["area_code"], "_t"], sort=True)[out["value"]].first().unstack("_t")
     piv = piv.reindex(columns=times)  # 値のない地域も null の並びで残す
-    return {
+    res = {
         "time_column": time_col,
         "times": times,
         "kind": kind,
@@ -357,10 +357,48 @@ def _series(full: pd.DataFrame, out: dict, digits: int, times: list[str], time_c
         "by_pref": by_pref,
         "areas": {code: [_cell(v) for v in row] for code, row in zip(piv.index, piv.to_numpy(dtype=object), strict=True)},
     }
+    if kind == "pooled" and out.get("numerator") and out.get("denominator"):
+        res["index"] = _index_series(full, out, times, t, pref)
+    return res
+
+
+def _index_series(full: pd.DataFrame, out: dict, times: list[str], t: pd.Series, pref: pd.Series) -> dict:
+    """分子・分母・率の推移を、最初の時点＝100の指数にする（推移の3本線）。
+
+    全国・都道府県は値のある行の分子と分母の合計、地域はその行の分子と分母。率の指数は（分子 ÷ 分母）の比で、
+    分子の指数 ÷ 分母の指数 × 100 と同じ。最初の時点の値がない・0のときは指数を出さない。
+    """
+    num, den, value = out["numerator"], out["denominator"], out["value"]
+    ok = full[value].notna() & full[num].notna() & full[den].notna()
+
+    def sums(mask: pd.Series) -> tuple[list, list]:
+        g = full[mask & ok].groupby(t[mask & ok])
+        n, d = g[num].sum(), g[den].sum()
+        return [None if x not in n.index else float(n[x]) for x in times], [None if x not in d.index else float(d[x]) for x in times]
+
+    def idx(vals: list) -> list:
+        b = vals[0]
+        return [None if b in (None, 0) or v is None else round(v / b * 100, 1) for v in vals]
+
+    def block(ns: list, ds: list) -> dict:
+        rate = [None if n is None or not d else n / d for n, d in zip(ns, ds, strict=True)]
+        whole = lambda xs: [None if x is None else int(x) if float(x).is_integer() else round(x, 4) for x in xs]  # noqa: E731
+        return {"numerator": whole(ns), "denominator": whole(ds),
+                "numerator_index": idx(ns), "denominator_index": idx(ds), "rate_index": idx(rate)}
+
+    every = pd.Series(True, index=full.index)
+    code = full[out["area_code"]]
+    areas = {c: block(*sums(code == c)) for c in sorted(code.unique())}
+    return {
+        "base": times[0],
+        "national": block(*sums(every)),
+        "by_pref": {code: block(*sums(pref == code)) for code in sorted(pref.unique())},
+        "areas": areas,
+    }
 
 
 def _dump(doc: dict) -> str:
-    """行は1行ずつ書く（作り直したときの差分を読みやすくする）。比べる相手・ファネルの並びは、値の種類ごとに1行で書く。"""
+    """行は1行ずつ書く（作り直したときの差分を読みやすくする）。比べる相手・ファネルの並びは値の種類ごとに、推移は単位ごとに1行で書く。"""
     head = json.loads(json.dumps(doc))
     compact = {}
     for unit, v in head["views"].items():
@@ -369,6 +407,10 @@ def _dump(doc: dict) -> str:
             key = f"__CMP_{unit}_{col}__"
             compact[key] = part
             v["compare"][col] = key
+        if v.get("series"):  # 推移（地域ごとの並び・指数）も詰めて書く
+            key = f"__SER_{unit}__"
+            compact[key] = v["series"]
+            v["series"] = key
     text = json.dumps(head, ensure_ascii=False, indent=1)
     for unit, v in doc["views"].items():
         rows = ",\n".join(json.dumps(r, ensure_ascii=False) for r in v["rows"])

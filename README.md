@@ -27,6 +27,7 @@
 | 分野 | 指標 | 単位 | 使うデータ |
 |---|---|---|---|
 | 病床 | [回復期病床の割合](indicators/recovery_bed_share.yaml) | 構想区域・二次医療圏・市区町村・都道府県・医療機関 | 病床機能報告（令和7年度） |
+| 病床 | [回復期病床の割合の推移](indicators/recovery_bed_share_trend.yaml)（2021〜2025年。分子・分母・割合の3本線） | 構想区域・二次医療圏・市区町村・都道府県 | 病床機能報告（令和3〜7年度） |
 | 病床 | [75歳以上人口10万人あたり回復期病床数](indicators/recovery_beds_per_100k_75plus.yaml) | 構想区域・二次医療圏・市区町村・都道府県 | 病床機能報告（令和7年度）、住民基本台帳人口 |
 | 医療施設 | 人口10万人あたりの[病院数](indicators/hospitals_per_100k.yaml)・[一般診療所数](indicators/general_clinics_per_100k.yaml)・[歯科診療所数](indicators/dental_clinics_per_100k.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
 | 介護サービス | 65歳以上人口1万人あたり事業所数：[訪問介護](indicators/homecare_offices_per_65plus.yaml)・[訪問看護](indicators/visiting_nursing_offices_per_65plus.yaml)・[訪問リハビリテーション](indicators/visiting_rehab_offices_per_65plus.yaml)・[通所介護](indicators/day_service_offices_per_65plus.yaml)・[通所リハビリテーション](indicators/day_rehab_offices_per_65plus.yaml)・[短期入所生活介護](indicators/short_stay_offices_per_65plus.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 介護サービス情報公表システム、住民基本台帳人口 |

@@ -83,7 +83,7 @@ chiiki-od run homecare_offices_per_65plus
 
 訪問介護の指標には、人口データ（`population_jumin_r8`）の取り込みも必要です。
 
-サイトの「結果を見る」に載せる結果は、`chiiki-od results` で `site/results/` に作ります（[docs/site.md](docs/site.md)）。比べる相手（全国・同じ都道府県・同じ地域類型）との差・比とファネルプロットの位置は、`chiiki-od compare <指標> --unit <単位>` で縦長のCSVに書き出せます（元データがなくても、公開している結果から作れます）。
+サイトの「結果を見る」に載せる結果は、`chiiki-od results` で `site/results/` に作ります（[docs/site.md](docs/site.md)）。比べる相手（全国・同じ都道府県・同じ地域類型）との差・比とファネルプロットの位置は、`chiiki-od compare <指標> --unit <単位>` で縦長のCSVに、`--wide` を付けると値の種類を横に並べたCSV（地域ごとに1行）に書き出せます（元データがなくても、公開している結果から作れます）。
 
 ### 手元に保存した公表ファイルから取り込む
 

@@ -140,3 +140,33 @@ def test_cli_writes_the_long_table(tmp_path, capsys):
     # 医療機関の単位には比べる相手がない
     assert cli.main(["compare", "recovery_bed_share", "--unit", "facility", "--out", str(tmp_path / "f.csv")]) != 0
     assert "差・比がありません" in capsys.readouterr().err
+
+
+def test_wide_table_puts_measures_side_by_side(tmp_path, capsys):
+    from chiiki_od import cli
+
+    p = results.export("hospitals_per_100k", sample=True, out_dir=tmp_path)
+    v = json.loads(p.read_text(encoding="utf-8"))["views"]["koso_kuiki"]
+    t = compare.wide_table(v)
+    cols = [m["column"] for m in v["measures"]]
+    # 地域ごとに1行。値の種類ごとに値と、比の値の種類なら全国との比
+    assert len(t) == len(v["rows"]) and list(t.columns[:2]) == ["area_code", "area_name"]
+    assert all(c in t.columns for c in cols)
+    kinds = {m["column"]: m["kind"] for m in v["measures"]}
+    assert {c[: -len("__ratio")] for c in t.columns if c.endswith("__ratio")} == {c for c, k in kinds.items() if k != "count"}
+    i = 0
+    assert t.loc[i, "hospitals_per_100k__ratio"] == v["compare"]["hospitals_per_100k"]["refs"]["national"]["ratio"][i]
+    # 全国との比が1以上 ⇔ 値が全国の計以上（散布図の4つの区分。比は小数2桁に丸めてあるので、境目の近くは除いて確かめる）
+    pooled = v["stats"]["hospitals_per_100k"]["national"]["pooled"]
+    far = (t["hospitals_per_100k"] - pooled).abs() > pooled * 0.01
+    assert ((t["hospitals_per_100k__ratio"] >= 1) == (t["hospitals_per_100k"] >= pooled))[far].all()
+    # 同じ類型との比
+    tt = compare.wide_table(v, "type")
+    assert tt.loc[i, "hospitals_per_100k__ratio"] == v["compare"]["hospitals_per_100k"]["refs"]["type"]["ratio"][i]
+    # CLI
+    out = tmp_path / "w.csv"
+    assert cli.main(["compare", "hospitals_per_100k", "--unit", "koso_kuiki", "--wide", "--out", str(out)]) == 0
+    w = pd.read_csv(out, dtype={"area_code": str})
+    assert "hospitals_per_100km2__ratio" in w.columns and w["area_code"].str.len().eq(4).all()
+    assert cli.main(["compare", "hospitals_per_100k", "--unit", "prefecture", "--wide", "--reference", "pref", "--out", str(out)]) != 0
+    assert "比べる相手 pref がありません" in capsys.readouterr().err

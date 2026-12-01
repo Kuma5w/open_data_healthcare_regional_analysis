@@ -1,0 +1,213 @@
+"""比べる相手との差と比、ファネルプロットの範囲（結果のファイルとCSVに入れる。サイトでは計算しない）。
+
+比の値の種類（rate・adjusted・future・area。分子 O・分母 D・scale s）について、地域ごとに次を作る。
+
+  比べる相手並みの数（期待数）  E = 比べる相手の計（分子の合計 ÷ 分母の合計）× D
+  差                          O − E（分子の単位。施設・床・事業所など）
+  比                          O ÷ E（＝地域の値 ÷ 比べる相手の計）
+
+比べる相手は、全国（national）・同じ都道府県（pref）・同じ地域類型（type。二次医療圏・構想区域だけ）。
+WHO の健康格差モニタリングの手引きが勧める「絶対的な差と相対的な比の両方を示す」に当たる。
+
+ファネルプロット（全国の計を中心に、分母の大きさに応じた範囲を描く。Spiegelhalter 2005）：
+
+  全国の計 p（分子の合計 ÷ 分母の合計。scale を掛ける前）を中心に、
+  分散 v(D) = p(1 − p) / D（割合：分子が分母を超えず p < 1）または p / D（そのほかの率）、
+  範囲 p ± z √(φ v(D))（95％：z = 1.96、99.8％：z = 3.09）。
+  φ は過分散の係数：z 値 (y − p) / √v を上下10％で打ち切り（winsorize）、その2乗の平均。1より小さければ1。
+  病床のように、まとまって増減するもの（1つの病院で数十床）は φ が大きくなり、範囲が広がる。
+
+  位置（funnel）：99.8％の範囲より上 2、95％より上 1、範囲内 0、95％より下 −1、99.8％より下 −2。
+  値の幅が大きい（wide。少数）：全国並みの期待数（全国の計 × 分母）が 3.84（＝1.96²）未満。
+  偶然の増減だけで、95％の範囲が0から全国の計の2倍まで広がる（過分散 φ を掛けない、数そのものの少なさ）。
+  病床のように1つの施設でまとまって増減するものは、期待数が大きくても値が動きやすいが、この印には入らない（φ に表れる）。
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pandas as pd
+
+Z95, Z998 = 1.959964, 3.090232
+REFS = {"national": "全国", "pref": "同じ都道府県", "type": "同じ地域類型"}
+POSITIONS = {2: "99.8％の範囲より上", 1: "95％の範囲より上", 0: "範囲内", -1: "95％の範囲より下", -2: "99.8％の範囲より下"}
+WIDE_EXPECTED = Z95**2  # 全国並みの期待数がこれ未満なら「値の幅が大きい」（3.84）
+CURVE_POINTS = 60
+
+
+def _r(x, digits: int):
+    if x is None or (isinstance(x, float) and not math.isfinite(x)) or pd.isna(x):
+        return None
+    return round(float(x), digits)
+
+
+def ratio_parts(m: dict) -> tuple[str, str, float] | None:
+    """比の値の種類の分子・分母・scale（results.measures の項目から）。比でなければ None。"""
+    if m.get("kind") not in ("rate", "adjusted", "future", "area"):
+        return None
+    if not (m.get("numerator") and m.get("denominator") and m.get("scale")):
+        return None
+    return m["numerator"], m["denominator"], float(m["scale"])
+
+
+def _rate(df: pd.DataFrame, num: str, den: str) -> float | None:
+    n, d = float(df[num].sum()), float(df[den].sum())
+    return n / d if d > 0 else None
+
+
+def references(df: pd.DataFrame, value: str, num: str, den: str, area_code: str,
+               types: dict[str, str] | None) -> dict[str, pd.Series]:
+    """比べる相手ごとの計（scale を掛ける前の率）を、地域ごとに並べる。値のない地域は計に入れない。"""
+    ok = df[df[value].notna() & df[num].notna() & df[den].notna()]
+    code = df[area_code]
+    res = {"national": pd.Series(_rate(ok, num, den), index=df.index, dtype="float64")}
+    pref = {k: _rate(g, num, den) for k, g in ok.groupby(ok[area_code].str[:2])}
+    res["pref"] = code.str[:2].map(pref).astype("float64")
+    if types:
+        t = code.map(types)
+        by = {k: _rate(g, num, den) for k, g in ok.groupby(ok[area_code].map(types))}
+        res["type"] = t.map(by).astype("float64")
+    return res
+
+
+def compare(df: pd.DataFrame, m: dict, area_code: str, unit: str, types: dict[str, str] | None,
+            digits: int) -> dict | None:
+    """1つの値の種類の、比べる相手ごとの期待数・差・比（行の並び）。"""
+    parts = ratio_parts(m)
+    if not parts:
+        return None
+    num, den, _ = parts
+    value = m["column"]
+    refs = references(df, value, num, den, area_code, types)
+    if unit == "prefecture":
+        refs.pop("pref", None)  # 都道府県の単位では、同じ都道府県と比べる意味がない
+    o = df[num].astype("float64")
+    d = df[den].astype("float64")
+    has = df[value].notna() & o.notna() & d.notna()
+    out = {}
+    for ref, rate in refs.items():
+        e = (rate * d).where(has)
+        diff = (o - e).where(has)
+        ratio = (o / e.where(e > 0)).where(has)
+        out[ref] = {
+            "expected": [_r(x, 1) for x in e],
+            "diff": [_r(x, 1) for x in diff],
+            "ratio": [_r(x, 2) for x in ratio],
+        }
+    return out
+
+
+def overdispersion(z: np.ndarray, trim: float = 0.1) -> float:
+    """過分散の係数 φ（z 値を上下 trim で打ち切った2乗の平均。1より小さければ1）。"""
+    z = z[np.isfinite(z)]
+    if len(z) < 10:
+        return 1.0
+    lo, hi = np.quantile(z, [trim, 1 - trim])
+    w = np.clip(z, lo, hi)
+    return max(1.0, float(np.mean(w**2)))
+
+
+def funnel(df: pd.DataFrame, m: dict, digits: int) -> dict | None:
+    """全国の計を中心にしたファネルプロットの範囲と、地域ごとの位置・値の幅。"""
+    parts = ratio_parts(m)
+    if not parts:
+        return None
+    num, den, scale = parts
+    value = m["column"]
+    o = pd.to_numeric(df[num], errors="coerce").astype("float64")
+    d = pd.to_numeric(df[den], errors="coerce").astype("float64")
+    ok = df[value].notna() & o.notna() & d.notna() & (d > 0)
+    if ok.sum() < 3:
+        return None
+    p = float(o[ok].sum() / d[ok].sum())
+    if p <= 0:
+        return None
+    binom = p < 1 and bool((o[ok] <= d[ok]).all())
+    var1 = p * (1 - p) if binom else p  # 分母1あたりの分散
+    y = o / d
+    z = ((y - p) / np.sqrt(var1 / d)).where(ok)
+    phi = overdispersion(z.to_numpy(dtype=float))
+
+    def band(dd, zz):
+        h = zz * np.sqrt(phi * var1 / dd)
+        lo, hi = np.maximum(p - h, 0), p + h
+        if binom:
+            hi = np.minimum(hi, 1)
+        return lo, hi
+
+    lo95, hi95 = band(d, Z95)
+    lo998, hi998 = band(d, Z998)
+    pos = pd.Series(0, index=df.index, dtype="Int64")
+    pos[y > hi95] = 1
+    pos[y > hi998] = 2
+    pos[y < lo95] = -1
+    pos[y < lo998] = -2
+    pos = pos.where(ok)
+    wide = (p * d < WIDE_EXPECTED).where(ok)
+
+    grid = np.geomspace(float(d[ok].min()), float(d[ok].max()), CURVE_POINTS)
+    g_lo95, g_hi95 = band(grid, Z95)
+    g_lo998, g_hi998 = band(grid, Z998)
+    prec = digits + 2
+    s = lambda a: [_r(x * scale, prec) for x in a]  # noqa: E731
+    return {
+        "center": _r(p * scale, prec),
+        "phi": _r(phi, 2),
+        "model": "binomial" if binom else "poisson",
+        "denominator": den,
+        "curve": {"den": [_r(x, 3) for x in grid], "lo95": s(g_lo95), "hi95": s(g_hi95), "lo998": s(g_lo998), "hi998": s(g_hi998)},
+        "position": [None if pd.isna(x) else int(x) for x in pos],
+        "wide": [None if pd.isna(x) else bool(x) for x in wide],
+    }
+
+
+def view_parts(df: pd.DataFrame, ms: list[dict], area_code: str, unit: str,
+               types: dict[str, str] | None) -> dict:
+    """結果のファイルの views[単位].compare（値の種類の列ごと）。"""
+    res = {}
+    for m in ms:
+        c = compare(df, m, area_code, unit, types, m["digits"])
+        f = funnel(df, m, m["digits"])
+        if c or f:
+            res[m["column"]] = {"refs": c or {}, "funnel": f}
+    return res
+
+
+def long_table(view: dict, labels: dict[str, str] | None = None) -> pd.DataFrame:
+    """結果のファイルの1つの単位（views[単位]）から、ダウンロード用の縦長の表（地域 × 値の種類 × 比べる相手）を作る。
+
+    列：area_code、area_name、measure、measure_label、value、reference（national・pref・type）、reference_label、
+        reference_group（都道府県コード・地域類型）、expected（比べる相手並みの数）、difference（差）、ratio（比）、
+        funnel_position（全国のファネルでの位置。全国の行だけ）、wide_interval（値の幅が大きい。全国の行だけ）
+    """
+    cols = [c["name"] for c in view["columns"]]
+    df = pd.DataFrame(view["rows"], columns=cols)
+    code, name = df.iloc[:, 0].astype(str), df.iloc[:, 1]
+    groups = (view.get("groups") or {}).get("area_type") or {}
+    of, tl = groups.get("of") or {}, labels or groups.get("labels") or {}
+    rows = []
+    for m in view["measures"]:
+        part = (view.get("compare") or {}).get(m["column"])
+        if not part:
+            continue
+        f = part.get("funnel") or {}
+        for ref, arr in part["refs"].items():
+            for i in range(len(df)):
+                if arr["expected"][i] is None:
+                    continue
+                c = code.iat[i]
+                rows.append({
+                    "area_code": c, "area_name": name.iat[i], "measure": m["column"], "measure_label": m["label"],
+                    "value": df[m["column"]].iat[i], "reference": ref, "reference_label": REFS[ref],
+                    "reference_group": c[:2] if ref == "pref" else tl.get(of.get(c), of.get(c)) if ref == "type" else "全国",
+                    "expected": arr["expected"][i], "difference": arr["diff"][i], "ratio": arr["ratio"][i],
+                    "funnel_position": f["position"][i] if ref == "national" and f else None,
+                    "wide_interval": f["wide"][i] if ref == "national" and f else None,
+                })
+    out = pd.DataFrame(rows)
+    if not out.empty:
+        out["funnel_position"] = out["funnel_position"].astype("Int64")
+        out["wide_interval"] = out["wide_interval"].astype("boolean")
+    return out

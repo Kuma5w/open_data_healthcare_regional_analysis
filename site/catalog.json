@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T11:59:22+00:00",
+  "generated_at": "2026-12-01T03:44:04+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -6728,7 +6728,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:59:17+00:00",
+      "generated_at": "2026-12-01T03:36:57+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -6752,7 +6752,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:59:07+00:00",
+      "generated_at": "2026-12-01T03:37:02+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -6791,7 +6791,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:58:51+00:00",
+      "generated_at": "2026-12-01T03:37:05+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -6860,7 +6860,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:58:48+00:00",
+      "generated_at": "2026-12-01T03:37:08+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -6884,7 +6884,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:59:03+00:00",
+      "generated_at": "2026-12-01T03:37:13+00:00",
       "card_version": "0.4.2",
       "stale": []
     },
@@ -6908,7 +6908,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:58:44+00:00",
+      "generated_at": "2026-12-01T03:37:16+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -6992,7 +6992,7 @@
         "municipality": 1741,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:58:55+00:00",
+      "generated_at": "2026-12-01T03:37:19+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -7064,7 +7064,7 @@
         "prefecture": 47,
         "facility": 6877
       },
-      "generated_at": "2026-11-30T06:22:14+00:00",
+      "generated_at": "2026-12-01T03:37:22+00:00",
       "card_version": "0.2.0",
       "stale": []
     },
@@ -7088,7 +7088,7 @@
         "municipality": 1741,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:58:59+00:00",
+      "generated_at": "2026-12-01T03:37:26+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -7112,7 +7112,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:59:21+00:00",
+      "generated_at": "2026-12-01T03:37:30+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -7136,7 +7136,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:59:10+00:00",
+      "generated_at": "2026-12-01T03:37:33+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -7160,7 +7160,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-11-30T11:59:14+00:00",
+      "generated_at": "2026-12-01T03:37:37+00:00",
       "card_version": "0.3.2",
       "stale": []
     }

@@ -6,12 +6,16 @@
 |---|---|---|---|
 | `population_jumin_r8` | 令和8年1月1日 | 000892953.xlsx | 総務省のページから直接取得できる |
 | `population_jumin_r7` | 令和7年1月1日 | 2504ssnen.xlsx | e-Stat から手動でダウンロードし、`--from-dir` で取り込む |
+| `population_jumin_r6`〜`_r3` | 令和6〜3年1月1日 | 2404ssnen.xlsx・2304ssnen.xlsx・2204ssnen.xlsx・2104ssnen.xlsx | 同じ（推移の指標で、各年の病床と同じ年の人口に使う） |
 
 ```bash
 chiiki-od fetch population_jumin_r8
 chiiki-od fetch population_jumin_r7 --from-dir ~/Downloads/population   # 2504ssnen.xlsx を置いたフォルダ
 chiiki-od convert population_jumin_r7
+for r in 3 4 5 6; do chiiki-od fetch population_jumin_r$r --from-dir ~/Downloads/population && chiiki-od convert population_jumin_r$r; done
 ```
+
+令和3〜6年のファイルも、見出しと列の並びは令和7年と同じです。浜松市は2024年1月に7区を3区に再編したので、令和3〜5年のファイルには旧区（22131〜22137）が入っています。構想区域などにまとめるときは `areas.to_unit` が `reference/municipality_mergers.csv` でいまの区に読み替えます。
 
 ## 列
 
@@ -40,7 +44,7 @@ chiiki-od convert population_jumin_r7
 | `islands` | 東京都の島しょの合計 | 使わない（町村と二重） |
 | `prefecture`・`national` | 都道府県・全国 | 使わない |
 
-`municipality` と `ward` の行を足すと、全国の総数と一致します（令和7年・令和8年で確認）。構想区域にまとめるときは `chiiki_od.areas.population_units` と `to_koso` を使います（`reference/koso_kuiki.csv` は政令市を区単位で持っています）。
+`municipality` と `ward` の行を足すと、全国の総数と一致します（令和3〜8年で確認）。構想区域にまとめるときは `chiiki_od.areas.population_units` と `to_koso` を使います（`reference/koso_kuiki.csv` は政令市を区単位で持っています）。
 
 ## 注意
 
@@ -52,6 +56,10 @@ chiiki-od convert population_jumin_r7
 
 | 時点 | 総数 | 65歳以上 | 75歳以上 |
 |---|---:|---:|---:|
+| 令和3年1月1日 | 126,654,244 | 35,768,503 | 18,332,800 |
+| 令和4年1月1日 | 125,927,902 | 35,929,389 | 18,554,599 |
+| 令和5年1月1日 | 125,416,877 | 35,888,947 | 19,264,480 |
+| 令和6年1月1日 | 124,885,175 | 35,925,760 | 19,976,273 |
 | 令和7年1月1日 | 124,330,690 | 35,916,427 | 20,664,082 |
 
 出典表記の例：出典：総務省「住民基本台帳に基づく人口、人口動態及び世帯数」（令和7年1月1日現在）を加工して作成

@@ -653,7 +653,7 @@ function indexHtml(v) {
     if (path) g += `<path class="ln ${l.c}" d="${path}"/>`;
     pts.forEach((p, i) => { if (p) g += `<circle class="pt ${l.c}" cx="${p[0]}" cy="${p[1]}" r="3.5"><title>${esc(l.name)} ${esc(sr.times[i])}：${fmt(l.vals[i], 1)}</title></circle>`; });
     const last = pts.map((p, i) => [p, i]).filter(([p]) => p).pop();
-    if (last) ends.push({ y: last[0][1], x: last[0][0], short: `${l.c === "ix-n" ? "分子" : l.c === "ix-d" ? "分母" : vc?.label || "値"} ${fmt(l.vals[last[1]], 1)}`, c: l.c });
+    if (last) ends.push({ y: last[0][1], x: last[0][0], short: `${l.c === "ix-n" ? "分子" : l.c === "ix-d" ? "分母" : RS.doc.measure.label} ${fmt(l.vals[last[1]], 1)}`, c: l.c });
   }
   ends.sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
@@ -661,7 +661,8 @@ function indexHtml(v) {
   const d = RS.doc.output.digits ?? 1;
   const row = (label, vals, dg, cls = "") => `<tr${cls}><td>${esc(label)}</td>${vals.map((x) => `<td class="num">${fmt(x, dg)}</td>`).join("")}</tr>`;
   const opts = ents.length > 1 ? `<label>地域<select id="ix-of">${ents.map((e) => `<option value="${esc(e.key)}" ${e === cur ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select></label>` : "";
-  return `<section class="trw idx" aria-labelledby="ix-h"><p class="ch" id="ix-h">分子・分母・割合の推移（${esc(cur.name)}、${esc(sr.index.base)}＝100）</p>
+  const word = RS.doc.measure.label === "割合" ? "割合" : `${RS.doc.measure.label}の値`;
+  return `<section class="trw idx" aria-labelledby="ix-h"><p class="ch" id="ix-h">分子・分母・${esc(word)}の推移（${esc(cur.name)}、${esc(sr.index.base)}＝100）</p>
   ${opts ? `<div class="res-tools">${opts}</div>` : ""}
   <div class="sv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cur.name)}の分子・分母・割合の指数の推移">${g}</svg></div>
   <div class="legend" id="ix-lg">${lines.map((l) => `<span class="k"><svg width="28" height="10" aria-hidden="true"><line class="ln ${l.c}" x1="0" x2="28" y1="5" y2="5"/></svg>${esc(l.name)}</span>`).join("")}</div>
@@ -886,7 +887,7 @@ function drawScatter(v) {
 // 表示している図を、明るい配色で書き出す。図の上に題と表示の条件、下に凡例・注記・出典・計算日を入れる。
 // 書き出す数値は表示中のもの（結果のファイルの値）だけ
 const FIG_FONT = '"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif';
-const FIG_KIND = { map: "地図", bars: "棒グラフ", funnel: "ファネルプロット", scatter: "散布図", trend: "推移", index: "分子・分母・割合の推移", side: "値の種類を並べた表" };
+const FIG_KIND = { map: "地図", bars: "棒グラフ", funnel: "ファネルプロット", scatter: "散布図", trend: "推移", index: "分子・分母・値の推移", side: "値の種類を並べた表" };
 const figBtns = (kind) => `<span class="fl2">図を保存</span><button class="btn ghost sm" type="button" data-fig="${kind}" data-fmt="png" aria-label="${FIG_KIND[kind]}をPNGで保存">PNG</button><button class="btn ghost sm" type="button" data-fig="${kind}" data-fmt="svg" aria-label="${FIG_KIND[kind]}をSVGで保存">SVG</button>`;
 const figTools = (kind) => `<div class="figtools np">${figBtns(kind)}<span class="fst" role="status"></span></div>`;
 const xesc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);

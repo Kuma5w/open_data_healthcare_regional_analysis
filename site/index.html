@@ -722,6 +722,8 @@ function scatterHtml(v) {
   const [mx, my] = p, ms = scatterMs(doc);
   const opt = (sel) => ms.map((m) => `<option value="${m.kind}" ${m === sel ? "selected" : ""}>${esc(m.label)}</option>`).join("");
   const x0 = doc.stats[mx.column].national.pooled, y0 = doc.stats[my.column].national.pooled;
+  const xi = doc.columns.findIndex((c) => c.name === mx.column), yi = doc.columns.findIndex((c) => c.name === my.column);
+  const zero = doc.rows.some((r) => (r[xi] !== null && r[xi] <= 0) || (r[yi] !== null && r[yi] <= 0));
   const area = my.kind === "area" && mx.kind !== "area"
     ? `右下（${esc(mx.label)}は全国以上、${esc(my.label)}は全国未満）の${esc(v.unitWord)}は、人口のわりには多いが、広い地域に散らばっている（遠い）ことを示します。` : "";
   const k = (cls, t) => `<span class="k"><svg width="12" height="12" aria-hidden="true"><circle class="sp ${cls}" cx="6" cy="6" r="4.5"/></svg>${esc(t)}</span>`;
@@ -730,7 +732,7 @@ function scatterHtml(v) {
   <div class="res-tools"><label>横軸<select id="sx">${opt(mx)}</select></label><label>縦軸<select id="sy">${opt(my)}</select></label></div>
   <div class="sv" id="scatter"></div>
   <div class="legend" id="sct-lg">${legend}</div>
-  <p class="note" id="sct-note">点は${esc(v.unitWord)}。縦と横の線は全国の計（${esc(mx.label)} ${fmt(x0, mx.digits ?? 1)} ${esc(mx.unit || "")}、${esc(my.label)} ${fmt(y0, my.digits ?? 1)} ${esc(my.unit || "")}）で、線より右・上は全国の計以上（全国比が1以上）です。両軸とも対数目盛で、値が0の${esc(v.unitWord)}は軸の外側の「0」の帯に置いています。${area}</p>
+  <p class="note" id="sct-note">点は${esc(v.unitWord)}。縦と横の線は全国の計（${esc(mx.label)} ${fmt(x0, mx.digits ?? 1)} ${esc(mx.unit || "")}、${esc(my.label)} ${fmt(y0, my.digits ?? 1)} ${esc(my.unit || "")}）で、線より右・上は全国の計以上（全国比が1以上）です。両軸とも対数目盛です。${zero ? `値が0の${esc(v.unitWord)}は、軸の外側の「0」の帯に置いています。` : ""}${area}</p>
   <div id="sct-q"></div>
   ${figTools("scatter")}</section>`;
 }

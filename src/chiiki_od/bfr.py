@@ -301,6 +301,29 @@ def koso_kuiki_reference(zip_path: Path, member: str) -> pd.DataFrame:
     return m.map(_clean)
 
 
+# ---- 年度をまたぐ列の対応 -------------------------------------------------------
+
+def item_map(table: str, report: str) -> dict[str, str]:
+    """reference/bfr_item_map.csv から、その年度の列 → 令和7年度の列 の対応（table は ward・form2_monthly）。"""
+    from . import paths
+
+    m = pd.read_csv(paths.REFERENCE / "bfr_item_map.csv", dtype=str)
+    m = m[(m["table"] == table) & (m["report"] == report)]
+    return dict(zip(m["column"], m["r7_column"], strict=True))
+
+
+def as_r7_columns(df: pd.DataFrame, table: str, report: str) -> pd.DataFrame:
+    """過去の年度の表の列を、令和7年度の列名に読み替える。対応のない項目の列（w で始まる列）は落とす。
+
+    列番号は年度でずれる（令和3年度の医療機能は w012、一般病床の許可病床は w015 など）。地域・医療機関の列（名前のある列）はそのまま残す。
+    """
+    if report == "r7":
+        return df
+    mp = {k: v for k, v in item_map(table, report).items() if k in df.columns}
+    keep = [c for c in df.columns if not (c[:1] in "wm" and c[1:].isdigit())]
+    return pd.concat([df[keep], df[list(mp)].rename(columns=mp)], axis=1)
+
+
 # ---- 病棟票の集計 ------------------------------------------------------------
 
 FUNCTIONS = {"高度急性期": "high_acute", "急性期": "acute", "回復期": "recovery", "慢性期": "chronic"}

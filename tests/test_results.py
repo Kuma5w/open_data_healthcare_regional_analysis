@@ -210,6 +210,27 @@ def test_time_series_for_trend_indicators(tmp_path, monkeypatch):
     assert sorted(csv["fiscal_year"].unique()) == s["times"]
 
 
+def test_index_series_for_three_lines(tmp_path, monkeypatch):
+    # 推移の3本線：分子・分母・率を最初の時点＝100の指数にする（全国・都道府県は値のある行の合計）
+    _trend(monkeypatch)
+    ix = _export(tmp_path, "trend_example")["views"]["koso_kuiki"]["series"]["index"]
+    assert ix["base"] == "FY2022"
+    n = ix["national"]
+    assert n["numerator"] == [9, 3, 12] and n["denominator"] == [5, 4, 5]
+    assert n["numerator_index"] == [100.0, 33.3, 133.3] and n["denominator_index"] == [100.0, 80.0, 100.0]
+    assert n["rate_index"] == [100.0, 41.7, 133.3]  # (3/4)/(9/5)、(12/5)/(9/5)
+    assert ix["by_pref"]["43"]["numerator"] == [5, 2, 6]
+    a = ix["areas"]["4312"]
+    assert a["numerator"] == [2, 0, 5] and a["rate_index"] == [100.0, 0.0, 250.0]
+    # 値のない地域は指数も出さない
+    assert ix["areas"]["4302"]["numerator_index"] == [None, None, None]
+
+
+def test_no_index_series_without_pooling(tmp_path, monkeypatch):
+    _trend(monkeypatch, time_stat="mean")
+    assert "index" not in _export(tmp_path, "trend_example")["views"]["koso_kuiki"]["series"]
+
+
 def test_time_series_mean(tmp_path, monkeypatch):
     # time_stat: mean のときは、全国・都道府県の線が値の平均になる
     _trend(monkeypatch, time_stat="mean")

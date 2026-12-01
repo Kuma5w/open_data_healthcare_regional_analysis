@@ -2,10 +2,10 @@
  "format": 2,
  "indicator": "recovery_bed_share",
  "name": "回復期病床の割合（休棟中を除く許可病床数に占める割合）",
- "card_version": "0.2.0",
+ "card_version": "0.2.1",
  "script": "indicators/recovery_bed_share.py",
  "script_sha256": "cc98f3a91f9583c85acd787c8104954d26bb1545754ee3c2035584c74a3f66da",
- "generated_at": "2026-12-01T03:37:22+00:00",
+ "generated_at": "2026-12-01T05:07:02+00:00",
  "sample": false,
  "output": {
   "units": [

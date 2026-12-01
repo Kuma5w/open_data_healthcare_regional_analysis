@@ -1,5 +1,5 @@
 id: recovery_bed_share
-version: 0.2.0
+version: 0.2.1
 status: draft
 name: 回復期病床の割合（休棟中を除く許可病床数に占める割合）
 short_description: 病床機能報告で回復期と報告された病床が、病床全体の何％かを構想区域・二次医療圏・医療機関ごとに比べる指標
@@ -50,6 +50,8 @@ caveats:
   - 許可病床数で数えており、実際に稼働している病床数とは異なる。
 
 alternatives:
+  - id: recovery_bed_share_trend
+    reason: 2021〜2025年の5時点の推移を、分子（回復期の病床）・分母（4機能の病床）・割合の3本の線で見る
   - id: recovery_beds_per_100k_75plus
     reason: 割合ではなく、75歳以上人口あたりの回復期病床の量で比べる
   - id: recovery_share_max_used
@@ -100,4 +102,4 @@ formerly:
   - {id: recovery_bed_share_koso, unit: koso_kuiki}
 
 created: "2026-11-26"
-updated: "2026-11-30"  # 0.2.0: 二次医療圏・市区町村・都道府県・医療機関に切り替えられるようにした（id を recovery_bed_share_koso から変更）
+updated: "2026-12-01"  # 0.2.1: 推移の指標（recovery_bed_share_trend）を関連に足した。0.2.0: 二次医療圏・市区町村・都道府県・医療機関に切り替えられるようにした（id を recovery_bed_share_koso から変更）

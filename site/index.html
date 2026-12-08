@@ -1259,7 +1259,7 @@ function drawResult() {
   $("raw-csv").addEventListener("click", async (e) => {
     if (!DL) return;
     e.preventDefault();
-    try { saveFile(doc.csv.split("/").pop(), await getFile(doc.csv).then((r) => r.text())); } catch (_) { $("dl-st").textContent = "CSVを読み込めませんでした。"; }
+    try { saveFile(doc.csv.split("/").pop(), "\ufeff" + await getFile(doc.csv).then((r) => r.text())); } catch (_) { $("dl-st").textContent = "CSVを読み込めませんでした。"; }
   });
   $("ask-res").addEventListener("click", () => setFocus(c.id, true));
   $("hl-off")?.addEventListener("click", () => setResultState({ hl: [] }));
@@ -1689,7 +1689,7 @@ async function viewProfile(params) {
   <p class="note">「全国比」は、地域の値 ÷ 全国の計です。横の線の中央が1（全国並み）で、右端が4倍、左端が4分の1です（対数の目盛）。「上（95％）」などは、指標のページのファネルプロットでの位置（分母の大きさを考えた範囲の外かどうか）、「少数」は全国並みの数が小さく偶然の増減が大きい地域です。人口あたりなどの値の下の小さい数字は、その値のもとになった実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）です。人口の少ない地域では、1施設の増減で値が大きく動くので、値の大小より先に実数を見てください。「少数」の地域には、全国並みなら何施設（床・事業所）にあたるかと、実際の数との差も出しています。項目名を押すと、その指標のページ（意図・分母の理由・注意点・地図）が開きます。</p>
   <h3>使っている指標</h3><ul class="c">${PF.sources.map((s) => `<li><a href="#ind-${toHash(s.indicator)}">${esc(s.name)}</a> <span class="note">v${esc(s.card_version)}</span></li>`).join("")}</ul>
   <h3>再現とダウンロード</h3><p>定義は <a href="${gh(`profiles/${PF.profile}.yaml`)}">profiles/${esc(PF.profile)}.yaml</a>（どの指標のどの値を、どのブロックに並べるか）。<code>chiiki-od profile</code> が、指標の結果のファイルからこのページのファイルを作ります。</p>
-  <p class="np">CSV（地域ごとに1行、項目ごとに1列。全国比は <code>__ratio</code> の列）：${unitList(PF.units).map((u) => `<a href="${esc(PF.views[u].csv)}" download>${esc(UNIT[u])}</a>`).join("・")}　<button class="btn ghost" type="button" id="pf-print">印刷・PDF</button></p>
+  <p class="np">CSV（地域ごとに1行、項目ごとに1列。全国比は <code>__ratio</code> の列）：${unitList(PF.units).map((u) => `<a href="${esc(PF.views[u].csv)}" download class="pf-csv">${esc(UNIT[u])}</a>`).join("・")}　<button class="btn ghost" type="button" id="pf-print">印刷・PDF</button> <span class="fst" id="pf-st" role="status"></span></p>
   <p class="note np"><a href="${esc(feedbackUrl(`［感想］${PF.name}`))}">地域プロファイルへの感想・意見を送る（GitHub の Issue。公開されます）</a></p>
   <p class="note">v${esc(PF.version)}（${esc(STATUS[PF.status] || PF.status)}）　作成日時：<span class="num">${esc(PF.generated_at)}</span></p></div>`;
   let main;
@@ -1727,6 +1727,14 @@ async function viewProfile(params) {
   $("pf-p").addEventListener("change", (e) => { location.hash = pfHash(unit === "prefecture" ? { u: unit, a: e.target.value } : { u: unit, pref: e.target.value }); });
   $("pf-a")?.addEventListener("change", (e) => { location.hash = pfHash(e.target.value ? { u: unit, a: e.target.value } : { u: unit, pref }); });
   $("pf-print").addEventListener("click", () => window.print());
+  // claude.ai 上ではページから直接ダウンロードできないため、downloads の機能で保存する（指標の「結果を見る」の CSV と同じ）。
+  // 読み込むと先頭の BOM が落ちるので付け直す（Excel で日本語が化けないように）
+  document.querySelectorAll(".pf-csv").forEach((a) => a.addEventListener("click", async (e) => {
+    if (!DL) return;
+    e.preventDefault();
+    const path = a.getAttribute("href");
+    try { saveFile(path.split("/").pop(), "\ufeff" + await getFile(path).then((r) => r.text()), $("pf-st")); } catch (_) { $("pf-st").textContent = "CSVを読み込めませんでした。"; }
+  }));
 }
 
 function viewDatasets() {

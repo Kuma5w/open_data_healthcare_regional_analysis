@@ -4,7 +4,7 @@
   chiiki-od list                       登録済みのデータセットと指標を一覧する
   chiiki-od fetch <dataset> [--from-dir D]  元データを取得する（data/raw/）
   chiiki-od convert <dataset>          Parquetに変換する（data/processed/）
-  chiiki-od run <indicator> [--sample] [--unit U]  指標を計算する（data/outputs/）
+  chiiki-od run <indicator> [--sample] [--unit U] [--small-area]  指標を計算する（data/outputs/。--small-area は町丁字ごと）
   chiiki-od results [indicator ...]    サイトに載せる結果を作る（site/results/）
   chiiki-od results --from-rows <id>   いまの結果の行から、要約・比べる相手・ファネルを作り直す
   chiiki-od compare <indicator> [--unit U] [--out F] [--wide]  比べる相手との差・比とファネルの位置をCSVに書く
@@ -57,7 +57,10 @@ def _run(args) -> int:
     unit = args.unit if args.unit and args.unit != units[0] else None
     if args.unit and args.unit not in units:
         raise ValueError(f"{args.indicator} の集計単位は {', '.join(units)} です（--unit {args.unit} は使えません）")
-    result, notes, out = runner.run(args.indicator, sample=args.sample, ward_level=args.ward_level, unit=unit)
+    if args.small_area and (unit or args.ward_level):
+        raise ValueError("--small-area は町丁字ごとの表を書き出すので、--unit・--ward-level と一緒には使えません")
+    result, notes, out = runner.run(args.indicator, sample=args.sample, ward_level=args.ward_level, unit=unit,
+                                    small_area=args.small_area)
     if args.sample:
         print("※ 合成サンプルデータでの実行です（実際の値ではありません）")
     print(result.head(20).to_string(index=False))
@@ -136,6 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--sample", action="store_true", help="tests/fixtures の合成サンプルで実行")
     r.add_argument("--ward-level", action="store_true", help="政令市を区単位のまま出力")
     r.add_argument("--unit", help="集計単位（指標カードの output.units のどれか。省略すると先頭）")
+    r.add_argument("--small-area", action="store_true", help="町丁字ごとの表を書き出す（国勢調査の小地域集計を使う指標だけ。サイトには載せない）")
     r.set_defaults(func=_run)
     rs = sub.add_parser("results", help="サイトの「結果を見る」に載せる結果を site/results/ に作る")
     rs.add_argument("indicator", nargs="*", help="指標のid（省略すると output のある全指標）")

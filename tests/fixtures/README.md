@@ -17,3 +17,5 @@
   `population_jumin_age_sample.csv`（男女・5歳階級別の人口。`population_jumin_sample.csv` と同じ市区町村と全国）、
   `ipss_projection_sample.csv`（2025年・2040年の推計人口）、`municipal_base_sample.csv`（面積。熊本市西区は可住地面積なし、特別区部の合計行あり）。
 - `medical_facility_survey_table2_raw_sample.csv`：医療施設調査 第2表の元の形（Shift_JIS、都道府県・二次医療圏・市区町村の3段の行、記号「-」）を小さくまねたもの。パーサーのテストに使う。
+- `census_small_area_h03_sample.csv`・`census_small_area_h06_01_sample.csv`：令和7年国勢調査 小地域集計の第3表・第6-1表の元の形（Shift_JIS、表題と見出しの行、区分ごとの行、地域階層レベル1〜4、記号「-」と秘匿「X」）を小さくまねたもの。見出しの行は本物と同じで、数値と町丁字名は架空。
+  熊本市中央区・東区（市の合計行なし）と宇城市の3市区町村で、秘匿の地域とその合算先、丁目（レベル4）とその合計の大字（レベル3）を含めています。レベル2・3の合計は市区町村の行と一致します。

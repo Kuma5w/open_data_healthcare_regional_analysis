@@ -22,9 +22,11 @@
 
 住民基本台帳に基づく人口などは、総務省の利用規約に従います（URLは `datasets/population_jumin_r7.yaml`・`population_jumin_r8.yaml` に記載。要確認）。
 
-## e-Stat で公表されている統計（患者調査・介護給付費等実態統計・統計でみる市区町村のすがた）
+## e-Stat で公表されている統計（患者調査・介護給付費等実態統計・統計でみる市区町村のすがた・国勢調査）
 
-政府統計の総合窓口（e-Stat）の利用規約（https://www.e-stat.go.jp/terms-of-use）に従います。出典の書き方は `datasets/patient_survey_r5_rates.yaml`・`ltc_recipients_r8.yaml`・`municipal_base_2026.yaml` の `license.attribution` にあります。
+政府統計の総合窓口（e-Stat）の利用規約（https://www.e-stat.go.jp/terms-of-use）に従います。出典の書き方は `datasets/patient_survey_r5_rates.yaml`・`ltc_recipients_r8.yaml`・`municipal_base_2026.yaml`・`census_r7_small_area_age.yaml`・`census_r7_small_area_households.yaml` の `license.attribution` にあります。
+
+> 出典：総務省統計局「令和7年国勢調査 小地域集計」（第6-1表）を加工して作成
 
 ## 国立社会保障・人口問題研究所のデータ
 

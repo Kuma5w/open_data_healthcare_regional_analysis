@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T06:51:49+00:00",
+  "generated_at": "2026-12-08T08:30:13+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -1402,6 +1402,139 @@
       ],
       "created": "2026-11-26",
       "updated": "2026-11-26"
+    },
+    {
+      "id": "elderly_living_alone_share",
+      "version": "0.1.0",
+      "status": "draft",
+      "name": "一人暮らしの高齢者の割合（65歳以上人口に占める65歳以上の単独世帯）",
+      "short_description": "65歳以上の人のうち一人暮らしの人の割合を、市区町村・二次医療圏・構想区域・都道府県ごとに比べる（令和7年国勢調査の小地域集計から）",
+      "unit_of_analysis": "municipality",
+      "unit_note": "市区町村・二次医療圏・構想区域・都道府県を切り替えて見られる（初期表示は市区町村）。 国勢調査の小地域集計の、市区町村（政令市は区）の行の値を使う。市区町村の単位では、政令指定都市は区を足し上げて市にまとめる。 二次医療圏・構想区域は reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）で区・市町村をまとめる。 町丁字ごとの値はサイトに載せていない。手元で chiiki-od run elderly_living_alone_share --small-area を実行すると、町丁字ごとの CSV を書き出せる。\n",
+      "numerator": {
+        "description": "65歳以上の単独世帯の数（一人暮らしの高齢者の数。単独世帯の世帯人員は1人なので、人数と同じ）。国勢調査 小地域集計 第6-1表の「（再掲）65歳以上の単独世帯」",
+        "dataset": "census_r7_small_area_households",
+        "as_of": "2025年10月1日"
+      },
+      "denominator": {
+        "description": "65歳以上人口（国勢調査 小地域集計 第3表の「（再掲）65歳以上」。施設等に入所している人を含む。年齢「不詳」の人は含まない）",
+        "dataset": "census_r7_small_area_age",
+        "as_of": "2025年10月1日"
+      },
+      "formula": "65歳以上の単独世帯数 ÷ 65歳以上人口 × 100",
+      "intent": "地域医療構想策定ガイドラインは、在宅医療・介護との連携の協議で、退院支援、在宅療養の継続、急変時対応、看取り、施設入所について、 どの場面でどの関係者がどの役割を担うかを整理するよう求めている（Ⅱ-６、Ⅱ-７）。一人暮らしの高齢者は、退院後に自宅で療養を続けるときに家族の支えがなく、 訪問診療・訪問看護・訪問介護や介護保険施設への入所の必要が大きくなりやすい。 高齢者のうち一人暮らしの人がどれくらいいるかを、市区町村から都道府県まで同じ方法で比べ、在宅医療・介護の受け皿を考える材料にするための指標。 地域プロファイルでは「人口と需要の見通し」のブロックに並べ、同じページの「回復期・慢性期・在宅・介護の受け皿」と合わせて見る。 町丁字ごとの値（手元で書き出せる）は、市区町村の中で一人暮らしの高齢者が多い地区を確かめるのに使える。\n",
+      "why_this_denominator": "総務省統計局の公表（人口等基本集計 結果の概要）と同じく、65歳以上人口を分母にした。一般世帯数を分母にすると、若い単身者の多い都市部では高齢者の状況が見えにくくなるため。 分子は一般世帯の一人暮らしだけで、分母には施設等（老人ホーム・病院など）に入所している人も含む。施設入所の多い地域では、値が小さく出る。\n",
+      "interpretation": "値が大きいほど、65歳以上の人のうち一人暮らしの人が多い。都市部と、若い世代が出ていった中山間地・離島で大きくなりやすい。 人口の少ない市町村では、少ない人数で値が大きく動く（実数と、ファネルプロットの「少数」を合わせて見る）。 国勢調査の原数値なので、年齢が分からない人の多い地域（年齢「不詳」の割合が大きい地域）では、値が実際より小さく出ている可能性がある。\n",
+      "policy_questions": [
+        "一人暮らしの高齢者が多く、退院後の療養を家族に頼りにくい構想区域・市区町村はどこか",
+        "一人暮らしの高齢者が多い地域で、訪問診療・訪問看護・訪問介護や介護保険施設の受け皿は足りているか",
+        "市区町村の中で、一人暮らしの高齢者が集まっている町丁字はどこか（手元で町丁字の値を書き出して確かめる）"
+      ],
+      "caveats": [
+        "令和7年国勢調査 小地域集計の原数値（2025年10月1日）。年齢「不詳」の人は、分子にも分母にも入らない。総務省統計局の公表値（不詳補完値）は65歳以上の単独世帯 815万3千人、65歳以上人口に占める割合 22.6％で、この指標の全国計（原数値、753万人、21.3％）より大きい。年齢不詳は一人暮らしの人に多いため、原数値では割合が小さく出る。",
+        "年齢「不詳」の人の割合（列 age_unknown_pct）は、都道府県で1.5〜6.3％と差がある（全国2.7％）。この割合の大きい地域では、値が実際より小さく出ている可能性が大きい。地域どうしを比べるときは、この列も見る。",
+        "分子は一般世帯の一人暮らしだけで、施設等の世帯（老人ホーム・病院など）に入所している人は入らない。分母には入所している人も含む。",
+        "世帯の家族類型が「不詳」の一般世帯（全国0.35％）は、単独世帯に数えられていない。",
+        "人口の少ない市町村（全町避難などで人口が大きく減った市町村を含む）では、少ない人数で値が大きく動く。",
+        "町丁字ごとの値は、秘匿の地域（全国で約7,700地区）が欠損で、その値は秘匿先の地域に合算されている。丁目（レベル4）は大字（レベル3）の内訳なので、足し上げるときはレベル2とレベル3だけを使う。",
+        "構想区域・二次医療圏は、市区町村（政令市は区）を reference/koso_kuiki.csv（令和7年度の構想区域マスタ）でまとめたもの。"
+      ],
+      "alternatives": [
+        {
+          "id": "elderly_only_household_share",
+          "reason": "高齢者だけの世帯（一人暮らしと高齢夫婦などを合わせた、65歳以上の世帯員だけの一般世帯）の割合で見る（同じ第6-1表から作れる）"
+        },
+        {
+          "id": "homecare_offices_per_65plus",
+          "reason": "一人暮らしの高齢者を支える訪問介護の事業所の量を、同じ単位で見る"
+        },
+        {
+          "id": "visiting_nursing_offices_per_65plus",
+          "reason": "在宅療養を支える訪問看護の事業所の量を、同じ単位で見る"
+        }
+      ],
+      "authors": [
+        {
+          "name": "H.I."
+        }
+      ],
+      "script": "indicators/elderly_living_alone_share.py",
+      "output": {
+        "units": [
+          "municipality",
+          "secondary_medical_area",
+          "koso_kuiki",
+          "prefecture"
+        ],
+        "area_code": "area_code",
+        "area_name": "area_name",
+        "value": "living_alone_pct",
+        "numerator": "elderly_single",
+        "denominator": "pop_65plus",
+        "scale": 100,
+        "digits": 1,
+        "unit": "％",
+        "measures": [
+          {
+            "column": "living_alone_pct",
+            "kind": "rate",
+            "label": "割合"
+          },
+          {
+            "column": "elderly_single",
+            "kind": "count",
+            "formula": "65歳以上の単独世帯数（実数）",
+            "denominator_description": "なし（実数）",
+            "why_this_denominator": "割合でそろえず、一人暮らしの高齢者の人数そのものを見る。訪問の件数や見守りの体制など、地域で支える量を考えるときの出発点になる。",
+            "interpretation": "値が大きいほど、一人暮らしの高齢者が多い。人口の大きい地域ほど大きく出るので、地域どうしの多い少ないは割合で比べる。"
+          }
+        ],
+        "columns": [
+          {
+            "name": "area_code",
+            "label": "地域コード"
+          },
+          {
+            "name": "area_name",
+            "label": "地域名"
+          },
+          {
+            "name": "elderly_single",
+            "label": "65歳以上の単独世帯数（一人暮らしの高齢者）",
+            "unit": "人"
+          },
+          {
+            "name": "pop_65plus",
+            "label": "65歳以上人口（国勢調査）",
+            "unit": "人"
+          },
+          {
+            "name": "living_alone_pct",
+            "label": "65歳以上人口に占める一人暮らしの割合",
+            "unit": "％"
+          },
+          {
+            "name": "age_unknown_pct",
+            "label": "年齢「不詳」の人の割合（値の確からしさの目安）",
+            "unit": "％"
+          }
+        ]
+      },
+      "references": [
+        {
+          "title": "令和7年国勢調査 小地域集計（総務省統計局、e-Stat）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=0&toukei=00200521&tstat=000001230925&tclass1=000001230928&tclass2=000001244578&tclass3=000001250617&tclass4=000001250618&tclass5val=0"
+        },
+        {
+          "title": "令和7年国勢調査 人口等基本集計 結果の概要（総務省統計局、令和8年9月29日）",
+          "url": "https://www.stat.go.jp/data/kokusei/2025/kekka/pdf/outline_01.pdf"
+        },
+        {
+          "title": "地域医療構想策定ガイドライン（2026）Ⅱ-６ 在宅医療、Ⅱ-７ 介護との連携"
+        }
+      ],
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
     },
     {
       "id": "general_clinics_per_100k",
@@ -4918,6 +5051,358 @@
       "codebook": "codebooks/bed_function_report_r7_ward.csv"
     },
     {
+      "id": "census_r7_small_area_age",
+      "title": "令和7年国勢調査 小地域集計 第3表 男女、年齢（5歳階級）別人口、平均年齢及び総年齢－町丁・字等",
+      "publisher": "総務省統計局（令和7年国勢調査。e-Stat で公表）",
+      "source_page": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=0&toukei=00200521&tstat=000001230925&tclass1=000001230928&tclass2=000001244578&tclass3=000001250617&tclass4=000001250618&tclass5val=0",
+      "attribution": "出典：総務省統計局「令和7年国勢調査 小地域集計」（第3表）を加工して作成",
+      "update_frequency": "5年ごと（国勢調査。令和7年10月1日現在）",
+      "verified": true,
+      "columns": [
+        {
+          "name": "category",
+          "type": "str",
+          "description": "男女（total・male・female）"
+        },
+        {
+          "name": "municipality_code",
+          "type": "str",
+          "description": "5桁（検査数字なし）。政令市は区のコード（市の合計行はない）"
+        },
+        {
+          "name": "pref_code",
+          "type": "str"
+        },
+        {
+          "name": "small_area_code",
+          "type": "str",
+          "description": "市区町村の行は空。大字・町は4桁、丁目は6桁（先頭4桁が大字）"
+        },
+        {
+          "name": "key_code",
+          "type": "str",
+          "description": "e-Stat の境界データの KEY_CODE と同じ形"
+        },
+        {
+          "name": "level",
+          "type": "int",
+          "description": "1 市区町村、2 町丁字（下の階層なし）、3 大字（丁目の合計）、4 丁目"
+        },
+        {
+          "name": "secret",
+          "type": "str",
+          "description": "「秘匿地域」（値は X→欠損）または「合算地域あり」"
+        },
+        {
+          "name": "secret_to",
+          "type": "str",
+          "description": "秘匿地域の値を合算した地域の町丁字コード"
+        },
+        {
+          "name": "merged_from",
+          "type": "str",
+          "description": "合算地域ありの行に、合算された地域の町丁字コード（; 区切り）"
+        },
+        {
+          "name": "pref_name",
+          "type": "str"
+        },
+        {
+          "name": "city_group_name",
+          "type": "str"
+        },
+        {
+          "name": "municipality_name",
+          "type": "str",
+          "description": "政令市の区は「熊本市中央区」の形"
+        },
+        {
+          "name": "oaza_name",
+          "type": "str"
+        },
+        {
+          "name": "aza_name",
+          "type": "str"
+        },
+        {
+          "name": "total",
+          "type": "int",
+          "description": "人口の総数（年齢不詳を含む）"
+        },
+        {
+          "name": "age_0_4",
+          "type": "int"
+        },
+        {
+          "name": "age_5_9",
+          "type": "int"
+        },
+        {
+          "name": "age_10_14",
+          "type": "int"
+        },
+        {
+          "name": "age_15_19",
+          "type": "int"
+        },
+        {
+          "name": "age_20_24",
+          "type": "int"
+        },
+        {
+          "name": "age_25_29",
+          "type": "int"
+        },
+        {
+          "name": "age_30_34",
+          "type": "int"
+        },
+        {
+          "name": "age_35_39",
+          "type": "int"
+        },
+        {
+          "name": "age_40_44",
+          "type": "int"
+        },
+        {
+          "name": "age_45_49",
+          "type": "int"
+        },
+        {
+          "name": "age_50_54",
+          "type": "int"
+        },
+        {
+          "name": "age_55_59",
+          "type": "int"
+        },
+        {
+          "name": "age_60_64",
+          "type": "int"
+        },
+        {
+          "name": "age_65_69",
+          "type": "int"
+        },
+        {
+          "name": "age_70_74",
+          "type": "int"
+        },
+        {
+          "name": "age_75_79",
+          "type": "int"
+        },
+        {
+          "name": "age_80_84",
+          "type": "int"
+        },
+        {
+          "name": "age_85_89",
+          "type": "int"
+        },
+        {
+          "name": "age_90_94",
+          "type": "int"
+        },
+        {
+          "name": "age_95_99",
+          "type": "int"
+        },
+        {
+          "name": "age_100plus",
+          "type": "int"
+        },
+        {
+          "name": "age_unknown",
+          "type": "int"
+        },
+        {
+          "name": "age_under15",
+          "type": "int"
+        },
+        {
+          "name": "age_15_64",
+          "type": "int"
+        },
+        {
+          "name": "age_65plus",
+          "type": "int"
+        },
+        {
+          "name": "age_75plus",
+          "type": "int"
+        },
+        {
+          "name": "age_85plus",
+          "type": "int"
+        },
+        {
+          "name": "age_20_69",
+          "type": "int"
+        },
+        {
+          "name": "total_age",
+          "type": "float",
+          "description": "年齢不詳を除く"
+        },
+        {
+          "name": "mean_age",
+          "type": "float",
+          "description": "年齢不詳を除く"
+        }
+      ],
+      "notes": [
+        "e-Stat の令和7年国勢調査 小地域集計（2026年12月1日公表）から、都道府県ごとの CSV をダウンロードして、都道府県ごとのフォルダ（01_北海道 … 47_沖縄県）に置く。--from-dir にはそのフォルダの親を指定する。",
+        "記号「-」は該当なし（0）、「X」は秘匿（欠損。0にはしない）。秘匿地域の値は秘匿先の地域に合算されている。",
+        "市区町村の行（level 1）の値には秘匿がない。市区町村・構想区域・二次医療圏・都道府県の指標は、この行から作る。",
+        "町丁字の行は、レベル2（下の階層なし）とレベル3（丁目の合計）を足すと市区町村の値になる。レベル4（丁目）はレベル3の内訳（丁目の秘匿先が大字のとき、大字の値は丁目の合計より大きい）。",
+        "境界データ（町丁・字等の地図）は含まない。key_code で e-Stat の境界データとつなげる。"
+      ],
+      "related": [
+        "census_r7_small_area_households",
+        "population_jumin_r8"
+      ],
+      "codebook": null
+    },
+    {
+      "id": "census_r7_small_area_households",
+      "title": "令和7年国勢調査 小地域集計 第6-1表 世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+      "publisher": "総務省統計局（令和7年国勢調査。e-Stat で公表）",
+      "source_page": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=0&toukei=00200521&tstat=000001230925&tclass1=000001230928&tclass2=000001244578&tclass3=000001250617&tclass4=000001250618&tclass5val=0",
+      "attribution": "出典：総務省統計局「令和7年国勢調査 小地域集計」（第6-1表）を加工して作成",
+      "update_frequency": "5年ごと（国勢調査。令和7年10月1日現在）",
+      "verified": true,
+      "columns": [
+        {
+          "name": "category",
+          "type": "str",
+          "description": "世帯員の年齢による世帯の種類（all・with_under6・with_under18・with_65plus・only_65plus）"
+        },
+        {
+          "name": "municipality_code",
+          "type": "str",
+          "description": "5桁（検査数字なし）。政令市は区のコード（市の合計行はない）"
+        },
+        {
+          "name": "pref_code",
+          "type": "str"
+        },
+        {
+          "name": "small_area_code",
+          "type": "str",
+          "description": "市区町村の行は空。大字・町は4桁、丁目は6桁（先頭4桁が大字）"
+        },
+        {
+          "name": "key_code",
+          "type": "str",
+          "description": "e-Stat の境界データの KEY_CODE と同じ形"
+        },
+        {
+          "name": "level",
+          "type": "int",
+          "description": "1 市区町村、2 町丁字（下の階層なし）、3 大字（丁目の合計）、4 丁目"
+        },
+        {
+          "name": "secret",
+          "type": "str",
+          "description": "「秘匿地域」（値は X→欠損）または「合算地域あり」"
+        },
+        {
+          "name": "secret_to",
+          "type": "str",
+          "description": "秘匿地域の値を合算した地域の町丁字コード"
+        },
+        {
+          "name": "merged_from",
+          "type": "str",
+          "description": "合算地域ありの行に、合算された地域の町丁字コード（; 区切り）"
+        },
+        {
+          "name": "pref_name",
+          "type": "str"
+        },
+        {
+          "name": "city_group_name",
+          "type": "str"
+        },
+        {
+          "name": "municipality_name",
+          "type": "str",
+          "description": "政令市の区は「熊本市中央区」の形"
+        },
+        {
+          "name": "oaza_name",
+          "type": "str"
+        },
+        {
+          "name": "aza_name",
+          "type": "str"
+        },
+        {
+          "name": "households",
+          "type": "int",
+          "description": "一般世帯数"
+        },
+        {
+          "name": "kin_only",
+          "type": "int"
+        },
+        {
+          "name": "nuclear",
+          "type": "int"
+        },
+        {
+          "name": "couple_only",
+          "type": "int"
+        },
+        {
+          "name": "couple_with_children",
+          "type": "int"
+        },
+        {
+          "name": "other_kin",
+          "type": "int"
+        },
+        {
+          "name": "with_nonkin",
+          "type": "int"
+        },
+        {
+          "name": "single",
+          "type": "int"
+        },
+        {
+          "name": "family_type_unknown",
+          "type": "int"
+        },
+        {
+          "name": "three_generation",
+          "type": "int"
+        },
+        {
+          "name": "elderly_couple_only",
+          "type": "int"
+        },
+        {
+          "name": "elderly_single",
+          "type": "int",
+          "description": "一人暮らしの高齢者の数（単独世帯の世帯人員は1人）"
+        }
+      ],
+      "notes": [
+        "e-Stat の令和7年国勢調査 小地域集計（2026年12月1日公表）から、都道府県ごとの CSV をダウンロードして、都道府県ごとのフォルダ（01_北海道 … 47_沖縄県）に置く。--from-dir にはそのフォルダの親を指定する。",
+        "記号「-」は該当なし（0）、「X」は秘匿（欠損。0にはしない）。秘匿地域の値は秘匿先の地域に合算されている。",
+        "市区町村の行（level 1）の値には秘匿がない。市区町村・構想区域・二次医療圏・都道府県の指標は、この行から作る。",
+        "町丁字の行は、レベル2（下の階層なし）とレベル3（丁目の合計）を足すと市区町村の値になる。レベル4（丁目）はレベル3の内訳（丁目の秘匿先が大字のとき、大字の値は丁目の合計より大きい）。",
+        "境界データ（町丁・字等の地図）は含まない。key_code で e-Stat の境界データとつなげる。"
+      ],
+      "related": [
+        "census_r7_small_area_age"
+      ],
+      "codebook": null
+    },
+    {
       "id": "ipss_projection_r5",
       "title": "日本の地域別将来推計人口（令和5年推計） 男女・5歳階級別の推計人口（全都道府県・市区町村一括）",
       "publisher": "国立社会保障・人口問題研究所",
@@ -7253,6 +7738,30 @@
       "card_version": "0.1.0",
       "stale": []
     },
+    "elderly_living_alone_share": {
+      "path": "results/elderly_living_alone_share.json",
+      "units": [
+        "municipality",
+        "secondary_medical_area",
+        "koso_kuiki",
+        "prefecture"
+      ],
+      "csv": {
+        "municipality": "results/elderly_living_alone_share.csv",
+        "secondary_medical_area": "results/elderly_living_alone_share.secondary_medical_area.csv",
+        "koso_kuiki": "results/elderly_living_alone_share.koso_kuiki.csv",
+        "prefecture": "results/elderly_living_alone_share.prefecture.csv"
+      },
+      "rows": {
+        "municipality": 1741,
+        "secondary_medical_area": 330,
+        "koso_kuiki": 339,
+        "prefecture": 47
+      },
+      "generated_at": "2026-12-08T08:27:00+00:00",
+      "card_version": "0.1.0",
+      "stale": []
+    },
     "general_clinics_per_100k": {
       "path": "results/general_clinics_per_100k.json",
       "units": [
@@ -7671,7 +8180,7 @@
         "municipality": "profiles/region_profile.municipality.csv",
         "prefecture": "profiles/region_profile.prefecture.csv"
       },
-      "generated_at": "2026-12-08T06:45:57+00:00",
+      "generated_at": "2026-12-08T08:30:11+00:00",
       "stale": []
     }
   ],

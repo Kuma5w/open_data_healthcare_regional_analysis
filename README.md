@@ -33,11 +33,12 @@
 | 病床 | [75歳以上人口10万人あたり回復期病床数](indicators/recovery_beds_per_100k_75plus.yaml) | 構想区域・二次医療圏・市区町村・都道府県 | 病床機能報告（令和7年度）、住民基本台帳人口 |
 | 医療施設 | 人口10万人あたりの[病院数](indicators/hospitals_per_100k.yaml)・[一般診療所数](indicators/general_clinics_per_100k.yaml)・[歯科診療所数](indicators/dental_clinics_per_100k.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
 | 介護サービス | 65歳以上人口1万人あたり事業所数：[訪問介護](indicators/homecare_offices_per_65plus.yaml)・[訪問看護](indicators/visiting_nursing_offices_per_65plus.yaml)・[訪問リハビリテーション](indicators/visiting_rehab_offices_per_65plus.yaml)・[通所介護](indicators/day_service_offices_per_65plus.yaml)・[通所リハビリテーション](indicators/day_rehab_offices_per_65plus.yaml)・[短期入所生活介護](indicators/short_stay_offices_per_65plus.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 介護サービス情報公表システム、住民基本台帳人口 |
+| 世帯 | [一人暮らしの高齢者の割合](indicators/elderly_living_alone_share.yaml)（65歳以上人口に占める65歳以上の単独世帯。町丁字ごとの値は手元で書き出せる） | 市区町村・二次医療圏・構想区域・都道府県 | 令和7年国勢調査 小地域集計 |
 | 精神医療（病床・医師） | 人口10万人あたりの[精神病床数](indicators/psychiatric_beds_per_100k_pref.yaml)・[在院患者数](indicators/psychiatric_inpatients_per_100k_pref.yaml)・[精神科医師数](indicators/psychiatrists_per_100k_pref.yaml)、[精神病床の利用率](indicators/psychiatric_bed_occupancy_pref.yaml)、[措置入院受入可能病床の利用状況](indicators/involuntary_bed_use_pref.yaml) | 都道府県 | 精神保健福祉資料（630調査、令和7年度）、住民基本台帳人口 |
 | 精神医療（構想区域など） | [人口10万人あたり精神病床数（医療施設調査）](indicators/psychiatric_beds_per_100k.yaml) | 構想区域・二次医療圏・市区町村・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
 | 精神医療（診療実績） | [精神科救急医療体制整備事業に参画する病院数](indicators/psy_emergency_hospitals_per_1m_pref.yaml)、専門外来を持つ病院数：[児童・思春期](indicators/child_adolescent_clinics_per_1m_pref.yaml)・[依存症](indicators/addiction_clinics_per_1m_pref.yaml)・[認知症](indicators/dementia_clinics_per_1m_pref.yaml)・[うつ病](indicators/depression_clinics_per_1m_pref.yaml)・[発達障害](indicators/developmental_clinics_per_1m_pref.yaml)・[摂食障害](indicators/eating_disorder_clinics_per_1m_pref.yaml)、[医療保護入院の1年時点の退院率](indicators/medical_protection_discharge_1y_pref.yaml) | 都道府県 | 精神保健福祉資料（630調査、令和7年度）、住民基本台帳人口 |
 
-人口あたりの指標の分母（総人口・65歳以上・75歳以上・20歳未満など）と、その理由は各カードに書いてあります。二次医療圏・構想区域などに切り替えられる11指標は、年齢調整（患者調査の受療率・介護の受給率による）・2040年の需要あたり（社人研の地域別将来推計人口による）・可住地面積あたりの値も見られます（[docs/datasets/demand_adjustment.md](docs/datasets/demand_adjustment.md)）。`chiiki-od list` でも一覧できます。単位を切り替えられる指標は、以前は構想区域版を別の指標にしていたものを1つにまとめました（古いリンクはまとめた指標に読み替えます）。二次医療圏と構想区域は、秋田県と三重県のほかは同じ区切りです。
+人口あたりの指標の分母（総人口・65歳以上・75歳以上・20歳未満など）と、その理由は各カードに書いてあります。二次医療圏・構想区域などに切り替えられる指標のうち11指標は、年齢調整（患者調査の受療率・介護の受給率による）・2040年の需要あたり（社人研の地域別将来推計人口による）・可住地面積あたりの値も見られます（[docs/datasets/demand_adjustment.md](docs/datasets/demand_adjustment.md)）。`chiiki-od list` でも一覧できます。単位を切り替えられる指標は、以前は構想区域版を別の指標にしていたものを1つにまとめました（古いリンクはまとめた指標に読み替えます）。二次医療圏と構想区域は、秋田県と三重県のほかは同じ区切りです。
 
 ## 3つの約束
 
@@ -109,6 +110,7 @@ chiiki-od convert bed_function_report_r7_form2_monthly
 - [医療施設調査](docs/datasets/medical_facility_survey.md)
 - [精神保健福祉資料（630調査）](docs/datasets/mental_health_630.md)
 - [住民基本台帳人口](docs/datasets/population_jumin.md)
+- [令和7年国勢調査 小地域集計](docs/datasets/census_small_area.md)（町丁・字等。年齢別人口と世帯の家族類型）
 - [年齢調整・2040年の需要・可住地面積に使うデータ](docs/datasets/demand_adjustment.md)（患者調査・介護給付費等実態統計・地域別将来推計人口・統計でみる市区町村のすがた）
 
 ### 変換後のデータを直接使う

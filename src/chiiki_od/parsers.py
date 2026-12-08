@@ -70,6 +70,13 @@ def parse_ipss_projection(ds: dict):
     return parse_ipss_projection(ds)
 
 
+def parse_census_small_area(ds: dict):
+    """国勢調査 小地域集計（町丁・字等別、都道府県ごとの CSV）。詳細は chiiki_od.census_small_area。"""
+    from .census_small_area import parse_dataset
+
+    return parse_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -80,4 +87,5 @@ PARSERS = {
     "ltc_recipients": parse_ltc_recipients,
     "municipal_base": parse_municipal_base,
     "ipss_projection": parse_ipss_projection,
+    "census_small_area": parse_census_small_area,
 }

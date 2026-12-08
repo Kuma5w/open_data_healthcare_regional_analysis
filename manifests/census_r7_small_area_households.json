@@ -1,0 +1,1029 @@
+{
+  "dataset": "census_r7_small_area_households",
+  "files": {
+    "p01": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p01.csv",
+      "bytes": 18367793,
+      "sha256": "a9f1e69828d86aff9e99c0e724e108d90dafd70063e1eccb3159a227168f5bc8",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p02": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p02.csv",
+      "bytes": 3522319,
+      "sha256": "17a64a70e60d8386d77711998aaf1fa6264047d694c423dd2b91a6067810d85e",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p03": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p03.csv",
+      "bytes": 3013566,
+      "sha256": "e54de02dabd4c8eb2cad1c228d5e0c8d276437087505fa9a2b15165ba2d3f762",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p04": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p04.csv",
+      "bytes": 4123171,
+      "sha256": "98e4a3afb944cb06769a85fdfe3fda09ecdd5b7431c47ed3586e65a21f7d1c60",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p05": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p05.csv",
+      "bytes": 3296726,
+      "sha256": "3e278fdc0178d16690d85afd0670f4b4ab626c440cff1ca4da40bac0f41f58c4",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p06": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p06.csv",
+      "bytes": 3417749,
+      "sha256": "199c6cc339cd1d1bb60274474ad09f5708c42f9b4de46a11c9c9fdbaa9ebc0f4",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p07": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p07.csv",
+      "bytes": 5085144,
+      "sha256": "f6fe3a46e5f0ca0e3c9c0cf14ccb6ed627e5e2379fb53895972f6a29a46b75aa",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p08": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p08.csv",
+      "bytes": 3310600,
+      "sha256": "da02cf78005d53fd568c0485ee0cec5c3a99e84a62d67543b83a29640bbe8a6f",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p09": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p09.csv",
+      "bytes": 1967635,
+      "sha256": "0df3aa5ffb5ded8d20a2b727289a40e07e792bd90840ba2adaf1146aec3a326c",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p10": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p10.csv",
+      "bytes": 1812058,
+      "sha256": "a32e406b2831489a1932cee3f4f0370829278db41afe86c5dec216f5c03c44f6",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p11": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p11.csv",
+      "bytes": 4969859,
+      "sha256": "3da2258a8876990d833e24899e9eea675d7fbdf1e8e4abe7ad3dac15a4bf730a",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p12": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p12.csv",
+      "bytes": 4615936,
+      "sha256": "809cafe758a712602e4f5cee1ab8901bc475c7f537993ddca7c42c324b2066bc",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p13": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p13.csv",
+      "bytes": 4827031,
+      "sha256": "c5f868441c6d34f0b9366de6eadb519db04a5c6f01abcd6d2389adec579a596b",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p14": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p14.csv",
+      "bytes": 4500427,
+      "sha256": "b0ccd5149a94b7c1bc380301e9b5fb96d6f39b8e96d743fb97d50e162a06825b",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p15": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p15.csv",
+      "bytes": 5816152,
+      "sha256": "df06b34114a48a3f54f5a5e23f3558d177cc371d407869a3f89721f4c4f5da7d",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p16": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p16.csv",
+      "bytes": 2605198,
+      "sha256": "6702d47d17c05efde9a1c7a1c63817bca01859961192a58783c12a8d6024c8b8",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p17": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p17.csv",
+      "bytes": 2499839,
+      "sha256": "a99eebaee343603a20ee71ef2587a1474a5e43ec1211b7a30a68609123cfb877",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p18": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p18.csv",
+      "bytes": 2107418,
+      "sha256": "b2d5e633cbec355cff3c8ee35d6601acaa492ccaff3c866e13e1c134b08aa54b",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p19": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p19.csv",
+      "bytes": 1007038,
+      "sha256": "144cc631ffad66881928e1fc544a86299b1b879e3114fa7928661c85869b418d",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p20": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p20.csv",
+      "bytes": 2743829,
+      "sha256": "d2bb53de882223bfbb3fe2b974c043d75278ebc54148afb41ddd0c10397094e2",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p21": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p21.csv",
+      "bytes": 5916856,
+      "sha256": "1c79945f3b2f44734f91a3462d12904a3a7a78de0cc82cc2d1c84df6e6dddd22",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p22": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p22.csv",
+      "bytes": 3657801,
+      "sha256": "8899aabb39a9e3287a03c181a3cc6897e9b9794953781d87533c4a1811638dda",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p23": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p23.csv",
+      "bytes": 11713308,
+      "sha256": "74872308a6c0c370dcf32d99c72c3bb699795987ab4d47e905e10813e18a23fd",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p24": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p24.csv",
+      "bytes": 2406363,
+      "sha256": "de1498b44aaabf3673416fc46243b4e7c61b97589aefc21995d591657343d2eb",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p25": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p25.csv",
+      "bytes": 2095015,
+      "sha256": "d098cb543474ed0b335453ff2be3949117ec8bbde7b5fb89bc1178192cc26e29",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p26": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p26.csv",
+      "bytes": 7052149,
+      "sha256": "b84c54651ea9eefdf6c2e6110009b8d9b18326a3f1d7f9686febfff79b5b1128",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p27": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p27.csv",
+      "bytes": 7439252,
+      "sha256": "83385bd148c2c334f11e00dc5de2ec7bcf6122087dacd5f35fd3a739a5c8bb0d",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p28": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p28.csv",
+      "bytes": 7599582,
+      "sha256": "4884d67fb5f4b29c05635e507710d67a53764eb626e52e85d8be1d249656b3ef",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p29": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p29.csv",
+      "bytes": 2351927,
+      "sha256": "bd98a2f4a78afff21660eb470926f9f7a4f1c7ca3be33e7dd32798c7c7c5dff7",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p30": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p30.csv",
+      "bytes": 1846931,
+      "sha256": "578c681dd99db09ddb84cd51342199ef708da79673e35568e670b9d62e5caa8f",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p31": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p31.csv",
+      "bytes": 1932297,
+      "sha256": "2349e3bd4113b95d47e3417ecdec8d74d3af05d83d173dc8790827548ecbcfbc",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p32": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p32.csv",
+      "bytes": 954048,
+      "sha256": "33ba1dc6b5bde4f7f0429f482c3176b9e0db2e5cef06632ea3bc9e3602965646",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p33": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p33.csv",
+      "bytes": 4140088,
+      "sha256": "8545239e36c416516f54b4d88fad53bc6a0ba2c73df56613cb576660334c81ed",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p34": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p34.csv",
+      "bytes": 3437331,
+      "sha256": "99ac84a338c3ce7ceaca4668ebabbb5653af8dae16acdda4527ea00404fe7108",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p35": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p35.csv",
+      "bytes": 3202465,
+      "sha256": "fb6bbc1e3f39810aa27d617ca1e86c1fda0d2de4bf262d5659755852db2af855",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p36": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p36.csv",
+      "bytes": 1502136,
+      "sha256": "64c7d4d52b5f6a2c26f3cd2520a94b6ff2503b05185a45420be8f048eb40fc87",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p37": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p37.csv",
+      "bytes": 692077,
+      "sha256": "74dc33349352649a3f837d4b432c77d5a127b08cd29ea33a42b9ea5dd378d612",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p38": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p38.csv",
+      "bytes": 2239351,
+      "sha256": "cdbed3de6b834957fce8bbc7982813c33b1906b90622cd42a7b7c6a53d1e1d36",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p39": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p39.csv",
+      "bytes": 1624465,
+      "sha256": "f665f7ea2d644ba8227b786d6585a20a597c618687eb91085080ca3fcd2bb929",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p40": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p40.csv",
+      "bytes": 6473517,
+      "sha256": "d33825e4194d97441782618d2e26debdb5dbb7ba83c864bc6b919ad675e1b56b",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p41": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p41.csv",
+      "bytes": 1754270,
+      "sha256": "1ed031fbd56d8783d0a8f05ab62cde58088a1b793016797200fdd47692197ecc",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p42": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p42.csv",
+      "bytes": 2691170,
+      "sha256": "117f8347b2a2c3a6a2e4dad06c162e8c774322b774737973ed89ae4c7e337b05",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p43": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p43.csv",
+      "bytes": 2211930,
+      "sha256": "fef2834aca9ba0016baed3ab2b3ed9c8d4e575dd8f44dae3360bcbd402071121",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p44": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p44.csv",
+      "bytes": 1760679,
+      "sha256": "bb5297e6a34c03b1b5d908f98d23ed464ba7db97fb8cd1cef3c41faae423d05c",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p45": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p45.csv",
+      "bytes": 1920749,
+      "sha256": "5f3c94a03cc9adc8535e5c33a74ad90b6dd88aff3e8ed54797f7d44d10b6d6ff",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p46": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p46.csv",
+      "bytes": 1306392,
+      "sha256": "0853d9c709180e1d78b2ddef81272e7ad498a7950beb8de3e9a9f0c7945523c0",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    },
+    "p47": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&toukei=00200521&tstat=000001230925&stat_infid=000040528334",
+      "as_of": "令和7年10月1日",
+      "raw_path": "data/raw/census_r7_small_area_households/p47.csv",
+      "bytes": 1013985,
+      "sha256": "9887fb9797795ab87140bfbab343b61422fbd673f017a3a84c582c745cbecd7f",
+      "fetched_at": "2026-12-08T08:20:42+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/census_r7_small_area_households.parquet",
+    "rows": 1271570,
+    "columns": [
+      "pref_code",
+      "category",
+      "municipality_code",
+      "small_area_code",
+      "level",
+      "secret",
+      "secret_to",
+      "merged_from",
+      "pref_name",
+      "city_group_name",
+      "municipality_name",
+      "oaza_name",
+      "aza_name",
+      "households",
+      "kin_only",
+      "nuclear",
+      "couple_only",
+      "couple_with_children",
+      "other_kin",
+      "with_nonkin",
+      "single",
+      "family_type_unknown",
+      "three_generation",
+      "elderly_couple_only",
+      "elderly_single",
+      "key_code"
+    ],
+    "converted_at": "2026-12-08T08:21:05+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "p01": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 128690,
+        "levels": {
+          "市区町村": 188,
+          "町丁字（下の階層なし）": 4279,
+          "大字（丁目の合計）": 2910,
+          "丁目": 18361
+        },
+        "secret_rows": 8230,
+        "subtotal_mismatches": []
+      },
+      "p02": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 25505,
+        "levels": {
+          "市区町村": 40,
+          "町丁字（下の階層なし）": 909,
+          "大字（丁目の合計）": 559,
+          "丁目": 3593
+        },
+        "secret_rows": 1910,
+        "subtotal_mismatches": []
+      },
+      "p03": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 22380,
+        "levels": {
+          "市区町村": 33,
+          "町丁字（下の階層なし）": 630,
+          "大字（丁目の合計）": 495,
+          "丁目": 3318
+        },
+        "secret_rows": 1115,
+        "subtotal_mismatches": []
+      },
+      "p04": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 29885,
+        "levels": {
+          "市区町村": 39,
+          "町丁字（下の階層なし）": 760,
+          "大字（丁目の合計）": 782,
+          "丁目": 4396
+        },
+        "secret_rows": 795,
+        "subtotal_mismatches": []
+      },
+      "p05": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 24385,
+        "levels": {
+          "市区町村": 25,
+          "町丁字（下の階層なし）": 951,
+          "大字（丁目の合計）": 518,
+          "丁目": 3383
+        },
+        "secret_rows": 1180,
+        "subtotal_mismatches": []
+      },
+      "p06": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 25405,
+        "levels": {
+          "市区町村": 35,
+          "町丁字（下の階層なし）": 1119,
+          "大字（丁目の合計）": 732,
+          "丁目": 3195
+        },
+        "secret_rows": 1295,
+        "subtotal_mismatches": []
+      },
+      "p07": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 37010,
+        "levels": {
+          "市区町村": 59,
+          "町丁字（下の階層なし）": 1333,
+          "大字（丁目の合計）": 680,
+          "丁目": 5330
+        },
+        "secret_rows": 2230,
+        "subtotal_mismatches": []
+      },
+      "p08": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 24720,
+        "levels": {
+          "市区町村": 44,
+          "町丁字（下の階層なし）": 2373,
+          "大字（丁目の合計）": 485,
+          "丁目": 2042
+        },
+        "secret_rows": 225,
+        "subtotal_mismatches": []
+      },
+      "p09": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 14750,
+        "levels": {
+          "市区町村": 25,
+          "町丁字（下の階層なし）": 1516,
+          "大字（丁目の合計）": 295,
+          "丁目": 1114
+        },
+        "secret_rows": 95,
+        "subtotal_mismatches": []
+      },
+      "p10": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 13465,
+        "levels": {
+          "市区町村": 35,
+          "町丁字（下の階層なし）": 1395,
+          "大字（丁目の合計）": 255,
+          "丁目": 1008
+        },
+        "secret_rows": 85,
+        "subtotal_mismatches": []
+      },
+      "p11": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 35895,
+        "levels": {
+          "市区町村": 72,
+          "町丁字（下の階層なし）": 1935,
+          "大字（丁目の合計）": 1065,
+          "丁目": 4107
+        },
+        "secret_rows": 385,
+        "subtotal_mismatches": []
+      },
+      "p12": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 34170,
+        "levels": {
+          "市区町村": 59,
+          "町丁字（下の階層なし）": 2877,
+          "大字（丁目の合計）": 757,
+          "丁目": 3141
+        },
+        "secret_rows": 315,
+        "subtotal_mismatches": []
+      },
+      "p13": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 34480,
+        "levels": {
+          "市区町村": 62,
+          "町丁字（下の階層なし）": 460,
+          "大字（丁目の合計）": 1212,
+          "丁目": 5162
+        },
+        "secret_rows": 450,
+        "subtotal_mismatches": []
+      },
+      "p14": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 30850,
+        "levels": {
+          "市区町村": 58,
+          "町丁字（下の階層なし）": 1166,
+          "大字（丁目の合計）": 976,
+          "丁目": 3970
+        },
+        "secret_rows": 360,
+        "subtotal_mismatches": []
+      },
+      "p15": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 43310,
+        "levels": {
+          "市区町村": 37,
+          "町丁字（下の階層なし）": 4336,
+          "大字（丁目の合計）": 919,
+          "丁目": 3370
+        },
+        "secret_rows": 1260,
+        "subtotal_mismatches": []
+      },
+      "p16": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 19965,
+        "levels": {
+          "市区町村": 15,
+          "町丁字（下の階層なし）": 2419,
+          "大字（丁目の合計）": 339,
+          "丁目": 1220
+        },
+        "secret_rows": 605,
+        "subtotal_mismatches": []
+      },
+      "p17": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 18880,
+        "levels": {
+          "市区町村": 19,
+          "町丁字（下の階層なし）": 2096,
+          "大字（丁目の合計）": 323,
+          "丁目": 1338
+        },
+        "secret_rows": 900,
+        "subtotal_mismatches": []
+      },
+      "p18": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 16145,
+        "levels": {
+          "市区町村": 17,
+          "町丁字（下の階層なし）": 1878,
+          "大字（丁目の合計）": 318,
+          "丁目": 1016
+        },
+        "secret_rows": 375,
+        "subtotal_mismatches": []
+      },
+      "p19": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 7510,
+        "levels": {
+          "市区町村": 27,
+          "町丁字（下の階層なし）": 695,
+          "大字（丁目の合計）": 157,
+          "丁目": 623
+        },
+        "secret_rows": 190,
+        "subtotal_mismatches": []
+      },
+      "p20": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 20225,
+        "levels": {
+          "市区町村": 77,
+          "町丁字（下の階層なし）": 736,
+          "大字（丁目の合計）": 546,
+          "丁目": 2686
+        },
+        "secret_rows": 415,
+        "subtotal_mismatches": []
+      },
+      "p21": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 44410,
+        "levels": {
+          "市区町村": 42,
+          "町丁字（下の階層なし）": 2017,
+          "大字（丁目の合計）": 1235,
+          "丁目": 5588
+        },
+        "secret_rows": 1355,
+        "subtotal_mismatches": []
+      },
+      "p22": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 26785,
+        "levels": {
+          "市区町村": 39,
+          "町丁字（下の階層なし）": 2517,
+          "大字（丁目の合計）": 528,
+          "丁目": 2273
+        },
+        "secret_rows": 575,
+        "subtotal_mismatches": []
+      },
+      "p23": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 84045,
+        "levels": {
+          "市区町村": 69,
+          "町丁字（下の階層なし）": 3436,
+          "大字（丁目の合計）": 2509,
+          "丁目": 10795
+        },
+        "secret_rows": 2065,
+        "subtotal_mismatches": []
+      },
+      "p24": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 18145,
+        "levels": {
+          "市区町村": 29,
+          "町丁字（下の階層なし）": 2383,
+          "大字（丁目の合計）": 254,
+          "丁目": 963
+        },
+        "secret_rows": 155,
+        "subtotal_mismatches": []
+      },
+      "p25": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 15825,
+        "levels": {
+          "市区町村": 19,
+          "町丁字（下の階層なし）": 1564,
+          "大字（丁目の合計）": 318,
+          "丁目": 1264
+        },
+        "secret_rows": 320,
+        "subtotal_mismatches": []
+      },
+      "p26": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 49350,
+        "levels": {
+          "市区町村": 36,
+          "町丁字（下の階層なし）": 205,
+          "大字（丁目の合計）": 567,
+          "丁目": 9062
+        },
+        "secret_rows": 2165,
+        "subtotal_mismatches": []
+      },
+      "p27": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 53185,
+        "levels": {
+          "市区町村": 72,
+          "町丁字（下の階層なし）": 1687,
+          "大字（丁目の合計）": 1820,
+          "丁目": 7058
+        },
+        "secret_rows": 860,
+        "subtotal_mismatches": []
+      },
+      "p28": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 55250,
+        "levels": {
+          "市区町村": 49,
+          "町丁字（下の階層なし）": 3901,
+          "大字（丁目の合計）": 1323,
+          "丁目": 5777
+        },
+        "secret_rows": 655,
+        "subtotal_mismatches": []
+      },
+      "p29": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 17470,
+        "levels": {
+          "市区町村": 39,
+          "町丁字（下の階層なし）": 1498,
+          "大字（丁目の合計）": 373,
+          "丁目": 1584
+        },
+        "secret_rows": 475,
+        "subtotal_mismatches": []
+      },
+      "p30": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 13595,
+        "levels": {
+          "市区町村": 30,
+          "町丁字（下の階層なし）": 1395,
+          "大字（丁目の合計）": 271,
+          "丁目": 1023
+        },
+        "secret_rows": 495,
+        "subtotal_mismatches": []
+      },
+      "p31": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 14525,
+        "levels": {
+          "市区町村": 19,
+          "町丁字（下の階層なし）": 981,
+          "大字（丁目の合計）": 393,
+          "丁目": 1512
+        },
+        "secret_rows": 730,
+        "subtotal_mismatches": []
+      },
+      "p32": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 7225,
+        "levels": {
+          "市区町村": 19,
+          "町丁字（下の階層なし）": 1047,
+          "大字（丁目の合計）": 71,
+          "丁目": 308
+        },
+        "secret_rows": 135,
+        "subtotal_mismatches": []
+      },
+      "p33": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 30515,
+        "levels": {
+          "市区町村": 30,
+          "町丁字（下の階層なし）": 1368,
+          "大字（丁目の合計）": 825,
+          "丁目": 3880
+        },
+        "secret_rows": 1025,
+        "subtotal_mismatches": []
+      },
+      "p34": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 24870,
+        "levels": {
+          "市区町村": 30,
+          "町丁字（下の階層なし）": 1373,
+          "大字（丁目の合計）": 675,
+          "丁目": 2896
+        },
+        "secret_rows": 530,
+        "subtotal_mismatches": []
+      },
+      "p35": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 23760,
+        "levels": {
+          "市区町村": 19,
+          "町丁字（下の階層なし）": 920,
+          "大字（丁目の合計）": 622,
+          "丁目": 3191
+        },
+        "secret_rows": 810,
+        "subtotal_mismatches": []
+      },
+      "p36": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 11220,
+        "levels": {
+          "市区町村": 24,
+          "町丁字（下の階層なし）": 445,
+          "大字（丁目の合計）": 209,
+          "丁目": 1566
+        },
+        "secret_rows": 335,
+        "subtotal_mismatches": []
+      },
+      "p37": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 5145,
+        "levels": {
+          "市区町村": 17,
+          "町丁字（下の階層なし）": 536,
+          "大字（丁目の合計）": 108,
+          "丁目": 368
+        },
+        "secret_rows": 115,
+        "subtotal_mismatches": []
+      },
+      "p38": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 16855,
+        "levels": {
+          "市区町村": 20,
+          "町丁字（下の階層なし）": 1242,
+          "大字（丁目の合計）": 411,
+          "丁目": 1698
+        },
+        "secret_rows": 405,
+        "subtotal_mismatches": []
+      },
+      "p39": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 12260,
+        "levels": {
+          "市区町村": 34,
+          "町丁字（下の階層なし）": 1275,
+          "大字（丁目の合計）": 199,
+          "丁目": 944
+        },
+        "secret_rows": 675,
+        "subtotal_mismatches": []
+      },
+      "p40": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 46125,
+        "levels": {
+          "市区町村": 72,
+          "町丁字（下の階層なし）": 1851,
+          "大字（丁目の合計）": 1461,
+          "丁目": 5841
+        },
+        "secret_rows": 755,
+        "subtotal_mismatches": []
+      },
+      "p41": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 12835,
+        "levels": {
+          "市区町村": 20,
+          "町丁字（下の階層なし）": 440,
+          "大字（丁目の合計）": 312,
+          "丁目": 1795
+        },
+        "secret_rows": 110,
+        "subtotal_mismatches": []
+      },
+      "p42": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 20055,
+        "levels": {
+          "市区町村": 21,
+          "町丁字（下の階層なし）": 1483,
+          "大字（丁目の合計）": 471,
+          "丁目": 2036
+        },
+        "secret_rows": 505,
+        "subtotal_mismatches": []
+      },
+      "p43": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 16160,
+        "levels": {
+          "市区町村": 49,
+          "町丁字（下の階層なし）": 1545,
+          "大字（丁目の合計）": 299,
+          "丁目": 1339
+        },
+        "secret_rows": 240,
+        "subtotal_mismatches": []
+      },
+      "p44": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 13220,
+        "levels": {
+          "市区町村": 18,
+          "町丁字（下の階層なし）": 1288,
+          "大字（丁目の合計）": 283,
+          "丁目": 1055
+        },
+        "secret_rows": 180,
+        "subtotal_mismatches": []
+      },
+      "p45": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 14100,
+        "levels": {
+          "市区町村": 26,
+          "町丁字（下の階層なし）": 475,
+          "大字（丁目の合計）": 339,
+          "丁目": 1980
+        },
+        "secret_rows": 295,
+        "subtotal_mismatches": []
+      },
+      "p46": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 9540,
+        "levels": {
+          "市区町村": 43,
+          "町丁字（下の階層なし）": 1272,
+          "大字（丁目の合計）": 117,
+          "丁目": 476
+        },
+        "secret_rows": 125,
+        "subtotal_mismatches": []
+      },
+      "p47": {
+        "title": "第6-1表　世帯の家族類型、世帯員の年齢による世帯の種類別一般世帯数－町丁・字等",
+        "rows": 7475,
+        "levels": {
+          "市区町村": 41,
+          "町丁字（下の階層なし）": 652,
+          "大字（丁目の合計）": 179,
+          "丁目": 623
+        },
+        "secret_rows": 40,
+        "subtotal_mismatches": []
+      }
+    }
+  }
+}

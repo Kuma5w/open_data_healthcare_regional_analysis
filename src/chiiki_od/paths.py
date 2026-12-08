@@ -14,6 +14,7 @@ ROOT = Path(os.environ.get("CHIIKI_OD_ROOT", Path(__file__).resolve().parents[2]
 
 DATASETS = ROOT / "datasets"
 INDICATORS = ROOT / "indicators"
+PROFILES = ROOT / "profiles"
 REFERENCE = ROOT / "reference"
 SCHEMAS = ROOT / "schemas"
 MANIFESTS = ROOT / "manifests"

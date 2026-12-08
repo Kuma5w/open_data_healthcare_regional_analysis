@@ -2,6 +2,7 @@
 
 - site/catalog.json      指標カードとデータセット定義（チャットボットの主な根拠）
 - site/search_index.json docs の節とコードブックの列見出し（チャットボットが検索して根拠に加える）
+- catalog.json の profiles 欄には、site/profiles/ にある地域プロファイルの一覧を載せる
 - catalog.json の results 欄には、site/results/ にある結果の一覧と、カードとの食い違い（古い結果）を載せる
 
 チャットボットはこの2つのファイルだけを根拠に回答する。
@@ -13,7 +14,7 @@ import csv
 import json
 import re
 
-from . import boundaries, codes, manifest, paths, results, specs
+from . import boundaries, codes, manifest, paths, profile, results, specs
 
 REPO_URL = "https://github.com/Kuma5w/open_data_healthcare_regional_analysis"
 PAGES_URL = "https://kuma5w.github.io/open_data_healthcare_regional_analysis/"
@@ -114,6 +115,8 @@ def build() -> dict:
         "results": _results_index(cards),
         # 以前の指標id → いまの指標id・単位（サイトの古いリンクを読み替える。カードの formerly）
         "formerly": {f["id"]: {"id": c["id"], "unit": f.get("unit")} for c in cards for f in c.get("formerly") or []},
+        # 地域プロファイル（site/profiles/ にあるもの。chiiki-od profile が作る）
+        "profiles": profile.index(),
         "prefectures": codes.PREFECTURES,
         # 地図の境界（scripts/make_boundaries.py が site/geo/ に作る）。新しい時点が先
         "geo": boundaries.load_index(),

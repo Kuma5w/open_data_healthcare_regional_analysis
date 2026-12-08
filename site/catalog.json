@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T05:53:57+00:00",
+  "generated_at": "2026-12-08T06:51:49+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -7652,6 +7652,29 @@
       "unit": "koso_kuiki"
     }
   },
+  "profiles": [
+    {
+      "id": "region_profile",
+      "name": "地域プロファイル（地域診断の1枚）",
+      "version": "0.1.0",
+      "status": "draft",
+      "path": "profiles/region_profile.json",
+      "units": [
+        "koso_kuiki",
+        "secondary_medical_area",
+        "municipality",
+        "prefecture"
+      ],
+      "csv": {
+        "koso_kuiki": "profiles/region_profile.koso_kuiki.csv",
+        "secondary_medical_area": "profiles/region_profile.secondary_medical_area.csv",
+        "municipality": "profiles/region_profile.municipality.csv",
+        "prefecture": "profiles/region_profile.prefecture.csv"
+      },
+      "generated_at": "2026-12-08T06:45:57+00:00",
+      "stale": []
+    }
+  ],
   "prefectures": {
     "01": "北海道",
     "02": "青森県",

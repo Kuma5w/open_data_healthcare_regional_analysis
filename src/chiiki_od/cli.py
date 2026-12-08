@@ -9,6 +9,7 @@
   chiiki-od results --from-rows <id>   いまの結果の行から、要約・比べる相手・ファネルを作り直す
   chiiki-od compare <indicator> [--unit U] [--out F] [--wide]  比べる相手との差・比とファネルの位置をCSVに書く
                                                      （--wide：値の種類を横に並べ、地域ごとに1行）
+  chiiki-od profile [id ...]           地域プロファイル（指標を1枚に並べたもの）を site/profiles/ に作る
   chiiki-od catalog                    site/catalog.json を作る
 """
 
@@ -18,14 +19,15 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import catalog, compare, convert, fetch, results, runner, specs
+from . import catalog, compare, convert, fetch, profile, results, runner, specs
 
 
 def _check(_args) -> int:
     res = specs.check_all()
     r2 = results.check()
-    res.errors += r2.errors
-    res.warnings += r2.warnings
+    r3 = profile.check()
+    res.errors += r2.errors + r3.errors
+    res.warnings += r2.warnings + r3.warnings
     for w in res.warnings:
         print(f"  注意: {w}")
     for e in res.errors:
@@ -75,6 +77,17 @@ def _results(args) -> int:
         out = results.export(cid, sample=args.sample, out_dir=args.out)
         print(f"保存しました: {out} と CSV（集計単位ごと）")
     if not args.sample:
+        catalog.build()
+        print("site/catalog.json を作り直しました")
+    return 0
+
+
+def _profile(args) -> int:
+    ids = args.profile or [p.stem for p in profile.profile_files()]
+    for pid in ids:
+        out = profile.export(pid, out_dir=args.out)
+        print(f"保存しました: {out} と CSV（集計単位ごと）")
+    if not args.out:
         catalog.build()
         print("site/catalog.json を作り直しました")
     return 0
@@ -138,6 +151,10 @@ def main(argv: list[str] | None = None) -> int:
     cp.add_argument("--wide", action="store_true", help="値の種類を横に並べた表（地域ごとに1行。値と、比べる相手との比）にする")
     cp.add_argument("--reference", default="national", choices=sorted(compare.REFS), help="--wide の比の比べる相手（既定は national）")
     cp.set_defaults(func=_compare)
+    pf = sub.add_parser("profile", help="地域プロファイル（いまある指標の結果を、地域ごとに1枚に並べたもの）を site/profiles/ に作る")
+    pf.add_argument("profile", nargs="*", help="プロファイルのid（省略するとすべて）")
+    pf.add_argument("--out", help="書き出すフォルダ（既定は site/profiles）")
+    pf.set_defaults(func=_profile)
     sub.add_parser("catalog").set_defaults(
         func=lambda a: (catalog.build(), print("site/catalog.json を作りました"), 0)[2]
     )

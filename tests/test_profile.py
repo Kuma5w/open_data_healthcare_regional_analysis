@@ -21,8 +21,9 @@ def test_definition_is_consistent():
     spec = profile.load("region_profile")
     assert profile.errors(spec, "profiles/region_profile.yaml") == []
     assert [b["id"] for b in spec["blocks"]] == ["population", "viability", "acute", "access", "chronic"]
-    # どのブロックにも「これから作る指標」があり、必要なデータが書いてある
-    assert all(b["planned"] and all(p["name"] and p["needs"] for p in b["planned"]) for b in spec["blocks"])
+    # 「これから作る指標」には、名前と必要なデータが書いてある（埋まったブロックは空でよい）
+    assert all(p["name"] and p["needs"] for b in spec["blocks"] for p in b.get("planned", []))
+    assert sum(len(b.get("planned", [])) for b in spec["blocks"]) > 0
     assert profile.check().ok
 
 

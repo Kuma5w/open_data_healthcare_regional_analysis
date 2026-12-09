@@ -2,10 +2,10 @@
  "format": 2,
  "indicator": "elderly_living_alone_share",
  "name": "一人暮らしの高齢者の割合（65歳以上人口に占める65歳以上の単独世帯）",
- "card_version": "0.1.0",
+ "card_version": "0.1.1",
  "script": "indicators/elderly_living_alone_share.py",
  "script_sha256": "5cb38a9e4258abccbe7a6c71f1f5b9a65e5aa62de2b35cca298a88c0d7831141",
- "generated_at": "2026-12-08T08:27:00+00:00",
+ "generated_at": "2026-12-09T02:28:34+00:00",
  "sample": false,
  "output": {
   "units": [

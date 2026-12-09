@@ -1,0 +1,99 @@
+id: elderly_couple_household_share
+version: 0.1.0
+status: draft
+name: 高齢夫婦のみの世帯の割合（一般世帯に占める夫65歳以上・妻60歳以上の夫婦のみの世帯）
+short_description: 一般世帯のうち高齢夫婦のみの世帯（夫65歳以上・妻60歳以上の夫婦だけの世帯）がどれくらいかを、市区町村・二次医療圏・構想区域・都道府県ごとに比べる（令和7年国勢調査の小地域集計から）
+unit_of_analysis: municipality
+unit_note: >
+  市区町村・二次医療圏・構想区域・都道府県を切り替えて見られる（初期表示は市区町村）。
+  国勢調査の小地域集計の、市区町村（政令市は区）の行の値を使う。市区町村の単位では、政令指定都市は区を足し上げて市にまとめる。
+  二次医療圏・構想区域は reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）で区・市町村をまとめる。
+
+numerator:
+  description: 高齢夫婦のみの世帯数。国勢調査 小地域集計 第6-1表の総数の「（再掲）夫65歳以上、妻60歳以上の夫婦のみの世帯」（総務省統計局の「高齢夫婦世帯」と同じ定義）
+  dataset: census_r7_small_area_households
+  as_of: 2025年10月1日
+denominator:
+  description: 一般世帯数（第6-1表の総数。施設等の世帯（老人ホーム・病院などに入所・入院している人の世帯）は含まない）
+  dataset: census_r7_small_area_households
+  as_of: 2025年10月1日
+datasets:
+  - census_r7_small_area_age
+datasets_note: 年齢「不詳」の人の割合（値の確からしさの目安）に
+formula: 高齢夫婦のみの世帯数 ÷ 一般世帯数 × 100
+
+intent: >
+  地域医療構想策定ガイドラインは、在宅医療・介護との連携の協議で、退院支援、在宅療養の継続、急変時対応、看取り、施設入所について、
+  どの場面でどの関係者がどの役割を担うかを整理するよう求めている（Ⅱ-６、Ⅱ-７）。高齢夫婦のみの世帯は、どちらかが入院・要介護になると、
+  もう一方が一人で介護を担う「老老介護」になりやすく、片方が亡くなると一人暮らしの高齢者になる。
+  一般世帯のうち高齢夫婦のみの世帯がどれくらいかを、市区町村から都道府県まで同じ方法で比べ、退院後の療養や在宅医療・介護の受け皿を考える材料にするための指標。
+  地域プロファイルでは「人口と需要の見通し」のブロックに、一人暮らしの高齢者・高齢者だけの世帯の割合と並べる。
+
+why_this_denominator: >
+  総務省統計局の公表（世帯の家族類型の割合）と同じく、一般世帯数を分母にした。地域の世帯のうち、高齢の夫婦だけで暮らす世帯がどれだけを占めるかを見る。
+  高齢者の多い地域ほど大きく出るので、高齢化の度合いとは別に世帯の形を見たいときは、65歳以上の世帯員のいる世帯数（表と CSV の列はないが、同じ第6-1表から作れる）で割る見方もある。
+
+interpretation: >
+  値が大きいほど、一般世帯のうち高齢夫婦のみの世帯が多い。高齢化の進んだ地域で大きくなりやすい（都道府県では奈良県16.2％、東京都7.5％。構想区域では5.3〜20.9％）。
+  人口の少ない市町村では、少ない世帯数で値が大きく動く（実数と、ファネルプロットの「少数」を合わせて見る）。
+  妻が60〜64歳の世帯も含む（統計局の「高齢夫婦世帯」の定義）。夫婦とも65歳以上の世帯は、この一部。
+
+policy_questions:
+  - 高齢夫婦のみの世帯が多く、入院や要介護をきっかけに老老介護・一人暮らしになりやすい構想区域・市区町村はどこか
+  - 高齢夫婦のみの世帯が多い地域で、訪問診療・訪問看護・訪問介護や短期入所・介護保険施設の受け皿は足りているか
+
+caveats:
+  - 令和7年国勢調査 小地域集計の原数値（2025年10月1日）。総務省統計局の公表値（不詳補完値）とは一致しない。夫か妻の年齢が「不詳」の世帯は、高齢夫婦のみの世帯に数えられない。
+  - 年齢「不詳」の人の割合（列 age_unknown_pct）と、家族類型「不詳」の一般世帯の割合（列 family_type_unknown_pct）が大きい地域では、値が実際より小さく出ている可能性がある。
+  - 妻が60〜64歳の世帯を含む（統計局の「高齢夫婦世帯」と同じ）。夫婦とも65歳以上に限ると、全国で597万世帯（一般世帯の10.4％）になる（同じ第6-1表の「65歳以上世帯員のみの一般世帯」の夫婦のみの世帯）。
+  - 分母は一般世帯で、老人ホームや病院などの施設等の世帯は含まない。施設に入所している高齢者の多い地域では、地域の高齢者の暮らし方の全体は分からない。
+  - 人口の少ない市町村（全町避難などで人口が大きく減った市町村を含む）では、少ない世帯数で値が大きく動く。
+  - 構想区域・二次医療圏は、市区町村（政令市は区）を reference/koso_kuiki.csv（令和7年度の構想区域マスタ）でまとめたもの。
+
+alternatives:
+  - id: elderly_only_household_share
+    reason: 一人暮らしと高齢夫婦などを合わせた、高齢者だけの世帯の割合で見る
+  - id: elderly_single_household_share
+    reason: 一般世帯に占める一人暮らしの高齢者の世帯の割合で見る
+  - id: elderly_living_alone_share
+    reason: 65歳以上の人のうち一人暮らしの人の割合（人あたり）で見る
+
+authors:
+  - name: H.I.
+
+script: indicators/elderly_couple_household_share.py
+
+output:
+  units: [municipality, secondary_medical_area, koso_kuiki, prefecture]
+  area_code: area_code
+  area_name: area_name
+  value: elderly_couple_hh_pct
+  numerator: hh_elderly_couple
+  denominator: households
+  scale: 100
+  digits: 1
+  unit: ％
+  measures:
+    - {column: elderly_couple_hh_pct, kind: rate, label: 割合}
+    - column: hh_elderly_couple
+      kind: count
+      formula: "高齢夫婦のみの世帯数（実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "割合でそろえず、高齢夫婦のみの世帯の数そのものを見る。訪問や見守り、介護の受け皿など、地域で支える量を考えるときの出発点になる。"
+      interpretation: "値が大きいほど、高齢夫婦のみの世帯が多い。人口の大きい地域ほど大きく出るので、地域どうしの多い少ないは割合で比べる。"
+  columns:
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
+    - {name: hh_elderly_couple, label: 高齢夫婦のみの世帯数（夫65歳以上・妻60歳以上）, unit: 世帯}
+    - {name: households, label: 一般世帯数, unit: 世帯}
+    - {name: elderly_couple_hh_pct, label: 一般世帯に占める高齢夫婦のみの世帯の割合, unit: ％}
+    - {name: age_unknown_pct, label: 年齢「不詳」の人の割合（値の確からしさの目安）, unit: ％}
+    - {name: family_type_unknown_pct, label: 家族類型「不詳」の一般世帯の割合（値の確からしさの目安）, unit: ％}
+
+references:
+  - title: 令和7年国勢調査 小地域集計（総務省統計局、e-Stat）
+    url: https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=0&toukei=00200521&tstat=000001230925&tclass1=000001230928&tclass2=000001244578&tclass3=000001250617&tclass4=000001250618&tclass5val=0
+  - title: 地域医療構想策定ガイドライン（2026）Ⅱ-６ 在宅医療、Ⅱ-７ 介護との連携
+
+created: "2026-12-09"
+updated: "2026-12-09"

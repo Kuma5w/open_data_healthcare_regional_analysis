@@ -224,3 +224,38 @@ def small_areas(df: pd.DataFrame, category: str, cols: list[str]) -> pd.DataFram
     keep = ["key_code", "municipality_code", "small_area_code", "level", "municipality_name", "oaza_name", "aza_name",
             "secret", "secret_to", "merged_from", *cols]
     return m[keep].reset_index(drop=True)
+
+
+def household_share(
+    households: pd.DataFrame,
+    age: pd.DataFrame,
+    category: str,
+    column: str,
+    num: str,
+    value: str,
+    unit: str = "municipality",
+    ward_level: bool = False,
+) -> tuple[pd.DataFrame, list[str]]:
+    """一般世帯に占める割合（％）を、市区町村・二次医療圏・構想区域・都道府県ごとに。
+
+    分子は第6-1表の区分 category の列 column（例：区分 all の elderly_couple_only、区分 only_65plus の households）、
+    分母は区分 all の一般世帯数（households）。どちらも市区町村（政令市は区）の行の原数値。
+    値の確からしさの目安に、年齢「不詳」の人の割合（第3表）と、家族類型「不詳」の一般世帯の割合の列を足す。
+    列：area_code・area_name・num・households・value・age_unknown_pct・family_type_unknown_pct
+    """
+    from . import areas
+
+    n = municipal(households, category, [column]).rename(columns={"municipality_code": "code5", column: num})
+    d = municipal(households, "all", ["households", "family_type_unknown"])
+    if set(n["code5"]) != set(d["municipality_code"]):
+        raise ValueError(f"第6-1表の区分 {category} と総数で、市区町村の行が一致しません")
+    res, notes = areas.rate_by_unit(n, d, [num], "households", value, 100, 1, unit, ward_level=ward_level)
+    ft, _ = areas.rate_by_unit(d.rename(columns={"municipality_code": "code5"}), d, ["family_type_unknown"], "households",
+                               "family_type_unknown_pct", 100, 1, unit, ward_level=ward_level)
+    unk = municipal(age, "total", ["age_unknown", "total"])
+    q, _ = areas.rate_by_unit(unk.rename(columns={"municipality_code": "code5"}), unk, ["age_unknown"], "total",
+                              "age_unknown_pct", 100, 1, unit, ward_level=ward_level)
+    res = res.merge(q[["area_code", "age_unknown_pct"]], on="area_code", how="left", validate="one_to_one")
+    res = res.merge(ft[["area_code", "family_type_unknown_pct"]], on="area_code", how="left", validate="one_to_one")
+    notes.append("分子・分母とも令和7年国勢調査（2025年10月1日）の原数値。分母は一般世帯（施設等の世帯を含まない）")
+    return res, notes

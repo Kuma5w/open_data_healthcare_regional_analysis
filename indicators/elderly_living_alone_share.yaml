@@ -1,5 +1,5 @@
 id: elderly_living_alone_share
-version: 0.1.0
+version: 0.1.1
 status: draft
 name: 一人暮らしの高齢者の割合（65歳以上人口に占める65歳以上の単独世帯）
 short_description: 65歳以上の人のうち一人暮らしの人の割合を、市区町村・二次医療圏・構想区域・都道府県ごとに比べる（令和7年国勢調査の小地域集計から）
@@ -52,8 +52,10 @@ caveats:
   - 構想区域・二次医療圏は、市区町村（政令市は区）を reference/koso_kuiki.csv（令和7年度の構想区域マスタ）でまとめたもの。
 
 alternatives:
+  - id: elderly_single_household_share
+    reason: 同じ分子を一般世帯数で割る（一般世帯に占める一人暮らしの高齢者の世帯の割合）
   - id: elderly_only_household_share
-    reason: 高齢者だけの世帯（一人暮らしと高齢夫婦などを合わせた、65歳以上の世帯員だけの一般世帯）の割合で見る（同じ第6-1表から作れる）
+    reason: 高齢者だけの世帯（一人暮らしと高齢夫婦などを合わせた、65歳以上の世帯員だけの一般世帯）の割合で見る
   - id: homecare_offices_per_65plus
     reason: 一人暮らしの高齢者を支える訪問介護の事業所の量を、同じ単位で見る
   - id: visiting_nursing_offices_per_65plus
@@ -98,4 +100,4 @@ references:
   - title: 地域医療構想策定ガイドライン（2026）Ⅱ-６ 在宅医療、Ⅱ-７ 介護との連携
 
 created: "2026-12-08"
-updated: "2026-12-08"
+updated: "2026-12-09"

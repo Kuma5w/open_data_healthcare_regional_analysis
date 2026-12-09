@@ -6,7 +6,7 @@
 
 サイト：https://kuma5w.github.io/open_data_healthcare_regional_analysis/
 
-> 状態（2026年12月）：データセット39、指標30（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
+> 状態（2026年12月）：データセット39、指標33（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
 
 ## はじめての方へ
 
@@ -37,6 +37,9 @@
 | 人口 | [2040年の推計人口と増減](indicators/population_projection_2040.yaml)（2025年＝1。総人口・15〜64歳・65歳以上・75歳以上・85歳以上。構想区域・二次医療圏では急性期拠点機能の目安：2040年の人口 ÷ 30万人・÷ 20万人） | 構想区域・二次医療圏・市区町村・都道府県 | 社人研 地域別将来推計人口（令和5年推計）、令和7年国勢調査 小地域集計（浜通り地域の按分） |
 | 人口 | [85歳以上人口の割合](indicators/pop_85plus_share.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 住民基本台帳人口（令和8年） |
 | 世帯 | [一人暮らしの高齢者の割合](indicators/elderly_living_alone_share.yaml)（65歳以上人口に占める65歳以上の単独世帯。町丁字ごとの値は手元で書き出せる） | 市区町村・二次医療圏・構想区域・都道府県 | 令和7年国勢調査 小地域集計 |
+| 世帯 | [高齢者だけの世帯の割合](indicators/elderly_only_household_share.yaml)（一般世帯に占める65歳以上の世帯員だけの世帯） | 市区町村・二次医療圏・構想区域・都道府県 | 令和7年国勢調査 小地域集計 |
+| 世帯 | [65歳以上の単独世帯の割合](indicators/elderly_single_household_share.yaml)（一般世帯に占める一人暮らしの高齢者の世帯） | 市区町村・二次医療圏・構想区域・都道府県 | 令和7年国勢調査 小地域集計 |
+| 世帯 | [高齢夫婦のみの世帯の割合](indicators/elderly_couple_household_share.yaml)（一般世帯に占める夫65歳以上・妻60歳以上の夫婦のみの世帯） | 市区町村・二次医療圏・構想区域・都道府県 | 令和7年国勢調査 小地域集計 |
 | 精神医療（病床・医師） | 人口10万人あたりの[精神病床数](indicators/psychiatric_beds_per_100k_pref.yaml)・[在院患者数](indicators/psychiatric_inpatients_per_100k_pref.yaml)・[精神科医師数](indicators/psychiatrists_per_100k_pref.yaml)、[精神病床の利用率](indicators/psychiatric_bed_occupancy_pref.yaml)、[措置入院受入可能病床の利用状況](indicators/involuntary_bed_use_pref.yaml) | 都道府県 | 精神保健福祉資料（630調査、令和7年度）、住民基本台帳人口 |
 | 精神医療（構想区域など） | [人口10万人あたり精神病床数（医療施設調査）](indicators/psychiatric_beds_per_100k.yaml) | 構想区域・二次医療圏・市区町村・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
 | 精神医療（診療実績） | [精神科救急医療体制整備事業に参画する病院数](indicators/psy_emergency_hospitals_per_1m_pref.yaml)、専門外来を持つ病院数：[児童・思春期](indicators/child_adolescent_clinics_per_1m_pref.yaml)・[依存症](indicators/addiction_clinics_per_1m_pref.yaml)・[認知症](indicators/dementia_clinics_per_1m_pref.yaml)・[うつ病](indicators/depression_clinics_per_1m_pref.yaml)・[発達障害](indicators/developmental_clinics_per_1m_pref.yaml)・[摂食障害](indicators/eating_disorder_clinics_per_1m_pref.yaml)、[医療保護入院の1年時点の退院率](indicators/medical_protection_discharge_1y_pref.yaml) | 都道府県 | 精神保健福祉資料（630調査、令和7年度）、住民基本台帳人口 |
@@ -143,7 +146,7 @@ df <- read_parquet("data/processed/kaigo_jigyosho_110.parquet")
 ## 作業の進め方
 
 1. 雛形：構成・指標カードの型・共通対応表（済）
-2. データの変換と指標（済。データセット39・指標30）
+2. データの変換と指標（済。データセット39・指標33）
 3. 指標カタログのサイトと解説チャットボット（済。[docs/site.md](docs/site.md)）
 4. ボタン出力：表・グラフ・CSV・印刷・再現の手順、塗り分け地図、質問窓口からの地域の指定、推移のグラフ（済）
 5. 公開して、プルリクエストの受け付けを始める（公開済み。少数の研究者に試してもらい、感想をもとに直している ← いま）

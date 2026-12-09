@@ -2127,7 +2127,7 @@ ${inds.map((c) => `- ${c.id}：${c.name}［${unitsOf(c).join(", ")}］`).join("\
 集計単位：municipality（市区町村）、secondary_medical_area（二次医療圏）、koso_kuiki（構想区域）、prefecture（都道府県）、facility（医療機関）
 値の種類：rate（人口あたり・割合）、count（実数）、adjusted（年齢調整）、future（2040年の需要あたり）、area（可住地面積あたり）。指標によって選べるものが違う
 比べる相手："all"（全国）、pref（同じ都道府県の中）、type（同じ地域類型。二次医療圏・構想区域の単位だけ）
-選べる地域：全国は ""、都道府県は2桁のコード（${Object.entries(CAT.prefectures).map(([k, n]) => `${k} ${n}`).join("、")}）
+選べる地域：全国は ""、都道府県は2桁のコード（${Object.entries(CAT.prefectures).sort(([x], [y]) => x.localeCompare(y)).map(([k, n]) => `${k} ${n}`).join("、")}）
 並べ方：desc（値の大きい順）、asc（値の小さい順）、code（コード順）
 いまの表示：${cur ? `指標 ${cur.c.id}、単位 ${cur.unit}、値の種類 ${cur.measure}、比べる相手 ${cur.cmp || "all"}、地域 "${cur.pref}"、並べ方 ${cur.sort}` : "指標のページではない"}
 返す形：{"indicator": "指標のid（変えないなら null）", "unit": "集計単位（変えないなら null）", "measure": "値の種類（変えないなら null）", "cmp": "比べる相手（変えないなら null）", "pref": "地域（変えないなら null）", "sort": "並べ方（変えないなら null）"}
@@ -2376,7 +2376,8 @@ async function viewSmallArea(params) {
   }
   const pref = SA.prefectures[params.get("pref")] ? params.get("pref") : "";
   const m = SA.metrics[params.get("m")] ? params.get("m") : Object.keys(SA.metrics)[0];
-  const prefs = Object.entries(SA.prefectures);
+  // キーが "01"〜"47" のオブジェクトは、JS では "10"〜"47" が先に並ぶ（整数に見えるキーが先）。コードの順に並べ直す
+  const prefs = Object.entries(SA.prefectures).sort(([x], [y]) => x.localeCompare(y));
   const tools = (D) => `<div class="res-tools np">
     <label>都道府県<select id="sa-p"><option value="">選んでください</option>${prefs.map(([c, e]) => `<option value="${c}" ${c === pref ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select></label>
     <label>指標<select id="sa-m">${Object.entries(SA.metrics).map(([k, x]) => `<option value="${k}" ${k === m ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>

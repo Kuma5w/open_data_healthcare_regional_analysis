@@ -1,5 +1,5 @@
 id: region_profile
-version: 0.3.0
+version: 0.4.0
 status: draft
 name: 地域プロファイル（地域診断の1枚）
 short_description: >
@@ -280,12 +280,25 @@ blocks:
         source: general_clinics_per_100k
         measure: general_clinics_per_100km2
         note: 距離の代わりの目安。到達時間や公共交通は測っていない
+      - key: near_transit
+        source: near_transit_pop_share
+        measure: near_transit_pct
+        note: 駅から800m・バス停から300m（直線距離）。運行本数は考えない。バス停は2022年度の国土数値情報で、その後の減便・廃止やデマンド交通は入っていない
+      - key: near_transit_65plus
+        label: 駅800m・バス停300m の範囲に住む人の割合（65歳以上）
+        ratio:
+          numerator: near_transit_pop_share.pop65_near_transit
+          denominator: near_transit_pop_share.pop_65plus
+          scale: 100
+        unit: ％
+        digits: 1
+        note: 町丁字の中では、65歳以上も総数と同じ割合で範囲に住むとみなした
     planned:
       - name: 急性期の病院まで自動車で30分・60分以内に住む人口の割合（総人口・65歳以上）
         needs: 道路網（OpenStreetMap など）と病院の位置、500mメッシュの人口（未登録）
-      - name: 駅から800m・バス停から300m以内に住む人口の割合（運行本数は考えない基準の版）
-        needs: 国土数値情報 バス停留所（2022年）・駅別乗降客数、令和7年国勢調査 基本単位区・町丁字（未登録）
-      - name: 2040年の人口で見た、上の2つの割合
+      - name: 駅・バス停の近くに住む人口の割合の、運行本数を考えた版（1日30本以上など）
+        needs: GTFS-JP（バス事業者が公開する時刻表データ。全事業者ではない、未登録）
+      - name: 2040年の人口で見た、病院まで自動車で届く人と駅・バス停の近くに住む人の割合
         needs: 国土数値情報 500mメッシュ別将来推計人口（令和6年推計、未登録）
       - name: 通勤・通学に自家用車を使う人の割合（車への依存の目安）
         needs: 令和2年国勢調査（未登録。令和7年は調査していない項目）

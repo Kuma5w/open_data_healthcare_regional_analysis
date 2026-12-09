@@ -43,6 +43,9 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 | `municipal_base_2026` | e-Stat（統計でみる市区町村のすがた 2026） | `2026-b.xls`（B 自然環境） |
 | `census_r7_small_area_age`・`census_r7_small_area_households` | e-Stat（令和7年国勢調査 小地域集計 第3表・第6-1表） | 都道府県ごとの `h03_NN.csv`・`h06_01_NN.csv`（都道府県ごとのフォルダ `NN_都道府県名/` に置く。[docs/datasets/census_small_area.md](datasets/census_small_area.md)） |
 | `census_r2_small_area_boundary` | e-Stat（統計地理情報システム、境界データ。令和2年国勢調査 小地域） | 都道府県ごとの `A002005212020DDSWCnn-JGD2011.zip`（1つのフォルダに置く。変換に geopandas が要る。[docs/datasets/census_small_area.md](datasets/census_small_area.md)） |
+| `census_r2_basic_unit_boundary` | e-Stat（統計地理情報システム、境界データ。令和2年国勢調査 小地域（基本単位区）） | 市区町村ごとの `B002005212020DDSWCxxxxx-JGD2011.zip`（都道府県コードのフォルダ 01〜47 に分けて置く。[docs/datasets/transit_access.md](datasets/transit_access.md)） |
+| `ksj_rail_stations_n02_2025` | 国土数値情報 鉄道データ（ダウンロードには利用約款への同意が要る） | `N02-25_GML.zip` を展開したフォルダ（`UTF-8/N02-25_Station.geojson` を使う。形式 geojson） |
+| `ksj_bus_stops_p11_2022` | 国土数値情報 バス停留所データ | 都道府県ごとの `P11-22_NN_GML.zip`（1つのフォルダに置く） |
 | `ipss_projection_r5` | 国立社会保障・人口問題研究所（地域別将来推計人口 令和5年推計） | `suikei_kekka.xlsx`（全都道府県・市区町村一括の推計結果） |
 
 ほかのデータセットは、`chiiki-od fetch <id>` で公表元から取得できます。公表元が URL を変えたときは、定義の `url` を直します。

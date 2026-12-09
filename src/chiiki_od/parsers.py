@@ -84,6 +84,27 @@ def parse_census_boundary(ds: dict):
     return parse_boundary_dataset(ds)
 
 
+def parse_ksj_rail(ds: dict):
+    """国土数値情報 鉄道データ（N02）の駅。詳細は chiiki_od.transit。"""
+    from .transit import parse_rail_dataset
+
+    return parse_rail_dataset(ds)
+
+
+def parse_ksj_bus(ds: dict):
+    """国土数値情報 バス停留所（P11）。詳細は chiiki_od.transit。"""
+    from .transit import parse_bus_dataset
+
+    return parse_bus_dataset(ds)
+
+
+def parse_census_basic_unit(ds: dict):
+    """国勢調査 基本単位区の境界データ（e-Stat、市区町村ごとの Shapefile の ZIP）。詳細は chiiki_od.transit。"""
+    from .transit import parse_basic_unit_dataset
+
+    return parse_basic_unit_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -96,4 +117,7 @@ PARSERS = {
     "ipss_projection": parse_ipss_projection,
     "census_small_area": parse_census_small_area,
     "census_boundary": parse_census_boundary,
+    "ksj_rail": parse_ksj_rail,
+    "ksj_bus": parse_ksj_bus,
+    "census_basic_unit": parse_census_basic_unit,
 }

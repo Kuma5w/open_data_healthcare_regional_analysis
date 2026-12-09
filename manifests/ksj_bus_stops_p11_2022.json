@@ -1,0 +1,727 @@
+{
+  "dataset": "ksj_bus_stops_p11_2022",
+  "files": {
+    "p01": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_01_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p01.zip",
+      "bytes": 2145884,
+      "sha256": "296624437e6c366a2b47c0bccf132e2f5e5642fbfbdd9c3da1c220d6967a1fa7",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p02": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_02_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p02.zip",
+      "bytes": 801548,
+      "sha256": "0be6df34edbf3027f22880ba137663c8e774e039ca8f4b8fa07d909451bfe303",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p03": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_03_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p03.zip",
+      "bytes": 1056070,
+      "sha256": "3babc443d4776baad41ca465e44a67042a0ea9429bc023f870a21a2ed96cd842",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p04": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_04_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p04.zip",
+      "bytes": 824569,
+      "sha256": "e84a99b99e8f92b869cc44d4ed4c5ee460fe2b6be53599f5110d57149014ef2c",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p05": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_05_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p05.zip",
+      "bytes": 661801,
+      "sha256": "b6351b7b33d4b81213d1504737c76efcc41e8c02c35f487b59073c0a40171af8",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p06": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_06_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p06.zip",
+      "bytes": 422154,
+      "sha256": "58c08ffe7f512f1db63e6f3dc89118bd54586a293b1eacb339fcbd37d68072d1",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p07": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_07_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p07.zip",
+      "bytes": 890143,
+      "sha256": "b5f9847365d39ccc8f76112522a949310efbb619ab81b01c95aaf997dd7adf4c",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p08": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_08_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p08.zip",
+      "bytes": 1394417,
+      "sha256": "eaed85a881deab60fd0181aa12c20e33e4cf039b8f2609d69750080290392850",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p09": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_09_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p09.zip",
+      "bytes": 597767,
+      "sha256": "4467f8b2c21d560e1e9c87f7d10c82d44a87b35aa59962bbb1c0fe470975fcc3",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p10": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_10_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p10.zip",
+      "bytes": 777671,
+      "sha256": "02a558da9cb936b71bbd5043a0cad793d33205f4038f1d05ca280ea1ac35e669",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p11": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_11_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p11.zip",
+      "bytes": 1626742,
+      "sha256": "1ced94d50e287d3cb38df56fa8ce7c0521620cb1bb0b7c568e913b0b5a097cab",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p12": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_12_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p12.zip",
+      "bytes": 1675996,
+      "sha256": "53d7aee996a995dc7c0eebefb9643348b3a86f2d2a6451aa45b378a2047f1154",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p13": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_13_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p13.zip",
+      "bytes": 1830832,
+      "sha256": "5b6a4997b8cf58626966c81b26fd065a0f539dc9ab5d708691c52411f5e2d93d",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p14": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_14_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p14.zip",
+      "bytes": 1711666,
+      "sha256": "53ee13c031c584cdcb3abfdf44c4e90c7dc6587604df9ba3e672448c93e5508b",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p15": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_15_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p15.zip",
+      "bytes": 1348804,
+      "sha256": "c2f49300209fa7d194297d9618cefd110aeb533e131cc5e7b364235150085dc3",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p16": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_16_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p16.zip",
+      "bytes": 464730,
+      "sha256": "9bdf1fc9db67c13b369fda818680dd26079e5d6526171580c4c74be5501d0bfb",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p17": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_17_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p17.zip",
+      "bytes": 525778,
+      "sha256": "ba0751e2ebf2327971feadb08ca9928a5c4ea8562409d2c9de61a83a4d384d03",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p18": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_18_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p18.zip",
+      "bytes": 491725,
+      "sha256": "f97fbed2bb55cbbfc815e319bea96b8234ef2b36d74e7a0b58022bcb43e69496",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p19": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_19_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p19.zip",
+      "bytes": 604650,
+      "sha256": "e71f1f4aa6b2419fc7a43c79f02bf12952a8c0616deb3603b83dc008efb15810",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p20": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_20_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p20.zip",
+      "bytes": 1170716,
+      "sha256": "a532dd2033d0ba854f2886f9883539ecd184101311f7899f4ed85840f0a00194",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p21": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_21_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p21.zip",
+      "bytes": 938126,
+      "sha256": "cc8c79ed8cebb141e13ff27e9187116b941a3b51f230af19b19ca3a23417d346",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p22": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_22_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p22.zip",
+      "bytes": 1476825,
+      "sha256": "b165a59928e042168e68309bb8809859419d69e6e78e24fee8026addce4ee6ef",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p23": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_23_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p23.zip",
+      "bytes": 1531245,
+      "sha256": "169dc1edc8e7af4acd0bc160356353ea45b9dd6423ae48b3741b13844742ab16",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p24": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_24_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p24.zip",
+      "bytes": 805584,
+      "sha256": "bcbb684bdb977b080e0258d3e14afb088b4284f2c2774cdf646705c1ba87c3ce",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p25": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_25_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p25.zip",
+      "bytes": 508049,
+      "sha256": "890864774240594a43c0d60c300667ccb5623205879b9b59848d3afe144e7c8c",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p26": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_26_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p26.zip",
+      "bytes": 686549,
+      "sha256": "310f14dbe13e0ce490f18941e4604107dffceea14762cca292028475a438d171",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p27": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_27_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p27.zip",
+      "bytes": 875771,
+      "sha256": "13529559265000cf1411ab759a9e2fc6b4f1c8963ad30c06fcf058ce83e5a9a2",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p28": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_28_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p28.zip",
+      "bytes": 1630198,
+      "sha256": "d5f6806c0908b971f674a4454c8e2d15c300b2ab79683cfe8e4e6b8cf7e84a85",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p29": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_29_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p29.zip",
+      "bytes": 481652,
+      "sha256": "bb9e58f09ea04966f8caa1f8ad169a157909566d595f516d7df6c17d83445ad7",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p30": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_30_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p30.zip",
+      "bytes": 414532,
+      "sha256": "61143c1da1aaeb13655f688eadf46cfa3057b14a96790444dba0b53448b12ab2",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p31": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_31_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p31.zip",
+      "bytes": 394016,
+      "sha256": "1eb41b32fdf4a28e78d80751a2baed983f03e30ce4a7706576e026c4287d8571",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p32": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_32_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p32.zip",
+      "bytes": 687259,
+      "sha256": "4a72d2710ad145d03070a66a124b29c0397271f64a8f32268d113b7892ecab80",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p33": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_33_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p33.zip",
+      "bytes": 840812,
+      "sha256": "14593c757e988a485a2019368862b730dba301c3f5171de2477f111a412fccf6",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p34": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_34_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p34.zip",
+      "bytes": 1336728,
+      "sha256": "60c2e4cfd79bff702dc24607a9ddc423ef7d63412236f11a9909d0e23d66bb88",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p35": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_35_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p35.zip",
+      "bytes": 772907,
+      "sha256": "e724994650e02582b1119fbf874d8c384bf8618892ccf879695e2ef64721f80c",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p36": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_36_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p36.zip",
+      "bytes": 293807,
+      "sha256": "34497aa1eea703ce8ddbf9eabaeddfd188d106ce9dd5bf5621a843eb1cdcdd74",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p37": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_37_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p37.zip",
+      "bytes": 290351,
+      "sha256": "90fdbcda278f3a27722847892d0ac0976170e3d5e052818809fb026e88ec8d8a",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p38": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_38_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p38.zip",
+      "bytes": 406685,
+      "sha256": "c7de6bced291255388ec2b0ce729ec902b571ee01196e471e5a7bdbf2e5285b1",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p39": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_39_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p39.zip",
+      "bytes": 521092,
+      "sha256": "838df660717ef2a3710b8629abd35d79cb8cde2098cf2470ee5da4d539e91892",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p40": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_40_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p40.zip",
+      "bytes": 1373311,
+      "sha256": "84dad66288c4c27986a9a795930991504c7c97bb08c234f37baaf1a7ebff329b",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p41": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_41_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p41.zip",
+      "bytes": 436124,
+      "sha256": "f315e3fa434d40292cdfbf57697ca31fcf7bfbb1f1ef148d83f5e72352905d22",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p42": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_42_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p42.zip",
+      "bytes": 932808,
+      "sha256": "031e1a6b3e54084966f0a132271e6b8e8558ca84d6b493fecda93118d06f536e",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p43": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_43_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p43.zip",
+      "bytes": 991579,
+      "sha256": "55210baaa6802bb995e76ad2259b7f227aa0cdeecbb13269e6c3d938f5d119e8",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p44": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_44_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p44.zip",
+      "bytes": 1116055,
+      "sha256": "c4d2cf479b47790a13833838dbaa2e397cdb103eb52efc03cb46805fe26a492f",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p45": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_45_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p45.zip",
+      "bytes": 733609,
+      "sha256": "166607d7eefbdf9065803dff3d6ae03a15d7521a4874d82d627d8c5c1652344f",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p46": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_46_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p46.zip",
+      "bytes": 1552980,
+      "sha256": "7dabc97b6cb58408fae65b42b3537173150dc52fb84f770bc77a0f65ce12cfe2",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    },
+    "p47": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/P11/P11-22/P11-22_47_GML.zip",
+      "as_of": "2022年度（令和4年度）",
+      "raw_path": "data/raw/ksj_bus_stops_p11_2022/p47.zip",
+      "bytes": 476191,
+      "sha256": "ce8869695bfabef6b1689583d275f637d6db5033ef61c7617b99f137e4a31a3c",
+      "fetched_at": "2026-12-09T03:38:04+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/ksj_bus_stops_p11_2022.parquet",
+    "rows": 278515,
+    "columns": [
+      "pref_code",
+      "name",
+      "operator",
+      "routes",
+      "bus_classes",
+      "geometry"
+    ],
+    "converted_at": "2026-12-09T03:38:28+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "p01": {
+        "rows": 14474,
+        "geom_type": {
+          "Point": 14474
+        }
+      },
+      "p02": {
+        "rows": 5085,
+        "geom_type": {
+          "Point": 5085
+        }
+      },
+      "p03": {
+        "rows": 6598,
+        "geom_type": {
+          "Point": 6598
+        }
+      },
+      "p04": {
+        "rows": 5680,
+        "geom_type": {
+          "Point": 5680
+        }
+      },
+      "p05": {
+        "rows": 4905,
+        "geom_type": {
+          "Point": 4905
+        }
+      },
+      "p06": {
+        "rows": 2853,
+        "geom_type": {
+          "Point": 2853
+        }
+      },
+      "p07": {
+        "rows": 5595,
+        "geom_type": {
+          "Point": 5595
+        }
+      },
+      "p08": {
+        "rows": 7604,
+        "geom_type": {
+          "Point": 7604
+        }
+      },
+      "p09": {
+        "rows": 3778,
+        "geom_type": {
+          "Point": 3778
+        }
+      },
+      "p10": {
+        "rows": 5138,
+        "geom_type": {
+          "Point": 5138
+        }
+      },
+      "p11": {
+        "rows": 9988,
+        "geom_type": {
+          "Point": 9988
+        }
+      },
+      "p12": {
+        "rows": 11018,
+        "geom_type": {
+          "Point": 11018
+        }
+      },
+      "p13": {
+        "rows": 12389,
+        "geom_type": {
+          "Point": 12389
+        }
+      },
+      "p14": {
+        "rows": 10706,
+        "geom_type": {
+          "Point": 10706
+        }
+      },
+      "p15": {
+        "rows": 8653,
+        "geom_type": {
+          "Point": 8653
+        }
+      },
+      "p16": {
+        "rows": 2888,
+        "geom_type": {
+          "Point": 2888
+        }
+      },
+      "p17": {
+        "rows": 4054,
+        "geom_type": {
+          "Point": 4054
+        }
+      },
+      "p18": {
+        "rows": 3595,
+        "geom_type": {
+          "Point": 3595
+        }
+      },
+      "p19": {
+        "rows": 3201,
+        "geom_type": {
+          "Point": 3201
+        }
+      },
+      "p20": {
+        "rows": 8490,
+        "geom_type": {
+          "Point": 8490
+        }
+      },
+      "p21": {
+        "rows": 6321,
+        "geom_type": {
+          "Point": 6321
+        }
+      },
+      "p22": {
+        "rows": 8845,
+        "geom_type": {
+          "Point": 8845
+        }
+      },
+      "p23": {
+        "rows": 9121,
+        "geom_type": {
+          "Point": 9121
+        }
+      },
+      "p24": {
+        "rows": 5570,
+        "geom_type": {
+          "Point": 5570
+        }
+      },
+      "p25": {
+        "rows": 3637,
+        "geom_type": {
+          "Point": 3637
+        }
+      },
+      "p26": {
+        "rows": 4685,
+        "geom_type": {
+          "Point": 4685
+        }
+      },
+      "p27": {
+        "rows": 5558,
+        "geom_type": {
+          "Point": 5558
+        }
+      },
+      "p28": {
+        "rows": 10376,
+        "geom_type": {
+          "Point": 10376
+        }
+      },
+      "p29": {
+        "rows": 2878,
+        "geom_type": {
+          "Point": 2878
+        }
+      },
+      "p30": {
+        "rows": 3111,
+        "geom_type": {
+          "Point": 3111
+        }
+      },
+      "p31": {
+        "rows": 2370,
+        "geom_type": {
+          "Point": 2370
+        }
+      },
+      "p32": {
+        "rows": 4444,
+        "geom_type": {
+          "Point": 4444
+        }
+      },
+      "p33": {
+        "rows": 5679,
+        "geom_type": {
+          "Point": 5679
+        }
+      },
+      "p34": {
+        "rows": 9078,
+        "geom_type": {
+          "Point": 9078
+        }
+      },
+      "p35": {
+        "rows": 4418,
+        "geom_type": {
+          "Point": 4418
+        }
+      },
+      "p36": {
+        "rows": 2176,
+        "geom_type": {
+          "Point": 2176
+        }
+      },
+      "p37": {
+        "rows": 2059,
+        "geom_type": {
+          "Point": 2059
+        }
+      },
+      "p38": {
+        "rows": 2711,
+        "geom_type": {
+          "Point": 2711
+        }
+      },
+      "p39": {
+        "rows": 3847,
+        "geom_type": {
+          "Point": 3847
+        }
+      },
+      "p40": {
+        "rows": 8490,
+        "geom_type": {
+          "Point": 8490
+        }
+      },
+      "p41": {
+        "rows": 3080,
+        "geom_type": {
+          "Point": 3080
+        }
+      },
+      "p42": {
+        "rows": 5193,
+        "geom_type": {
+          "Point": 5193
+        }
+      },
+      "p43": {
+        "rows": 5215,
+        "geom_type": {
+          "Point": 5215
+        }
+      },
+      "p44": {
+        "rows": 6964,
+        "geom_type": {
+          "Point": 6964
+        }
+      },
+      "p45": {
+        "rows": 4065,
+        "geom_type": {
+          "Point": 4065
+        }
+      },
+      "p46": {
+        "rows": 9058,
+        "geom_type": {
+          "Point": 9058
+        }
+      },
+      "p47": {
+        "rows": 2874,
+        "geom_type": {
+          "Point": 2874
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "dataset": "ksj_rail_stations_n02_2025",
+  "files": {
+    "stations": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-25/N02-25_GML.zip",
+      "as_of": "2025年度（令和7年度）版",
+      "raw_path": "data/raw/ksj_rail_stations_n02_2025/stations.geojson",
+      "bytes": 3261590,
+      "sha256": "908e2c3036e9c80760ae3514be3682c77f81f0bd60ab5fb1b3da1aa9352bbd94",
+      "fetched_at": "2026-12-09T03:38:03+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/ksj_rail_stations_n02_2025.parquet",
+    "rows": 10234,
+    "columns": [
+      "rail_class",
+      "operator_class",
+      "line",
+      "operator",
+      "station",
+      "station_code",
+      "group_code",
+      "geometry"
+    ],
+    "converted_at": "2026-12-09T03:38:03+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "stations": {
+        "rows": 10234,
+        "rail_class": {
+          "11": 4738,
+          "12": 4424,
+          "13": 54,
+          "14": 8,
+          "15": 15,
+          "16": 83,
+          "21": 724,
+          "22": 19,
+          "23": 70,
+          "24": 90,
+          "25": 9
+        },
+        "geom_type": {
+          "LineString": 10234
+        }
+      }
+    }
+  }
+}

@@ -37,7 +37,7 @@
           "key": {"type": "string"},
           "url": {"type": "string"},
           "as_of": {"type": "string"},
-          "format": {"enum": ["csv", "xlsx", "xls", "zip"]},
+          "format": {"enum": ["csv", "xlsx", "xls", "zip", "geojson"]},
           "encoding": {"type": "string"},
           "sheet": {"type": ["string", "integer"]},
           "header": {"oneOf": [{"type": "integer"}, {"type": "array", "items": {"type": "integer"}}]},

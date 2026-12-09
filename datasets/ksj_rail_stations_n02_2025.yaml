@@ -1,0 +1,35 @@
+id: ksj_rail_stations_n02_2025
+title: 国土数値情報 鉄道データ（N02）2025年度版 駅
+publisher: 国土交通省（国土数値情報）
+source_page: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html
+license:
+  terms_url: https://nlftp.mlit.go.jp/ksj/other/agreement.html
+  attribution: 出典：国土数値情報（鉄道データ）（国土交通省）を加工して作成
+  notes: 2020年度以降の版はオープンデータ（CC BY 4.0）。出典を書けば、加工・再配布・商用利用ができる（ダウンロードページの表示、2026-12-09 に確認）。
+update_frequency: 年1回（データ基準年度ごとの版）
+verified: true
+verified_note: 2026-12-09に N02-25_GML.zip の UTF-8/N02-25_Station.geojson で確認。駅 10,234（線。ホームの位置）、鉄道区分 11 普通鉄道JR 4,738・12 普通鉄道 4,424・21 軌道 724 など、鋼索鉄道 54。座標系は JGD2011 緯度経度（EPSG:6668）
+parser: ksj_rail
+files:
+- key: stations
+  url: https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-25/N02-25_GML.zip
+  manual_download: true
+  local_name: UTF-8/N02-25_Station.geojson
+  as_of: 2025年度（令和7年度）版
+  format: geojson
+columns:
+- {source: N02_001, name: rail_class, type: int, description: 鉄道区分（11 普通鉄道JR、12 普通鉄道、13 鋼索鉄道、14 懸垂式鉄道、15 跨座式鉄道、16 案内軌条式鉄道、17 無軌条鉄道、21 軌道、22 懸垂式モノレール、23 跨座式モノレール、24 案内軌条式、25 浮上式）}
+- {source: N02_002, name: operator_class, type: int, description: 事業者種別（1 JR新幹線、2 JR在来線、3 公営鉄道、4 民営鉄道、5 第三セクター）}
+- {source: N02_003, name: line, type: str, description: 路線名}
+- {source: N02_004, name: operator, type: str, description: 運営会社}
+- {source: N02_005, name: station, type: str, description: 駅名}
+- {source: N02_005c, name: station_code, type: str, description: 駅コード}
+- {source: N02_005g, name: group_code, type: str, description: グループコード（乗り換えのできる同じ駅は同じコード）}
+- {source: 形, name: geometry, type: bytes, description: 駅の形（線。ホームの位置。WKB、JGD2011 緯度経度）}
+related:
+- ksj_bus_stops_p11_2022
+output: ksj_rail_stations_n02_2025
+notes:
+- 国土数値情報のダウンロードページから N02-25_GML.zip を保存して展開し、展開したフォルダ（UTF-8/ と Shift-JIS/ のあるフォルダ）を --from-dir に指定する。使うのは UTF-8/N02-25_Station.geojson だけ。
+- 駅は点ではなく、ホームの位置を表す線。路線ごとに1本あり、乗り換えのできる駅は路線の数だけある（同じグループコード）。
+- 駅・バス停の近接人口（chiiki_od.transit）では、駅の線から800m の範囲を使い、鋼索鉄道（ケーブルカー）の駅は除く。

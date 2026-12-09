@@ -539,6 +539,13 @@ def site_files(units, pref: str, out_dir: Path) -> dict:
 # ---- 手元用の地図ファイル ---------------------------------------------------------------------------------------
 
 
+def denominator_zero(units, metric: str) -> pd.Series:
+    """値がないうち、分母が0（対象の人がいない）の地物。秘匿・令和2年の境界だけの地物は含めない。"""
+    den = METRICS[metric]["denominator"]
+    d = units["pop_total"] - units["age_unknown"].fillna(0) if den == "known_age" else units[den]
+    return d.eq(0).fillna(False) & ~units["unit_level"].isin(["秘匿", "令和7年の値なし"])
+
+
 def png(units, outlines, path: Path, title: str) -> None:
     """確認用の画像（高齢化率と、65歳以上のうち一人暮らしの割合）。"""
     import matplotlib
@@ -552,17 +559,21 @@ def png(units, outlines, path: Path, title: str) -> None:
     plt.rcParams["font.family"] = ["Noto Sans CJK JP", "Noto Sans CJK TC", "IPAexGothic", "Yu Gothic", "sans-serif"]
     fig, axes = plt.subplots(1, 2, figsize=(16, 9.4), dpi=110)
     colors = ["#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c", "#08306b"]
+    gray_zero, gray_na = "#ebebe7", "#a3a39d"  # 分母が0（対象の人がいない）／値なし（秘匿・令和2年の境界だけ など）
     for ax, col in zip(axes, ("aging_rate", "alone_pct"), strict=True):
         br = METRICS[col]["breaks"]
         cmap = ListedColormap(colors)
         normb = BoundaryNorm([-1e9, *br, 1e9], cmap.N)
-        units[units[col].isna()].plot(ax=ax, color="#d9d9d9", linewidth=0)
+        zero = denominator_zero(units, col)
+        units[units[col].isna() & zero].plot(ax=ax, color=gray_zero, linewidth=0)
+        units[units[col].isna() & ~zero].plot(ax=ax, color=gray_na, linewidth=0)
         units[units[col].notna()].plot(ax=ax, column=col, cmap=cmap, norm=normb, linewidth=0)
         outlines.boundary.plot(ax=ax, color="#555555", linewidth=0.3)
         ax.set_axis_off()
         ax.set_title(f"{METRICS[col]['label']}（{METRICS[col]['description']}）", fontsize=11)
         labels = [f"{br[0]}％未満"] + [f"{a}〜{b}％" for a, b in zip(br[:-1], br[1:], strict=True)] + [f"{br[-1]}％以上"]
-        handles = [Patch(color=c, label=lab) for c, lab in zip(colors, labels, strict=True)] + [Patch(color="#d9d9d9", label="値なし（人口0・秘匿・境界なしなど）")]
+        handles = [Patch(color=c, label=lab) for c, lab in zip(colors, labels, strict=True)] + [
+            Patch(color=gray_zero, label="分母が0（人口0の工業地帯・山林など）"), Patch(color=gray_na, label="値なし（秘匿・令和2年の境界だけ など）")]
         ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=5, fontsize=8, frameon=False)
     # 遠くの離島で本土が小さくならないよう、いちばん広い陸地と、人口の1％以上がいる島だけが入る範囲を表示する
     whole = outlines.union_all()

@@ -179,3 +179,11 @@ def test_site_files_and_check(case, tmp_path, monkeypatch):
     (tmp_path / sm.SITE_DIR / "index.json").write_text(json.dumps({"prefectures": {"43": info, "44": {"topo": "small_area/44.topo.json"}}}), encoding="utf-8")
     errs = sm.check()
     assert errs == ["site/small_area/44.topo.json（44）がありません"]
+
+
+def test_denominator_zero():
+    u = pd.DataFrame({"pop_total": [0, 10, np.nan, 0, 5], "age_unknown": [0, 0, np.nan, 0, 0], "pop_65plus": [0, 0, np.nan, 0, 2],
+                      "unit_level": ["町丁字", "町丁字", "秘匿", "令和7年の値なし", "大字"]})
+    # 高齢化率の分母は年齢「不詳」を除く人口、一人暮らしの割合の分母は65歳以上人口
+    assert sm.denominator_zero(u, "aging_rate").tolist() == [True, False, False, False, False]
+    assert sm.denominator_zero(u, "alone_pct").tolist() == [True, True, False, False, False]

@@ -164,14 +164,15 @@ details.rd summary{cursor:pointer;min-height:44px;display:flex;align-items:cente
 .map path.a[tabindex]:focus-visible{stroke:var(--link);stroke-width:3}
 .map .msg{padding:24px;color:var(--mut);font-size:14px}
 /* 町丁字の地図（色は全国で同じ区切り。chiiki_od.small_area_map.METRICS） */
-:root{--sa0:#f7fbff;--sa1:#deebf7;--sa2:#c6dbef;--sa3:#9ecae1;--sa4:#6baed6;--sa5:#3182bd;--sa6:#08519c;--sa7:#08306b;--san:light-dark(#dcdcd7,#3a3a35)}
+/* 灰色は2段階：薄い灰色＝分母が0（人口0の工業地帯・山林など。対象の人がいない）、濃い灰色＝値なし（秘匿・令和2年の境界だけ など） */
+:root{--sa0:#f7fbff;--sa1:#deebf7;--sa2:#c6dbef;--sa3:#9ecae1;--sa4:#6baed6;--sa5:#3182bd;--sa6:#08519c;--sa7:#08306b;--saz:light-dark(#ebebe7,#2b2b28);--sax:light-dark(#a3a39d,#62625b)}
 .sa{position:relative;border:1px solid var(--line);background:var(--bg)}
 .sa svg{display:block;width:100%;height:min(72vh,720px);touch-action:none;cursor:grab}
 .sa svg:active{cursor:grabbing}
 .sa .saf path{stroke:var(--bg);stroke-width:.35;vector-effect:non-scaling-stroke;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sa .sal{fill:none;stroke:light-dark(#555,#aaa);stroke-width:.9;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linejoin:round}
-.sa .c0{fill:var(--sa0)}.sa .c1{fill:var(--sa1)}.sa .c2{fill:var(--sa2)}.sa .c3{fill:var(--sa3)}.sa .c4{fill:var(--sa4)}.sa .c5{fill:var(--sa5)}.sa .c6{fill:var(--sa6)}.sa .c7{fill:var(--sa7)}.sa .cn{fill:var(--san)}
-.legend .sa0{background:var(--sa0);border:1px solid var(--line)}.legend .sa1{background:var(--sa1)}.legend .sa2{background:var(--sa2)}.legend .sa3{background:var(--sa3)}.legend .sa4{background:var(--sa4)}.legend .sa5{background:var(--sa5)}.legend .sa6{background:var(--sa6)}.legend .sa7{background:var(--sa7)}.legend .san{background:var(--san)}
+.sa .c0{fill:var(--sa0)}.sa .c1{fill:var(--sa1)}.sa .c2{fill:var(--sa2)}.sa .c3{fill:var(--sa3)}.sa .c4{fill:var(--sa4)}.sa .c5{fill:var(--sa5)}.sa .c6{fill:var(--sa6)}.sa .c7{fill:var(--sa7)}.sa .cz{fill:var(--saz)}.sa .cx{fill:var(--sax)}
+.legend .sa0{background:var(--sa0);border:1px solid var(--line)}.legend .sa1{background:var(--sa1)}.legend .sa2{background:var(--sa2)}.legend .sa3{background:var(--sa3)}.legend .sa4{background:var(--sa4)}.legend .sa5{background:var(--sa5)}.legend .sa6{background:var(--sa6)}.legend .sa7{background:var(--sa7)}.legend .saz{background:var(--saz);border:1px solid var(--line)}.legend .sax{background:var(--sax)}
 .sa-z{position:absolute;right:8px;top:8px;display:flex;gap:4px;z-index:1}.sa-z .btn{background:var(--bg)}
 pre.wrap{white-space:pre-wrap;font-size:13px}
 .trw{margin:10px 0 4px;break-inside:avoid}
@@ -2270,24 +2271,32 @@ async function saLoad(pref) {
   SA_DATA.set(pref, D);
   return D;
 }
-const saClass = (x, br) => (x === null || x === undefined ? "cn" : `c${br.filter((b) => x >= b).length}`);
+// 分母（高齢化率などは年齢「不詳」を除く人口）。値の CSV の列から取り出すだけ
+const saDen = (r, M) => (!r ? null : M.denominator === "known_age" ? (r.pop_total === null ? null : r.pop_total - (r.age_unknown || 0)) : r[M.denominator]);
+// 色の区分：c0〜c7（区切り）、cz（分母が0＝対象の人がいない）、cx（値なし：秘匿・令和2年の境界だけ など）
+function saKind(r, m) {
+  const x = r ? r[m] : null;
+  if (x !== null && x !== undefined) return `c${SA.metrics[m].breaks.filter((b) => x >= b).length}`;
+  return r && r.unit_level !== "秘匿" && r.unit_level !== "令和7年の値なし" && saDen(r, SA.metrics[m]) === 0 ? "cz" : "cx";
+}
 function saLegend(m) {
   const M = SA.metrics[m], br = M.breaks;
   const labels = [`${br[0]}％未満`, ...br.slice(0, -1).map((b, i) => `${b}〜${br[i + 1]}％`), `${br[br.length - 1]}％以上`];
   return `<span class="t">色：${esc(M.label)}（${esc(M.description)}）。区切りは全国で同じです（都道府県どうしで色を比べられます）。</span>`
     + labels.map((l, i) => `<span class="k"><span class="sw sa${i}"></span>${esc(l)}</span>`).join("")
-    + `<span class="k"><span class="sw san"></span>値なし（人口0・秘匿・境界なしなど）</span>`;
+    + `<span class="k"><span class="sw saz"></span>分母が0（人口0の工業地帯・山林など）</span><span class="k"><span class="sw sax"></span>値なし（秘匿・令和2年の境界だけ など）</span>`;
 }
 function saTip(i) {
   const D = SAV.D, f = D.feats[i], r = D.rows[i], M = SA.metrics[SAV.m];
   if (!r) return [["値なし", "v"], [f.code]];
   const lab = (k) => (SA.columns[k] || k).replace(/（.*$/, "");
-  const num = r[M.numerator], den = M.denominator === "known_age" ? (r.pop_total ?? null) === null ? null : r.pop_total - (r.age_unknown || 0) : r[M.denominator];
+  const num = r[M.numerator], den = saDen(r, M);
   const denLabel = M.denominator === "known_age" ? "人口（年齢「不詳」を除く）" : lab(M.denominator);
-  const out = [[r[SAV.m] === null ? "値なし" : `${fmt(r[SAV.m], 1)}％`, "v"], [`${r.municipality_name || ""} ${r.area_name || ""}`.trim() || f.code]];
+  const k = saKind(r, SAV.m);
+  const out = [[k === "cz" ? "分母が0（対象の人がいない）" : k === "cx" ? "値なし" : `${fmt(r[SAV.m], 1)}％`, "v"], [`${r.municipality_name || ""} ${r.area_name || ""}`.trim() || f.code]];
   if (num !== null && den !== null) out.push([`${lab(M.numerator)} ${fmt(num, 0)} ÷ ${denLabel} ${fmt(den, 0)}`, "s"]);
   if (r.pop_total !== null) out.push([`人口 ${fmt(r.pop_total, 0)}・65歳以上 ${fmt(r.pop_65plus, 0)}・一般世帯 ${fmt(r.households, 0)}`, "s"]);
-  if (den !== null && den < SA_SMALL) out.push([`分母が${SA_SMALL}人（世帯）未満のため、割合が大きく動きます`, "s"]);
+  if (den !== null && den > 0 && den < SA_SMALL) out.push([`分母が${SA_SMALL}人（世帯）未満のため、割合が大きく動きます`, "s"]);
   out.push([`${r.unit_level}（つなぎ方：${r.match}）`, "s"]);
   if (r.note) out.push([r.note, "s"]);
   return out;
@@ -2315,16 +2324,16 @@ function saCount() {
   if (st) st.textContent = n > SA_SVG_MAX ? `SVG は、表示している地区が${fmt(SA_SVG_MAX, 0)}以下のときに保存できます（いま${fmt(n, 0)}地区。拡大するか市区町村を選んでください）。` : `表示している地区：${fmt(n, 0)}`;
 }
 function saRecolor() {
-  const br = SA.metrics[SAV.m].breaks, g = $("sa-svg")?.querySelector("g.saf"); if (!g) return;
+  const g = $("sa-svg")?.querySelector("g.saf"); if (!g) return;
   const rows = SAV.D.rows;
-  for (const p of g.children) p.setAttribute("class", saClass(rows[+p.dataset.i]?.[SAV.m] ?? null, br));
+  for (const p of g.children) p.setAttribute("class", saKind(rows[+p.dataset.i], SAV.m));
 }
 function saFigure() {
   const D = SAV.D, M = SA.metrics[SAV.m], [x, y, w, h] = SAV.vb, P = 24, W = 960, bw = W - 2 * P;
   let mh = bw * h / w; const mw = mh > 860 ? bw * 860 / mh : bw; if (mh > 860) mh = 860;
-  const sc = mw / w, view = [x, y, x + w, y + h], br = M.breaks;
-  const col = (v) => (v === null || v === undefined ? "#dcdcd7" : SA_PALETTE[br.filter((b) => v >= b).length]);
-  const paths = D.feats.map((f, i) => (meets(f.bbox, view) ? `<path d="${f.d}" fill="${col(D.rows[i]?.[SAV.m])}"/>` : "")).join("");
+  const sc = mw / w, view = [x, y, x + w, y + h];
+  const col = (r) => { const k = saKind(r, SAV.m); return k === "cz" ? SA_GRAY.cz : k === "cx" ? SA_GRAY.cx : SA_PALETTE[+k.slice(1)]; };
+  const paths = D.feats.map((f, i) => (meets(f.bbox, view) ? `<path d="${f.d}" fill="${col(D.rows[i])}"/>` : "")).join("");
   const e = SA.prefectures[SAV.pref], mn = SAV.muni ? D.munis.get(SAV.muni)?.name : "";
   let s = "", yy = P;
   for (const line of wrapText(`${M.label}（町丁字）：${e.name}${mn ? `　${mn}` : ""}`, 20, bw)) { s += `<text x="${P}" y="${yy + 20}" font-size="20" font-weight="700" fill="#141414">${xesc(line)}</text>`; yy += 28; }
@@ -2333,12 +2342,13 @@ function saFigure() {
   s += `<svg x="${P + (bw - mw) / 2}" y="${yy}" width="${mw}" height="${mh}" viewBox="${[x, y, w, h].map((v) => v.toFixed(1)).join(" ")}" overflow="hidden" fill-rule="evenodd"><g stroke="#ffffff" stroke-width="${(0.35 / sc).toFixed(2)}" stroke-linejoin="round">${paths}</g><path d="${D.lines}" fill="none" stroke="#555555" stroke-width="${(0.9 / sc).toFixed(2)}" stroke-linejoin="round"/></svg>`;
   yy += mh + 10;
   const lg = legendSvg($("sa-lg"), P, yy, bw); s += lg.svg; yy += lg.h + 6;
-  const notes = ["人口の少ない地区は割合が大きく動きます。人数はサイトの地図（地区にマウスを当てる）か値の CSV で確かめてください。灰色は値なし（人口0・秘匿・境界につながらないなど）。", ...SA.sources.map((x) => x.attribution), `地域医療構想 指標カタログ「町丁字の地図」${CAT.pages_url || ""}${saHash({ pref: SAV.pref, m: SAV.m, muni: SAV.muni })}（${SA.generated_at.slice(0, 10)}作成）`];
+  const notes = ["人口の少ない地区は割合が大きく動きます。人数はサイトの地図（地区にマウスを当てる）か値の CSV で確かめてください。薄い灰色は分母が0（人口0の工業地帯・山林など）、濃い灰色は値なし（秘匿・令和2年の境界だけ など）。", ...SA.sources.map((x) => x.attribution), `地域医療構想 指標カタログ「町丁字の地図」${CAT.pages_url || ""}${saHash({ pref: SAV.pref, m: SAV.m, muni: SAV.muni })}（${SA.generated_at.slice(0, 10)}作成）`];
   for (const n of notes) for (const line of wrapText(n, 12, bw)) { s += `<text x="${P}" y="${yy + 13}" font-size="12" fill="#5d5d58">${xesc(line)}</text>`; yy += 18; }
   const H = Math.ceil(yy + P - 6);
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FIG_FONT}'><rect width="100%" height="100%" fill="#ffffff"/>${s}</svg>`, w: W, h: H };
 }
 const SA_PALETTE = ["#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c", "#08306b"];
+const SA_GRAY = { cz: "#ebebe7", cx: "#a3a39d" };
 async function saExport(fmtx, btn) {
   const st = $("sa-st");
   const out = saFigure(), name = `small_area_${SAV.pref}${SAV.muni ? "_" + SAV.muni : ""}_${SAV.m}.${fmtx}`;

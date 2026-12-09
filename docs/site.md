@@ -145,6 +145,28 @@ chiiki-od profile            # site/profiles/region_profile.json と CSV（単�
 
 CSV は地域ごとに1行で、列は定義の `key`（全国比のある項目は `<key>__ratio`、人口あたりなどの値は分子・分母・全国並みの数・差の列も）。自分の都道府県の行だけ取り出して、会議資料の表にできます。
 
+## 町丁字の地図（令和7年国勢調査 小地域集計）
+
+「町丁字の地図」のページは、令和7年国勢調査の小地域集計（町丁・字等）の値を、町丁字ごとに色分けした地図です。高齢化率、75歳以上の割合、65歳以上のうち一人暮らしの割合、65歳以上の世帯員だけの世帯の割合、年齢「不詳」の割合を切り替えて見られます。
+
+- **境界**：令和7年の小地域の境界はまだ公表されていないので、令和2年国勢調査の小地域境界（e-Stat。データセット `census_r2_small_area_boundary`）に令和7年の値を当てています。つなぎ方（コード → 大字のコード → 名前 → 令和7年の地区をまとめる）と秘匿の扱いは `src/chiiki_od/small_area_map.py` の冒頭に書いてあります。都道府県ごとに「地図に載った人口の割合」（全国で99.6％）と、境界につながらなかった令和7年の地区の一覧を出します
+- **ファイル**：`chiiki-od small-area-map` が `site/small_area/` に、都道府県ごとの TopoJSON（`NN.topo.json`。地物の `id` は値の CSV の `code`）と値の CSV（`NN.csv`）、`index.json`（指標・色の区切り・列の説明・つながった割合・出典）を書きます。形は、隣どうしの境界線を共有したまま、弧ごとに約10mの精度に単純化しています（47都道府県で約100MB、転送は圧縮されて約30MB）。サイトはこれを描くだけで、値・割合・色の区切りを計算しません
+- **色の区切り**：指標ごとに全国で同じ区切り（`chiiki_od.small_area_map.METRICS` の `breaks`）。都道府県どうしで色を比べられます
+- **画面**：都道府県を選ぶと、その都道府県のファイル（数MB）を読み込みます。市区町村を選ぶと、その範囲に拡大します。ホイールやボタンで拡大・縮小、ドラッグで移動。地区にマウスを当てると、割合と人数（分子 ÷ 分母）、人口、つなぎ方が出ます。分母が30人（世帯）未満の地区には「割合が大きく動きます」と添えます。最初の表示は、人口のいちばん多い市区町村から0.6度以内に続く範囲で、遠い離島は「離島も」で表示します
+- **図の保存**：PNG は表示している範囲を3倍の解像度で（スライド・資料向け）、SVG は表示している地区が4,000以下のとき（拡大するか市区町村を選ぶ。印刷・論文の図向け。地区が多いとファイルが重く、PowerPoint などで扱いにくいため）。どちらも題・凡例・注記・出典・URL を付けます
+- **データ**：値の CSV（都道府県ごと）と、形の TopoJSON をそのまま保存できます。元の精度の地図ファイル（GeoPackage）は、手元で `chiiki-od small-area-map --gpkg <フォルダ>` で作ります（geopandas が要る：`pip install -e ".[geo]"`）
+- **URL**：`#smallarea?pref=<都道府県コード>&m=<指標>&muni=<市区町村コード>`
+
+```bash
+pip install -e ".[geo]"
+chiiki-od fetch census_r2_small_area_boundary --from-dir <A002005212020DDSWCnn-JGD2011.zip のフォルダ>
+chiiki-od convert census_r2_small_area_boundary
+chiiki-od small-area-map                       # site/small_area/ と site/catalog.json
+chiiki-od small-area-map --pref 43 --no-site --gpkg data/outputs/small_area_maps --png   # 手元用（元の精度）
+```
+
+令和7年の小地域の境界が公表されたら、境界のデータセットを差し替えて作り直します。
+
 ## 手元で見る
 
 ```bash

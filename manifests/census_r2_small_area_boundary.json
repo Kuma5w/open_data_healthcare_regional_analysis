@@ -1,0 +1,686 @@
+{
+  "dataset": "census_r2_small_area_boundary",
+  "files": {
+    "p01": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=01&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p01.zip",
+      "bytes": 16126329,
+      "sha256": "893656e260a455199befed1ac0e2202a9886feb65fc9574bd822c8405e85dc25",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p02": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=02&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p02.zip",
+      "bytes": 7426494,
+      "sha256": "a99372268d1fc725039033a9b71362c69292e379c2581ba820afd9ce5f873c0d",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p03": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=03&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p03.zip",
+      "bytes": 7847144,
+      "sha256": "891ff2f5eea9b4acd08311896cf5a3ac9d66f86f87b3f1f67cd4eaf27ae16214",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p04": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=04&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p04.zip",
+      "bytes": 8574079,
+      "sha256": "91f60a77c77c5997823a7d1c96605e65a96fb5737f156fbbf0716ab5f57ec8e4",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p05": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=05&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p05.zip",
+      "bytes": 6475694,
+      "sha256": "796fa01812c68b9c9ca421632a948eb39d015f7c84563c91759235748153e728",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p06": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=06&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p06.zip",
+      "bytes": 7191893,
+      "sha256": "39747eedf4eedcbb65c432ff4da02b92284d6deedbb8421e27ce5280510b70a7",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p07": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=07&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p07.zip",
+      "bytes": 10357455,
+      "sha256": "13d09db35537ad892c2c280c0f328066925ec1c281d75c1ed666dfbedf565500",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p08": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=08&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p08.zip",
+      "bytes": 7417936,
+      "sha256": "b69076558e497a5f9c4b4159049db81a53c5414465fc4fcb72f5a93e1510485e",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p09": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=09&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p09.zip",
+      "bytes": 3747602,
+      "sha256": "3fa02b4d0f7aaba413823366726db18b29ca327f8073bacfad18244ae59b6c08",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p10": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=10&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p10.zip",
+      "bytes": 4435272,
+      "sha256": "0972490cfcdd6f7f1d800dc0b4cc81684074adec973d2be6d2ad35bb53b5bf89",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p11": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=11&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p11.zip",
+      "bytes": 5797974,
+      "sha256": "8f08dc5c345b9dba600d6092aa208c147235f6b1e811b5c781c87c5aa6ef7331",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p12": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=12&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p12.zip",
+      "bytes": 10199187,
+      "sha256": "c00ef474930bbf53e814d0bef04b699c2d2e06bf0f09fd48a804c0cbe120fd4c",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p13": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=13&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p13.zip",
+      "bytes": 5679981,
+      "sha256": "fefff9196e8d2dd0e089065a37bb30141ff07bac976cae138c42e26acb441886",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p14": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=14&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p14.zip",
+      "bytes": 5041900,
+      "sha256": "82e901cf0e9736ff3a22803c8193419781988cb275579fb97cde1013907dc59c",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p15": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=15&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p15.zip",
+      "bytes": 10286476,
+      "sha256": "86df517101c48078ffed9fab93e0dfa5b67f23a5bd8858a6156b34541a30e689",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p16": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=16&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p16.zip",
+      "bytes": 3702062,
+      "sha256": "a0bba8b519940cd042ddb5c43fe6cd5755f100b773355a188d0f163a93912a63",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p17": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=17&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p17.zip",
+      "bytes": 4720053,
+      "sha256": "c9677f91384237d99ac87282de241ef383ae816d3d42021df723fe5eaa4df671",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p18": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=18&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p18.zip",
+      "bytes": 4824033,
+      "sha256": "99936cafe6514d07e3ac1cdef6dcb605533bcbbb760359b3779050e804505bc6",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p19": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=19&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p19.zip",
+      "bytes": 2812386,
+      "sha256": "90c4600a132565ee7333060428b5ab912608eddcdb015ed89248907ba9df8e6c",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p20": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=20&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p20.zip",
+      "bytes": 7391138,
+      "sha256": "57c6f2787b183b052e448cfd94a3fb7c98e649b1ef83ff3bd9e50838a33a9037",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p21": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=21&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p21.zip",
+      "bytes": 10396514,
+      "sha256": "f4dbb688483bfa0bfe78ef4cac8c6443f60b4316f28ada756ba5bef05ac17b92",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p22": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=22&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p22.zip",
+      "bytes": 7652265,
+      "sha256": "937c1f4df0ff4a039f22d3632d62db7cc34bb7c3c3a3a544bde51e0de1bf5a89",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p23": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=23&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p23.zip",
+      "bytes": 9215778,
+      "sha256": "c660f461fd3b7153f50aac9081e6668ce129a33bf557805e793758a832218720",
+      "fetched_at": "2026-12-09T00:05:25+00:00",
+      "obtained": "local_copy"
+    },
+    "p24": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=24&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p24.zip",
+      "bytes": 7490405,
+      "sha256": "027d352c9dc40201add630f8d7d799394f4177a4211ec8111a1b25296c49dc4c",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p25": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=25&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p25.zip",
+      "bytes": 3810759,
+      "sha256": "6465d453785c62535a8c15633ff56f27e55d6f3268451fd71290c0fa42e590a7",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p26": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=26&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p26.zip",
+      "bytes": 6978952,
+      "sha256": "c81d3ab499bfec208a8399e9b3f34602ee71e54efa670c70689c3626c816a4cd",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p27": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=27&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p27.zip",
+      "bytes": 7179528,
+      "sha256": "e8cede9aed9288c747f97f734bf27f11e51801edcaea1043bd4d5d6bd7a3a351",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p28": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=28&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p28.zip",
+      "bytes": 11502134,
+      "sha256": "66ab3515d562647abbc2914184f295e1973d7171b174e90a05f6f63663f7fc09",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p29": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=29&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p29.zip",
+      "bytes": 3936563,
+      "sha256": "0a40657f18f39aa2cc239abd0223b3b7f670611814c48866637a17ec7bfee906",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p30": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=30&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p30.zip",
+      "bytes": 4723427,
+      "sha256": "c8faddfa80fb97e2dceeaa7a3a98904551677ab9f2d7ca421f4484effce618f3",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p31": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=31&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p31.zip",
+      "bytes": 2491228,
+      "sha256": "5a1db68f5655658bb15ce0a4ac3a889377c86fc7e1280e0ca0b792772c84bea5",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p32": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=32&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p32.zip",
+      "bytes": 4812027,
+      "sha256": "d5f9a7031752246d77dac45839d92c5d90931297336a80dfb91c314c828ccb27",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p33": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=33&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p33.zip",
+      "bytes": 7395149,
+      "sha256": "5de47f4cd30f1d5341ae86fe5f86eb04c160ff0090617d355a20bd5919a681bc",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p34": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=34&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p34.zip",
+      "bytes": 9998183,
+      "sha256": "d47668e4e7fbbd16d0f5eb9407754e085a7243e1a8681b915bdb9ba64592d62f",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p35": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=35&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p35.zip",
+      "bytes": 9005885,
+      "sha256": "769758144cfda9dc6bd88f52277d4359f79d62d8cae99ca3c2e2a2c38b974b0b",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p36": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=36&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p36.zip",
+      "bytes": 2962096,
+      "sha256": "3a9d9bcb35f8770093e1eb9ae5369e3263052c6ce86bf7596133f31e6a36328b",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p37": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=37&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p37.zip",
+      "bytes": 3624758,
+      "sha256": "3ad494677ff31645b2d665a443c496433264dc5a99d1b035785e71fdc45d792f",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p38": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=38&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p38.zip",
+      "bytes": 6608462,
+      "sha256": "b67fe97951be96faedc468d5817fbba0927669178718bd96bc9ad2e64ef59ca5",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p39": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=39&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p39.zip",
+      "bytes": 5475353,
+      "sha256": "1f1585499f003c1a9a8cbb8c6d58bf5f0a5f986d32014d045b264f22099deeb1",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p40": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=40&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p40.zip",
+      "bytes": 9818355,
+      "sha256": "5d9031ac2e6fb08124ee1c5c9007e5fc016b7296c2a665d64b13c5f02ca12ed1",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p41": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=41&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p41.zip",
+      "bytes": 3733044,
+      "sha256": "7e0ecaac1537581092ecbec16b14a360968669c8a676a9ae975b5ee140180fb6",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p42": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=42&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p42.zip",
+      "bytes": 13632238,
+      "sha256": "47a5eccbb8ee0067d186cd0a187678a2c217e2b5e2c5f29b64875b1052f558f1",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p43": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=43&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p43.zip",
+      "bytes": 7511839,
+      "sha256": "7aeae2783ad1000a158b29af55e85b241662e44f741e8e4aed17e4e0a82af4b6",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p44": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=44&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p44.zip",
+      "bytes": 5788271,
+      "sha256": "24223f2baf456daab43d801dae2f3ffbcd2f6576dd8dd57a32acfddccc6aeb1b",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p45": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=45&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p45.zip",
+      "bytes": 4303305,
+      "sha256": "1ca47c13367f13b0ea009c94617a663d8daffda32b6b0d4fce230745d3364e36",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p46": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=46&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p46.zip",
+      "bytes": 8224901,
+      "sha256": "ac4715411ab2cf1983b2d257cc0d68c49d2639d428313505bc00f55510ed79ab",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    },
+    "p47": {
+      "url": "https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=47&coordSys=1&format=shape&downloadType=5&datum=2011",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_small_area_boundary/p47.zip",
+      "bytes": 4271521,
+      "sha256": "1026ac04aa649aafd5fbf9093082d7454c3429fef2e489c44f7b216548138395",
+      "fetched_at": "2026-12-09T00:05:26+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/census_r2_small_area_boundary.parquet",
+    "rows": 232019,
+    "columns": [
+      "key_code",
+      "pref_code",
+      "city",
+      "s_area",
+      "pref_name",
+      "city_name",
+      "s_name",
+      "hcode",
+      "area_m2",
+      "pop_2020",
+      "households_2020",
+      "geometry"
+    ],
+    "converted_at": "2026-12-09T00:05:42+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "p01": {
+        "rows": 22967,
+        "pop_2020": 5224614,
+        "duplicated_key_code": 361
+      },
+      "p02": {
+        "rows": 4645,
+        "pop_2020": 1237984,
+        "duplicated_key_code": 145
+      },
+      "p03": {
+        "rows": 4044,
+        "pop_2020": 1210534,
+        "duplicated_key_code": 116
+      },
+      "p04": {
+        "rows": 5467,
+        "pop_2020": 2301996,
+        "duplicated_key_code": 333
+      },
+      "p05": {
+        "rows": 4393,
+        "pop_2020": 959502,
+        "duplicated_key_code": 60
+      },
+      "p06": {
+        "rows": 4428,
+        "pop_2020": 1068027,
+        "duplicated_key_code": 118
+      },
+      "p07": {
+        "rows": 6867,
+        "pop_2020": 1833152,
+        "duplicated_key_code": 214
+      },
+      "p08": {
+        "rows": 4784,
+        "pop_2020": 2867009,
+        "duplicated_key_code": 386
+      },
+      "p09": {
+        "rows": 2874,
+        "pop_2020": 1933146,
+        "duplicated_key_code": 262
+      },
+      "p10": {
+        "rows": 2492,
+        "pop_2020": 1939110,
+        "duplicated_key_code": 91
+      },
+      "p11": {
+        "rows": 6407,
+        "pop_2020": 7344765,
+        "duplicated_key_code": 428
+      },
+      "p12": {
+        "rows": 6678,
+        "pop_2020": 6284480,
+        "duplicated_key_code": 717
+      },
+      "p13": {
+        "rows": 6021,
+        "pop_2020": 14047594,
+        "duplicated_key_code": 420
+      },
+      "p14": {
+        "rows": 5372,
+        "pop_2020": 9237337,
+        "duplicated_key_code": 274
+      },
+      "p15": {
+        "rows": 8114,
+        "pop_2020": 2201272,
+        "duplicated_key_code": 411
+      },
+      "p16": {
+        "rows": 3794,
+        "pop_2020": 1034814,
+        "duplicated_key_code": 157
+      },
+      "p17": {
+        "rows": 3594,
+        "pop_2020": 1132526,
+        "duplicated_key_code": 172
+      },
+      "p18": {
+        "rows": 3001,
+        "pop_2020": 766863,
+        "duplicated_key_code": 113
+      },
+      "p19": {
+        "rows": 1364,
+        "pop_2020": 809974,
+        "duplicated_key_code": 54
+      },
+      "p20": {
+        "rows": 3572,
+        "pop_2020": 2048011,
+        "duplicated_key_code": 109
+      },
+      "p21": {
+        "rows": 7835,
+        "pop_2020": 1978742,
+        "duplicated_key_code": 208
+      },
+      "p22": {
+        "rows": 5189,
+        "pop_2020": 3633202,
+        "duplicated_key_code": 385
+      },
+      "p23": {
+        "rows": 14687,
+        "pop_2020": 7542415,
+        "duplicated_key_code": 549
+      },
+      "p24": {
+        "rows": 3558,
+        "pop_2020": 1770254,
+        "duplicated_key_code": 215
+      },
+      "p25": {
+        "rows": 2826,
+        "pop_2020": 1413610,
+        "duplicated_key_code": 55
+      },
+      "p26": {
+        "rows": 9572,
+        "pop_2020": 2578087,
+        "duplicated_key_code": 365
+      },
+      "p27": {
+        "rows": 8943,
+        "pop_2020": 8837685,
+        "duplicated_key_code": 213
+      },
+      "p28": {
+        "rows": 10041,
+        "pop_2020": 5465002,
+        "duplicated_key_code": 308
+      },
+      "p29": {
+        "rows": 3165,
+        "pop_2020": 1324473,
+        "duplicated_key_code": 87
+      },
+      "p30": {
+        "rows": 2665,
+        "pop_2020": 922584,
+        "duplicated_key_code": 284
+      },
+      "p31": {
+        "rows": 2503,
+        "pop_2020": 553407,
+        "duplicated_key_code": 20
+      },
+      "p32": {
+        "rows": 1735,
+        "pop_2020": 671126,
+        "duplicated_key_code": 380
+      },
+      "p33": {
+        "rows": 5336,
+        "pop_2020": 1888432,
+        "duplicated_key_code": 87
+      },
+      "p34": {
+        "rows": 4532,
+        "pop_2020": 2799702,
+        "duplicated_key_code": 261
+      },
+      "p35": {
+        "rows": 4303,
+        "pop_2020": 1342059,
+        "duplicated_key_code": 207
+      },
+      "p36": {
+        "rows": 1661,
+        "pop_2020": 719559,
+        "duplicated_key_code": 111
+      },
+      "p37": {
+        "rows": 1010,
+        "pop_2020": 950244,
+        "duplicated_key_code": 106
+      },
+      "p38": {
+        "rows": 3160,
+        "pop_2020": 1334841,
+        "duplicated_key_code": 243
+      },
+      "p39": {
+        "rows": 2308,
+        "pop_2020": 691527,
+        "duplicated_key_code": 90
+      },
+      "p40": {
+        "rows": 7835,
+        "pop_2020": 5135214,
+        "duplicated_key_code": 205
+      },
+      "p41": {
+        "rows": 2300,
+        "pop_2020": 811442,
+        "duplicated_key_code": 65
+      },
+      "p42": {
+        "rows": 4231,
+        "pop_2020": 1312317,
+        "duplicated_key_code": 694
+      },
+      "p43": {
+        "rows": 3101,
+        "pop_2020": 1738301,
+        "duplicated_key_code": 215
+      },
+      "p44": {
+        "rows": 2427,
+        "pop_2020": 1123852,
+        "duplicated_key_code": 154
+      },
+      "p45": {
+        "rows": 2602,
+        "pop_2020": 1069576,
+        "duplicated_key_code": 158
+      },
+      "p46": {
+        "rows": 2145,
+        "pop_2020": 1588256,
+        "duplicated_key_code": 384
+      },
+      "p47": {
+        "rows": 1471,
+        "pop_2020": 1467480,
+        "duplicated_key_code": 193
+      }
+    }
+  }
+}

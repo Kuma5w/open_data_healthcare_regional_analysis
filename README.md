@@ -17,7 +17,8 @@
 3. **結果を見る**：地域を選ぶと、表・グラフ・地図が出ます。指標によっては、単位（市区町村・二次医療圏・構想区域・都道府県・医療機関）と値の種類（人口あたり・実数・年齢調整・2040年の需要あたり・可住地面積あたり）を切り替えたり、同じ地域類型（大都市型・地方都市型・人口の少ない地域）の中で比べたりできます。CSV をダウンロードしたり、印刷用の1枚を出したりできます。
 4. **質問窓口に聞く**：指標の意味を、カードを根拠にAIが答えます。AIの接続先は各自で設定します（[docs/site.md](docs/site.md) の「質問窓口の接続先」）。「熊本県の結果を出して」のような表示の切り替えは、AIを設定しなくても使えます。
 5. **地域プロファイルを見る**：1つの地域（市区町村・二次医療圏・構想区域・都道府県）について、いまある指標を5つのブロックに並べた1枚です。まだ指標がない項目は「これから作る指標」として、必要なデータと一緒に並べています（[定義](profiles/region_profile.yaml)、[docs/site.md](docs/site.md) の「地域プロファイル」）。
-6. **手元で再現する**：計算はすべてスクリプトで再現できます（下の「はじめかた」）。
+6. **町丁字の地図を見る**：令和7年国勢調査の小地域集計から、高齢化率や一人暮らしの高齢者の割合を町丁字ごとに色分けした地図です（令和2年の小地域境界に当てています）。地区にマウスを当てると人数も出ます。図は PNG・SVG で、値は CSV で保存できます（[docs/site.md](docs/site.md) の「町丁字の地図」）。
+7. **手元で再現する**：計算はすべてスクリプトで再現できます（下の「はじめかた」）。
 
 ### 感想・意見を送る
 
@@ -57,7 +58,7 @@ codebooks/       変換後の列名と元の見出し・必須区分・欠損の
 src/chiiki_od/   共通部品（市区町村コード、変換、実行、検証）
 schemas/         指標カードとデータセット定義の形式（JSON Schema）
 manifests/       取得・変換の記録（どのURLのどのファイルから作ったか）
-site/            指標カタログのサイトと質問窓口（index.html と、catalog・results・profile コマンドで作る JSON・CSV、geo/ に地図の境界）
+site/            指標カタログのサイトと質問窓口（index.html と、catalog・results・profile・small-area-map コマンドで作る JSON・CSV、geo/ に地図の境界、small_area/ に町丁字の地図）
 docs/            指標カードの書き方、変換の決まり、出典表記、データセットごとの使い方（docs/datasets/）
 scripts/         対応表を作り直すスクリプトなど
 tests/           テストと合成サンプルデータ
@@ -88,7 +89,7 @@ chiiki-od run homecare_offices_per_65plus
 
 訪問介護の指標には、人口データ（`population_jumin_r8`）の取り込みも必要です。
 
-サイトの「結果を見る」に載せる結果は、`chiiki-od results` で `site/results/` に作ります（[docs/site.md](docs/site.md)）。地域プロファイル（指標を地域ごとに1枚に並べたもの）は、`chiiki-od profile` で `site/profiles/` に作ります（元データがなくても、公開している結果から作れます）。比べる相手（全国・同じ都道府県・同じ地域類型）との差・比とファネルプロットの位置は、`chiiki-od compare <指標> --unit <単位>` で縦長のCSVに、`--wide` を付けると値の種類を横に並べたCSV（地域ごとに1行）に書き出せます（元データがなくても、公開している結果から作れます）。
+サイトの「結果を見る」に載せる結果は、`chiiki-od results` で `site/results/` に作ります（[docs/site.md](docs/site.md)）。地域プロファイル（指標を地域ごとに1枚に並べたもの）は、`chiiki-od profile` で `site/profiles/` に作ります（元データがなくても、公開している結果から作れます）。町丁字の地図は、`chiiki-od small-area-map` で `site/small_area/` に作ります（国勢調査の小地域集計と境界データが要る。geopandas を使うので `pip install -e ".[geo]"`）。比べる相手（全国・同じ都道府県・同じ地域類型）との差・比とファネルプロットの位置は、`chiiki-od compare <指標> --unit <単位>` で縦長のCSVに、`--wide` を付けると値の種類を横に並べたCSV（地域ごとに1行）に書き出せます（元データがなくても、公開している結果から作れます）。
 
 ### 手元に保存した公表ファイルから取り込む
 
@@ -110,7 +111,7 @@ chiiki-od convert bed_function_report_r7_form2_monthly
 - [医療施設調査](docs/datasets/medical_facility_survey.md)
 - [精神保健福祉資料（630調査）](docs/datasets/mental_health_630.md)
 - [住民基本台帳人口](docs/datasets/population_jumin.md)
-- [令和7年国勢調査 小地域集計](docs/datasets/census_small_area.md)（町丁・字等。年齢別人口と世帯の家族類型）
+- [令和7年国勢調査 小地域集計](docs/datasets/census_small_area.md)（町丁・字等。年齢別人口と世帯の家族類型）と、令和2年国勢調査の小地域境界（町丁字の地図に使う）
 - [年齢調整・2040年の需要・可住地面積に使うデータ](docs/datasets/demand_adjustment.md)（患者調査・介護給付費等実態統計・地域別将来推計人口・統計でみる市区町村のすがた）
 
 ### 変換後のデータを直接使う

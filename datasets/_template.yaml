@@ -26,7 +26,7 @@ files:
   # header: 0                  # 見出しの行（0から数える。2段なら [2, 3]）
   # na_values: ['-', '*']      # 欠損にする記号。0にはしない
 
-# 元の見出し（source）→ 変換後の列名（name）と型（type：str・int・float）。
+# 元の見出し（source）→ 変換後の列名（name）と型（type：str・int・float。地物の形は bytes＝WKB）。
 # コードや番号は先頭の0を保つため str。地域・医療機関の列名は docs/data_conversion.md の表にそろえる。
 columns:
 - {source: 市区町村コード, name: municipality_code, type: str, description: 5桁（検査数字なし）。政令市は区のコード}

@@ -163,6 +163,17 @@ details.rd summary{cursor:pointer;min-height:44px;display:flex;align-items:cente
 .map path.a[tabindex]{cursor:pointer;outline:none}
 .map path.a[tabindex]:focus-visible{stroke:var(--link);stroke-width:3}
 .map .msg{padding:24px;color:var(--mut);font-size:14px}
+/* 町丁字の地図（色は全国で同じ区切り。chiiki_od.small_area_map.METRICS） */
+:root{--sa0:#f7fbff;--sa1:#deebf7;--sa2:#c6dbef;--sa3:#9ecae1;--sa4:#6baed6;--sa5:#3182bd;--sa6:#08519c;--sa7:#08306b;--san:light-dark(#dcdcd7,#3a3a35)}
+.sa{position:relative;border:1px solid var(--line);background:var(--bg)}
+.sa svg{display:block;width:100%;height:min(72vh,720px);touch-action:none;cursor:grab}
+.sa svg:active{cursor:grabbing}
+.sa .saf path{stroke:var(--bg);stroke-width:.35;vector-effect:non-scaling-stroke;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sa .sal{fill:none;stroke:light-dark(#555,#aaa);stroke-width:.9;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linejoin:round}
+.sa .c0{fill:var(--sa0)}.sa .c1{fill:var(--sa1)}.sa .c2{fill:var(--sa2)}.sa .c3{fill:var(--sa3)}.sa .c4{fill:var(--sa4)}.sa .c5{fill:var(--sa5)}.sa .c6{fill:var(--sa6)}.sa .c7{fill:var(--sa7)}.sa .cn{fill:var(--san)}
+.legend .sa0{background:var(--sa0);border:1px solid var(--line)}.legend .sa1{background:var(--sa1)}.legend .sa2{background:var(--sa2)}.legend .sa3{background:var(--sa3)}.legend .sa4{background:var(--sa4)}.legend .sa5{background:var(--sa5)}.legend .sa6{background:var(--sa6)}.legend .sa7{background:var(--sa7)}.legend .san{background:var(--san)}
+.sa-z{position:absolute;right:8px;top:8px;display:flex;gap:4px;z-index:1}.sa-z .btn{background:var(--bg)}
+pre.wrap{white-space:pre-wrap;font-size:13px}
 .trw{margin:10px 0 4px;break-inside:avoid}
 .fun{margin:14px 0 4px;break-inside:avoid}.fun .sv{overflow-x:auto}.fun .sv svg{display:block;width:100%;min-width:560px;height:auto;max-width:760px}
 .fun .ax{stroke:var(--grid);stroke-width:1}.fun .axl{fill:var(--mut);font:12px "Hanken Grotesk","BIZ UDPGothic",sans-serif;font-variant-numeric:tabular-nums}
@@ -257,6 +268,7 @@ details.rd summary{cursor:pointer;min-height:44px;display:flex;align-items:cente
   <nav aria-label="ページ">
     <a href="#indicators" data-nav="indicators">指標</a>
     <a href="#profile" data-nav="profile" id="nav-profile" hidden>地域プロファイル</a>
+    <a href="#smallarea" data-nav="smallarea" id="nav-smallarea" hidden>町丁字の地図</a>
     <a href="#datasets" data-nav="datasets">データ</a>
     <a href="#references" data-nav="references">対応表</a>
     <a href="#about" data-nav="about">このサイトについて</a>
@@ -1797,6 +1809,7 @@ function route() {
   if (h.startsWith("ind-")) { const c = fromHash(h.slice(4), CAT.indicators); if (c) { setFocus(c.id, false); const done = viewIndicator(c, new URLSearchParams(qs || "")); window.scrollTo(0, 0); return done; } }
   if (h.startsWith("ds-")) { const d = fromHash(h.slice(3), CAT.datasets); if (d) { viewDataset(d); return window.scrollTo(0, 0); } }
   if (h === "profile") { const done = viewProfile(new URLSearchParams(qs || "")); window.scrollTo(0, 0); return done; }
+  if (h === "smallarea") { const done = viewSmallArea(new URLSearchParams(qs || "")); if (!SAV || !$("sa-svg")) window.scrollTo(0, 0); return done; }
   if (h === "datasets") return viewDatasets();
   if (h === "references") return viewDocs("references", ["reference/README.md"], "共通対応表", `<p class="note">市区町村コード・構想区域・二次医療圏の対応は、全員が同じ表を使います。<a href="${REPO}/tree/main/reference">表の一覧（GitHub）</a></p>`);
   if (h === "about") return viewAbout();
@@ -2185,6 +2198,253 @@ dlg.addEventListener("close", () => {
   status();
 });
 
+// ---- 町丁字の地図 ------------------------------------------------------------
+// chiiki-od small-area-map が作ったファイル（site/small_area/：都道府県ごとの TopoJSON と値の CSV、index.json）を描くだけ。
+// 値・割合・色の区切り・つながった割合は、どれもファイルにあるもの。ここでは新しい数値を作らない
+let SA = null, SAV = null;
+const SA_DATA = new Map();
+const SA_TEXT = new Set(["code", "unit_level", "match", "municipality_code", "municipality_name", "area_name", "note"]);
+const SA_SMALL = 30; // 分母がこれより少ない地区は、ツールチップで「割合が大きく動く」と注意する
+const saHash = (o) => { const q = new URLSearchParams(); for (const [k, x] of Object.entries(o)) if (x) q.set(k, x); const t = q.toString(); return `#smallarea${t ? "?" + t : ""}`; };
+function parseCsv(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = text.charCodeAt(0) === 0xfeff ? 1 : 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+// TopoJSON を、画面の座標（経度は緯度の cos で縮めた正距円筒。y は下向き、長い辺が 20000）にして、地物ごとの path を作る
+function saDecode(t) {
+  const [sx, sy] = t.transform.scale, [tx, ty] = t.transform.translate, [bx0, by0, bx1, by1] = t.bbox;
+  const k = Math.cos(((by0 + by1) / 2) * Math.PI / 180), S = 20000 / Math.max((bx1 - bx0) * k, by1 - by0);
+  const arcs = t.arcs.map((a) => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [Math.round((x * sx + tx - bx0) * k * S), Math.round((by1 - (y * sy + ty)) * S)]; }); });
+  const ring = (ids) => { const pts = []; for (const i of ids) { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; for (let j = pts.length ? 1 : 0; j < a.length; j++) pts.push(a[j]); } return pts; };
+  const dOf = (rings) => rings.map((r) => "M" + r.map((p) => p[0] + " " + p[1]).join("L") + "Z").join("");
+  const feats = t.objects.areas.geometries.map((g) => {
+    const polys = g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : [];
+    const rings = polys.flatMap((p) => p.map(ring));
+    return { code: g.id, d: dOf(rings), bbox: bboxOf(rings) };
+  });
+  const lines = t.objects.municipality_lines.arcs.map(([i]) => "M" + arcs[i].map((p) => p[0] + " " + p[1]).join("L")).join("");
+  return { feats, lines, S, W: Math.round((bx1 - bx0) * k * S), H: Math.round((by1 - by0) * S) };
+}
+// 最初に表示する範囲：人口のいちばん多い市区町村から始めて、0.6度以内にある市区町村を順に加える（遠い離島は枠の外。都道府県の地図と同じ考え方）
+function saFrame(D) {
+  const ms = [...D.munis.values()].filter((m) => Number.isFinite(m.bbox[0])).sort((a, b) => b.pop - a.pop);
+  if (!ms.length) return [0, 0, D.W, D.H];
+  let b = [...ms[0].bbox]; const used = new Set([0]); let added = true; const lim = 0.6 * D.S;
+  while (added) { added = false; ms.forEach((m, i) => { if (!used.has(i) && gapOf(b, m.bbox) <= lim) { b = [Math.min(b[0], m.bbox[0]), Math.min(b[1], m.bbox[1]), Math.max(b[2], m.bbox[2]), Math.max(b[3], m.bbox[3])]; used.add(i); added = true; } }); }
+  return b;
+}
+async function saLoad(pref) {
+  if (SA_DATA.has(pref)) return SA_DATA.get(pref);
+  const e = SA.prefectures[pref];
+  const [t, c] = await Promise.all([
+    getFile(e.topo).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    getFile(e.csv).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })]);
+  const rows = parseCsv(c), head = rows.shift(), byCode = new Map();
+  for (const r of rows) {
+    if (r.length < head.length) continue;
+    const o = {}; head.forEach((h, i) => { o[h] = SA_TEXT.has(h) ? r[i] : r[i] === "" ? null : +r[i]; });
+    byCode.set(o.code, o);
+  }
+  const D = saDecode(t);
+  D.rows = D.feats.map((f) => byCode.get(f.code) || null);
+  D.munis = new Map();
+  D.feats.forEach((f, i) => {
+    const r = D.rows[i]; if (!r || !r.municipality_code) return;
+    const m = D.munis.get(r.municipality_code) || { name: r.municipality_name, pop: 0, bbox: [Infinity, Infinity, -Infinity, -Infinity] };
+    if (!m.name && r.municipality_name) m.name = r.municipality_name;
+    m.pop += r.pop_total || 0;
+    m.bbox = [Math.min(m.bbox[0], f.bbox[0]), Math.min(m.bbox[1], f.bbox[1]), Math.max(m.bbox[2], f.bbox[2]), Math.max(m.bbox[3], f.bbox[3])];
+    D.munis.set(r.municipality_code, m);
+  });
+  D.frame = saFrame(D);
+  D.far = D.frame[0] > 0 || D.frame[1] > 0 || D.frame[2] < D.W || D.frame[3] < D.H;
+  SA_DATA.set(pref, D);
+  return D;
+}
+const saClass = (x, br) => (x === null || x === undefined ? "cn" : `c${br.filter((b) => x >= b).length}`);
+function saLegend(m) {
+  const M = SA.metrics[m], br = M.breaks;
+  const labels = [`${br[0]}％未満`, ...br.slice(0, -1).map((b, i) => `${b}〜${br[i + 1]}％`), `${br[br.length - 1]}％以上`];
+  return `<span class="t">色：${esc(M.label)}（${esc(M.description)}）。区切りは全国で同じです（都道府県どうしで色を比べられます）。</span>`
+    + labels.map((l, i) => `<span class="k"><span class="sw sa${i}"></span>${esc(l)}</span>`).join("")
+    + `<span class="k"><span class="sw san"></span>値なし（人口0・秘匿・境界なしなど）</span>`;
+}
+function saTip(i) {
+  const D = SAV.D, f = D.feats[i], r = D.rows[i], M = SA.metrics[SAV.m];
+  if (!r) return [["値なし", "v"], [f.code]];
+  const lab = (k) => (SA.columns[k] || k).replace(/（.*$/, "");
+  const num = r[M.numerator], den = M.denominator === "known_age" ? (r.pop_total ?? null) === null ? null : r.pop_total - (r.age_unknown || 0) : r[M.denominator];
+  const denLabel = M.denominator === "known_age" ? "人口（年齢「不詳」を除く）" : lab(M.denominator);
+  const out = [[r[SAV.m] === null ? "値なし" : `${fmt(r[SAV.m], 1)}％`, "v"], [`${r.municipality_name || ""} ${r.area_name || ""}`.trim() || f.code]];
+  if (num !== null && den !== null) out.push([`${lab(M.numerator)} ${fmt(num, 0)} ÷ ${denLabel} ${fmt(den, 0)}`, "s"]);
+  if (r.pop_total !== null) out.push([`人口 ${fmt(r.pop_total, 0)}・65歳以上 ${fmt(r.pop_65plus, 0)}・一般世帯 ${fmt(r.households, 0)}`, "s"]);
+  if (den !== null && den < SA_SMALL) out.push([`分母が${SA_SMALL}人（世帯）未満のため、割合が大きく動きます`, "s"]);
+  out.push([`${r.unit_level}（つなぎ方：${r.match}）`, "s"]);
+  if (r.note) out.push([r.note, "s"]);
+  return out;
+}
+function saSetView(vb) {
+  const D = SAV.D, minW = Math.max(D.W, D.H) / 400;
+  let [x, y, w, h] = vb;
+  if (w < minW) { const s = minW / w; x -= (w * s - w) / 2; y -= (h * s - h) / 2; w *= s; h *= s; }
+  SAV.vb = [x, y, w, h];
+  $("sa-svg")?.setAttribute("viewBox", SAV.vb.map((v) => v.toFixed(1)).join(" "));
+  saCount();
+}
+function saFit(b, padRate = 0.04) {
+  const box = $("sa-svg")?.getBoundingClientRect(), ar = box && box.width ? box.height / box.width : 0.7;
+  let w = b[2] - b[0], h = b[3] - b[1]; const pad = Math.max(w, h) * padRate;
+  w += pad * 2; h += pad * 2;
+  if (h / w > ar) { const nw = h / ar; return [b[0] - pad - (nw - w) / 2, b[1] - pad, nw, h]; }
+  const nh = w * ar; return [b[0] - pad, b[1] - pad - (nh - h) / 2, w, nh];
+}
+const saVisible = () => { const [x, y, w, h] = SAV.vb, v = [x, y, x + w, y + h]; return SAV.D.feats.filter((f) => meets(f.bbox, v)).length; };
+const SA_SVG_MAX = 4000;
+function saCount() {
+  const n = saVisible(), b = $("sa-svgbtn"), st = $("sa-svgnote");
+  if (b) b.disabled = n > SA_SVG_MAX;
+  if (st) st.textContent = n > SA_SVG_MAX ? `SVG は、表示している地区が${fmt(SA_SVG_MAX, 0)}以下のときに保存できます（いま${fmt(n, 0)}地区。拡大するか市区町村を選んでください）。` : `表示している地区：${fmt(n, 0)}`;
+}
+function saRecolor() {
+  const br = SA.metrics[SAV.m].breaks, g = $("sa-svg")?.querySelector("g.saf"); if (!g) return;
+  const rows = SAV.D.rows;
+  for (const p of g.children) p.setAttribute("class", saClass(rows[+p.dataset.i]?.[SAV.m] ?? null, br));
+}
+function saFigure() {
+  const D = SAV.D, M = SA.metrics[SAV.m], [x, y, w, h] = SAV.vb, P = 24, W = 960, bw = W - 2 * P;
+  let mh = bw * h / w; const mw = mh > 860 ? bw * 860 / mh : bw; if (mh > 860) mh = 860;
+  const sc = mw / w, view = [x, y, x + w, y + h], br = M.breaks;
+  const col = (v) => (v === null || v === undefined ? "#dcdcd7" : SA_PALETTE[br.filter((b) => v >= b).length]);
+  const paths = D.feats.map((f, i) => (meets(f.bbox, view) ? `<path d="${f.d}" fill="${col(D.rows[i]?.[SAV.m])}"/>` : "")).join("");
+  const e = SA.prefectures[SAV.pref], mn = SAV.muni ? D.munis.get(SAV.muni)?.name : "";
+  let s = "", yy = P;
+  for (const line of wrapText(`${M.label}（町丁字）：${e.name}${mn ? `　${mn}` : ""}`, 20, bw)) { s += `<text x="${P}" y="${yy + 20}" font-size="20" font-weight="700" fill="#141414">${xesc(line)}</text>`; yy += 28; }
+  for (const line of wrapText(`令和7年国勢調査 小地域集計（2025年10月1日）を、令和2年の小地域境界に当てたもの。${M.description}`, 14, bw)) { s += `<text x="${P}" y="${yy + 15}" font-size="14" fill="#5d5d58">${xesc(line)}</text>`; yy += 22; }
+  yy += 8;
+  s += `<svg x="${P + (bw - mw) / 2}" y="${yy}" width="${mw}" height="${mh}" viewBox="${[x, y, w, h].map((v) => v.toFixed(1)).join(" ")}" overflow="hidden" fill-rule="evenodd"><g stroke="#ffffff" stroke-width="${(0.35 / sc).toFixed(2)}" stroke-linejoin="round">${paths}</g><path d="${D.lines}" fill="none" stroke="#555555" stroke-width="${(0.9 / sc).toFixed(2)}" stroke-linejoin="round"/></svg>`;
+  yy += mh + 10;
+  const lg = legendSvg($("sa-lg"), P, yy, bw); s += lg.svg; yy += lg.h + 6;
+  const notes = ["人口の少ない地区は割合が大きく動きます。人数はサイトの地図（地区にマウスを当てる）か値の CSV で確かめてください。灰色は値なし（人口0・秘匿・境界につながらないなど）。", ...SA.sources.map((x) => x.attribution), `地域医療構想 指標カタログ「町丁字の地図」${CAT.pages_url || ""}${saHash({ pref: SAV.pref, m: SAV.m, muni: SAV.muni })}（${SA.generated_at.slice(0, 10)}作成）`];
+  for (const n of notes) for (const line of wrapText(n, 12, bw)) { s += `<text x="${P}" y="${yy + 13}" font-size="12" fill="#5d5d58">${xesc(line)}</text>`; yy += 18; }
+  const H = Math.ceil(yy + P - 6);
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FIG_FONT}'><rect width="100%" height="100%" fill="#ffffff"/>${s}</svg>`, w: W, h: H };
+}
+const SA_PALETTE = ["#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#3182bd", "#08519c", "#08306b"];
+async function saExport(fmtx, btn) {
+  const st = $("sa-st");
+  const out = saFigure(), name = `small_area_${SAV.pref}${SAV.muni ? "_" + SAV.muni : ""}_${SAV.m}.${fmtx}`;
+  if (fmtx === "svg") return saveFile(name, new Blob([out.svg], { type: "image/svg+xml" }), st);
+  if (st) st.textContent = "画像を作っています…";
+  try { saveFile(name, await svgToPng(out.svg, out.w, out.h, 3), st); }
+  catch (_) { if (st) st.textContent = "PNGを作れませんでした。範囲を絞って SVG で保存してください。"; }
+}
+async function saDownload(kind) {
+  const e = SA.prefectures[SAV.pref], st = $("sa-st"), path = kind === "csv" ? e.csv : e.topo;
+  try {
+    const r = await getFile(path); if (!r.ok) throw new Error(r.status);
+    const data = kind === "csv" ? "﻿" + (await r.text()) : new Blob([await r.arrayBuffer()], { type: "application/json" });
+    saveFile(`small_area_${SAV.pref}.${kind === "csv" ? "csv" : "topo.json"}`, data, st);
+  } catch (_) { if (st) st.textContent = "ファイルを読み込めませんでした。"; }
+}
+async function viewSmallArea(params) {
+  setNav("smallarea");
+  const meta = CAT.small_area;
+  if (!meta) { $("view").innerHTML = `<h2>町丁字の地図</h2><p class="note">町丁字の地図は、まだサイトに載っていません（<code>chiiki-od small-area-map</code> で作ります）。</p>`; return; }
+  if (!SA) {
+    $("view").innerHTML = `<h2>${esc(meta.name)}</h2><p class="note">読み込んでいます…</p>`;
+    try { SA = await getFile(meta.path).then((r) => r.json()); } catch (_) { $("view").innerHTML = `<h2>${esc(meta.name)}</h2><p class="note">ファイル（${esc(meta.path)}）を読み込めませんでした。</p>`; return; }
+    if (!location.hash.startsWith("#smallarea")) return;
+  }
+  const pref = SA.prefectures[params.get("pref")] ? params.get("pref") : "";
+  const m = SA.metrics[params.get("m")] ? params.get("m") : Object.keys(SA.metrics)[0];
+  const prefs = Object.entries(SA.prefectures);
+  const tools = (D) => `<div class="res-tools np">
+    <label>都道府県<select id="sa-p"><option value="">選んでください</option>${prefs.map(([c, e]) => `<option value="${c}" ${c === pref ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select></label>
+    <label>指標<select id="sa-m">${Object.entries(SA.metrics).map(([k, x]) => `<option value="${k}" ${k === m ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>
+    ${D ? `<label>市区町村<select id="sa-u"><option value="">都道府県の全体</option>${[...D.munis.entries()].filter(([c]) => /^\d{5}$/.test(c)).sort(([a], [b]) => a.localeCompare(b)).map(([c, x]) => `<option value="${c}" ${c === params.get("muni") ? "selected" : ""}>${esc(x.name || c)}</option>`).join("")}</select></label>` : ""}
+  </div>`;
+  const notes = `<div class="np"><h3>読む前に</h3><ul class="c">${SA.caveats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+  <details class="rd"><summary>つなぎ方（令和7年の地区と令和2年の境界）</summary><pre class="wrap">${esc(SA.method)}</pre></details>
+  <details class="rd"><summary>値の CSV の列</summary><ul class="c">${Object.entries(SA.columns).map(([k, v]) => `<li><code>${esc(k)}</code>：${esc(v)}</li>`).join("")}</ul></details>
+  <h3>出典と再現</h3><ul class="c">${SA.sources.map((x) => `<li>${esc(x.attribution)}</li>`).join("")}</ul>
+  <p>作り方：<code>chiiki-od fetch census_r2_small_area_boundary --from-dir &lt;境界の ZIP のフォルダ&gt;</code>、<code>chiiki-od convert census_r2_small_area_boundary</code>、<code>chiiki-od small-area-map</code>（<code>--gpkg &lt;フォルダ&gt;</code> で元の精度の GeoPackage も）。仕組みは <a href="${gh("src/chiiki_od/small_area_map.py")}">src/chiiki_od/small_area_map.py</a>、データの説明は <a href="${gh("docs/datasets/census_small_area.md")}">docs/datasets/census_small_area.md</a>。</p>
+  <p class="note np"><a href="${esc(feedbackUrl("［感想］町丁字の地図"))}">町丁字の地図への感想・意見を送る（GitHub の Issue。公開されます）</a></p>
+  <p class="note">作成日時：<span class="num">${esc(SA.generated_at)}</span>　時点：${esc(SA.as_of)}</p></div>`;
+  if (!pref) {
+    SAV = null;
+    $("view").innerHTML = `<h2>${esc(SA.name)}</h2><p>${esc(SA.description)}</p>${tools(null)}
+    <div class="tw"><table class="rt"><thead><tr><th>都道府県</th><th class="num">地区（地図の地物）</th><th class="num">地図に載った人口</th><th class="num">境界につながらなかった地区</th></tr></thead>
+    <tbody>${prefs.map(([c, e]) => `<tr><td><a href="${saHash({ pref: c, m: m === Object.keys(SA.metrics)[0] ? "" : m })}">${esc(e.name)}</a></td><td class="num">${fmt(e.features, 0)}</td><td class="num">${fmt(e.pop_on_map_pct, 2)}％</td><td class="num">${fmt(e.unmatched.areas, 0)}（人口 ${fmt(e.unmatched.pop_total, 0)}）</td></tr>`).join("")}</tbody></table></div>${notes}`;
+    $("sa-p").addEventListener("change", (e) => { location.hash = saHash({ pref: e.target.value, m: m === Object.keys(SA.metrics)[0] ? "" : m }); });
+    $("sa-m").addEventListener("change", (e) => { location.hash = saHash({ m: e.target.value }); });
+    return;
+  }
+  const e = SA.prefectures[pref];
+  let D;
+  if (!SA_DATA.has(pref)) {
+    $("view").innerHTML = `<h2>${esc(SA.name)}：${esc(e.name)}</h2><p class="note">地図を読み込んでいます（${fmt(e.bytes / 1e6, 1)}MB）…</p>`;
+    try { D = await saLoad(pref); } catch (_) { $("view").innerHTML = `<h2>${esc(SA.name)}：${esc(e.name)}</h2><p class="note">地図のファイルを読み込めませんでした。</p>`; return; }
+    if (!location.hash.startsWith("#smallarea")) return;
+  } else D = SA_DATA.get(pref);
+  const muni = D.munis.has(params.get("muni")) ? params.get("muni") : "";
+  const same = SAV && SAV.pref === pref && $("sa-svg");
+  const keepVb = same && SAV.muni === muni ? SAV.vb : null;
+  SAV = { pref, m, muni, D, vb: [0, 0, D.W, D.H] };
+  const low = e.municipalities.filter((x) => x[2] !== null && x[2] < 95);
+  $("view").innerHTML = `<h2>${esc(SA.name)}：${esc(e.name)}</h2><p>${esc(SA.description)}</p>${tools(D)}
+  <div class="sa"><div class="sa-z np"><button class="btn ghost sm" type="button" id="sa-in" aria-label="拡大">＋</button><button class="btn ghost sm" type="button" id="sa-out" aria-label="縮小">−</button><button class="btn ghost sm" type="button" id="sa-all">全体</button>${D.far ? `<button class="btn ghost sm" type="button" id="sa-isl">離島も</button>` : ""}</div>
+  <svg id="sa-svg" viewBox="0 0 ${D.W} ${D.H}" preserveAspectRatio="xMidYMid meet" fill-rule="evenodd" role="img" aria-label="${esc(e.name)}の町丁字ごとの${esc(SA.metrics[m].label)}の地図。地区の値はツールチップと、値の CSV にあります"><g class="saf">${D.feats.map((f, i) => `<path data-i="${i}" d="${f.d}"/>`).join("")}</g><path class="sal" d="${D.lines}"/></svg></div>
+  <div class="legend" id="sa-lg">${saLegend(m)}</div>
+  <p class="note np">ホイール（またはボタン）で拡大・縮小、ドラッグで移動します。地区にマウスを当てると、割合と人数（分子 ÷ 分母）が出ます。太い線は市区町村（令和2年）の境です。${D.far ? "遠くの離島は最初の表示の枠の外にあります（「離島も」で全体を表示）。" : ""}</p>
+  <div class="figtools np"><span class="fl2">図を保存</span><button class="btn ghost sm" type="button" id="sa-png">PNG（表示している範囲）</button><button class="btn ghost sm" type="button" id="sa-svgbtn">SVG</button><span id="sa-svgnote"></span></div>
+  <div class="figtools np"><span class="fl2">データ</span><button class="btn ghost sm" type="button" id="sa-csv">値の CSV（${esc(e.name)}）</button><button class="btn ghost sm" type="button" id="sa-topo">形（TopoJSON）</button><span class="fst" id="sa-st" role="status"></span></div>
+  <h3>${esc(e.name)}のつながり</h3>
+  <p>地図に載った人口は ${fmt(e.pop_on_map_pct, 2)}％（一般世帯 ${fmt(e.households_on_map_pct, 2)}％）。地図の地物 ${fmt(e.features, 0)}（${Object.entries(e.unit_level).map(([k, v]) => `${esc(k)} ${fmt(v, 0)}`).join("、")}）。</p>
+  ${e.unmatched.areas ? `<details class="rd"><summary>令和2年の境界につながらなかった令和7年の地区：${fmt(e.unmatched.areas, 0)}（人口 ${fmt(e.unmatched.pop_total, 0)}）</summary><ul class="c">${e.unmatched.list.map(([mn, nm, p]) => `<li>${esc(mn)} ${esc(nm || "（名前なし）")}（人口 ${fmt(p, 0)}）</li>`).join("")}${e.unmatched.areas > e.unmatched.list.length ? `<li>ほか ${fmt(e.unmatched.areas - e.unmatched.list.length, 0)}（人口の多い順に30まで表示）</li>` : ""}</ul></details>` : ""}
+  ${low.length ? `<p class="note">地図に載った人口が95％未満の市区町村：${low.map(([, n, p]) => `${esc(n)} ${fmt(p, 1)}％`).join("、")}（新しい町名などで、令和2年の境界につながらない地区があるため）</p>` : ""}
+  ${notes}`;
+  saRecolor();
+  saSetView(keepVb || saFit(muni ? D.munis.get(muni).bbox : D.frame));
+  $("sa-p").addEventListener("change", (ev) => { location.hash = saHash({ pref: ev.target.value, m: m === Object.keys(SA.metrics)[0] ? "" : m }); });
+  $("sa-m").addEventListener("change", (ev) => { SAV.m = ev.target.value; history.replaceState(null, "", saHash({ pref, m: SAV.m === Object.keys(SA.metrics)[0] ? "" : SAV.m, muni })); $("sa-lg").innerHTML = saLegend(SAV.m); saRecolor(); });
+  $("sa-u").addEventListener("change", (ev) => { location.hash = saHash({ pref, m: SAV.m === Object.keys(SA.metrics)[0] ? "" : SAV.m, muni: ev.target.value }); });
+  $("sa-png").addEventListener("click", (ev) => saExport("png", ev.target));
+  $("sa-svgbtn").addEventListener("click", (ev) => saExport("svg", ev.target));
+  $("sa-csv").addEventListener("click", () => saDownload("csv"));
+  $("sa-topo").addEventListener("click", () => saDownload("topo"));
+  const svg = $("sa-svg");
+  const toMap = (cx, cy) => { const r = svg.getBoundingClientRect(), [x, y, w, h] = SAV.vb, s = Math.max(w / r.width, h / r.height); return [x + (cx - r.left - (r.width - w / s) / 2) * s, y + (cy - r.top - (r.height - h / s) / 2) * s]; };
+  const zoom = (f, cx, cy) => { const [x, y, w, h] = SAV.vb, [px, py] = cx === undefined ? [x + w / 2, y + h / 2] : toMap(cx, cy); saSetView([px - (px - x) / f, py - (py - y) / f, w / f, h / f]); };
+  $("sa-in").addEventListener("click", () => zoom(1.6));
+  $("sa-out").addEventListener("click", () => zoom(1 / 1.6));
+  $("sa-all").addEventListener("click", () => saSetView(saFit(D.frame)));
+  $("sa-isl")?.addEventListener("click", () => saSetView(saFit([0, 0, D.W, D.H])));
+  svg.addEventListener("wheel", (ev) => { ev.preventDefault(); tip.hidden = true; zoom(ev.deltaY < 0 ? 1.25 : 0.8, ev.clientX, ev.clientY); }, { passive: false });
+  let drag = null;
+  svg.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX, y: ev.clientY, vb: [...SAV.vb], moved: false }; svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener("pointermove", (ev) => {
+    if (drag) {
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      if (drag.moved) { tip.hidden = true; const r = svg.getBoundingClientRect(), s = Math.max(drag.vb[2] / r.width, drag.vb[3] / r.height); saSetView([drag.vb[0] - dx * s, drag.vb[1] - dy * s, drag.vb[2], drag.vb[3]]); return; }
+    }
+    const el = document.elementFromPoint(ev.clientX, ev.clientY), i = el?.closest?.("g.saf path")?.dataset.i;
+    if (i !== undefined) showTip(saTip(+i), ev.clientX, ev.clientY); else tip.hidden = true;
+  });
+  const end = () => { drag = null; };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+}
+
 // ---- 起動 -------------------------------------------------------------------
 (async () => {
   try {
@@ -2195,6 +2455,7 @@ dlg.addEventListener("close", () => {
     return;
   }
   if (CAT.profiles?.length) $("nav-profile").hidden = false;
+  if (CAT.small_area) $("nav-smallarea").hidden = false;
   route(); renderSug(); status();
   for (let i = 0; i < 6 && !(window.claude && window.claude.use); i++) await new Promise((r) => setTimeout(r, 300));
   if (window.claude && window.claude.use) {

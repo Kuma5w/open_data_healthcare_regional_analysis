@@ -77,6 +77,13 @@ def parse_census_small_area(ds: dict):
     return parse_dataset(ds)
 
 
+def parse_census_boundary(ds: dict):
+    """国勢調査 小地域の境界データ（e-Stat、都道府県ごとの Shapefile の ZIP）。詳細は chiiki_od.small_area_map。"""
+    from .small_area_map import parse_boundary_dataset
+
+    return parse_boundary_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -88,4 +95,5 @@ PARSERS = {
     "municipal_base": parse_municipal_base,
     "ipss_projection": parse_ipss_projection,
     "census_small_area": parse_census_small_area,
+    "census_boundary": parse_census_boundary,
 }

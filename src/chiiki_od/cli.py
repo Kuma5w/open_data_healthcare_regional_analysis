@@ -10,6 +10,8 @@
   chiiki-od compare <indicator> [--unit U] [--out F] [--wide]  比べる相手との差・比とファネルの位置をCSVに書く
                                                      （--wide：値の種類を横に並べ、地域ごとに1行）
   chiiki-od profile [id ...]           地域プロファイル（指標を1枚に並べたもの）を site/profiles/ に作る
+  chiiki-od small-area-map [--pref NN ...] [--gpkg D] [--png]  町丁字の地図を site/small_area/ に作る
+                                       （--gpkg：元の精度の GeoPackage を D に。geopandas が要る）
   chiiki-od catalog                    site/catalog.json を作る
 """
 
@@ -19,14 +21,14 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import catalog, compare, convert, fetch, profile, results, runner, specs
+from . import catalog, compare, convert, fetch, profile, results, runner, small_area_map, specs
 
 
 def _check(_args) -> int:
     res = specs.check_all()
     r2 = results.check()
     r3 = profile.check()
-    res.errors += r2.errors + r3.errors
+    res.errors += r2.errors + r3.errors + small_area_map.check()
     res.warnings += r2.warnings + r3.warnings
     for w in res.warnings:
         print(f"  注意: {w}")
@@ -121,6 +123,16 @@ def _compare(args) -> int:
     return 0
 
 
+def _small_area_map(args) -> int:
+    if args.png and not args.gpkg:
+        raise ValueError("--png は --gpkg と一緒に使います")
+    small_area_map.build(args.pref, site=not args.no_site, gpkg_dir=Path(args.gpkg) if args.gpkg else None, make_png=args.png)
+    if not args.no_site:
+        catalog.build()
+        print("site/small_area/ と site/catalog.json を作りました")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="chiiki-od", description="地域医療構想オープンデータ共有基盤")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -159,6 +171,12 @@ def main(argv: list[str] | None = None) -> int:
     pf.add_argument("profile", nargs="*", help="プロファイルのid（省略するとすべて）")
     pf.add_argument("--out", help="書き出すフォルダ（既定は site/profiles）")
     pf.set_defaults(func=_profile)
+    sm = sub.add_parser("small-area-map", help="町丁字の地図（令和7年の小地域集計を令和2年の小地域境界につないだもの）を site/small_area/ に作る")
+    sm.add_argument("--pref", nargs="*", help="都道府県コード（省略すると47都道府県）")
+    sm.add_argument("--gpkg", help="元の精度の GeoPackage（と match_summary.csv・unmatched_r7.csv）を書き出すフォルダ")
+    sm.add_argument("--png", action="store_true", help="--gpkg のフォルダに確認用の画像も書く")
+    sm.add_argument("--no-site", action="store_true", help="site/small_area/ を書かない（手元用だけ作る）")
+    sm.set_defaults(func=_small_area_map)
     sub.add_parser("catalog").set_defaults(
         func=lambda a: (catalog.build(), print("site/catalog.json を作りました"), 0)[2]
     )

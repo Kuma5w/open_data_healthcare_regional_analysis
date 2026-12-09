@@ -14,7 +14,7 @@ import csv
 import json
 import re
 
-from . import boundaries, codes, manifest, paths, profile, results, specs
+from . import boundaries, codes, manifest, paths, profile, results, small_area_map, specs
 
 REPO_URL = "https://github.com/Kuma5w/open_data_healthcare_regional_analysis"
 PAGES_URL = "https://kuma5w.github.io/open_data_healthcare_regional_analysis/"
@@ -117,6 +117,8 @@ def build() -> dict:
         "formerly": {f["id"]: {"id": c["id"], "unit": f.get("unit")} for c in cards for f in c.get("formerly") or []},
         # 地域プロファイル（site/profiles/ にあるもの。chiiki-od profile が作る）
         "profiles": profile.index(),
+        # 町丁字の地図（site/small_area/ にあるとき。chiiki-od small-area-map が作る）
+        "small_area": small_area_map.site_index(),
         "prefectures": codes.PREFECTURES,
         # 地図の境界（scripts/make_boundaries.py が site/geo/ に作る）。新しい時点が先
         "geo": boundaries.load_index(),

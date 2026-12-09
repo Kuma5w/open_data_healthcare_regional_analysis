@@ -1,0 +1,318 @@
+id: census_r2_small_area_boundary
+title: 令和2年国勢調査 小地域（町丁・字等）境界データ（世界測地系緯度経度・Shapefile、都道府県ごと）
+publisher: 総務省統計局（令和2年国勢調査。e-Stat の統計地理情報システムで公表）
+source_page: https://www.e-stat.go.jp/gis/statmap-search?page=1&type=2&aggregateUnitForBoundary=A&toukeiCode=00200521&toukeiYear=2020&serveyId=A002005212020&coordsys=1&format=shape&datum=2011
+license:
+  terms_url: https://www.e-stat.go.jp/terms-of-use
+  attribution: 出典：政府統計の総合窓口（e-Stat）「令和2年国勢調査 小地域（町丁・字等）境界データ」を加工して作成
+  notes: 政府統計の総合窓口（e-Stat）の利用規約による（統計地理情報システム機能利用規約 第6条が、コンテンツの利用条件をこの規約によるとしている）。出典を書き、加工したことを書けば、複製・加工・公衆送信ができる（2026-12-09 に確認）。国が作ったように見せてはいけない。
+update_frequency: 5年ごと（国勢調査の境界。令和7年の境界はまだ公表されていない）
+verified: true
+verified_note: 2026-12-09に47都道府県の ZIP（A002005212020DDSWCnn-JGD2011.zip、中は r2kaNN.shp など）で確認。地物 232,019（KEY_CODE が2桁の所属未定 88 を含む）、JINKO の合計 126,146,099（令和2年の総人口と一致）。座標系は JGD2011 緯度経度（EPSG:6668）
+parser: census_boundary
+files:
+- key: p01
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=01&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC01-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p02
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=02&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC02-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p03
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=03&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC03-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p04
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=04&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC04-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p05
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=05&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC05-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p06
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=06&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC06-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p07
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=07&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC07-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p08
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=08&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC08-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p09
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=09&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC09-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p10
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=10&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC10-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p11
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=11&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC11-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p12
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=12&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC12-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p13
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=13&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC13-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p14
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=14&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC14-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p15
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=15&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC15-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p16
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=16&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC16-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p17
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=17&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC17-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p18
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=18&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC18-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p19
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=19&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC19-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p20
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=20&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC20-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p21
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=21&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC21-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p22
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=22&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC22-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p23
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=23&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC23-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p24
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=24&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC24-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p25
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=25&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC25-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p26
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=26&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC26-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p27
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=27&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC27-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p28
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=28&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC28-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p29
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=29&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC29-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p30
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=30&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC30-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p31
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=31&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC31-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p32
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=32&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC32-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p33
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=33&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC33-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p34
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=34&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC34-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p35
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=35&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC35-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p36
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=36&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC36-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p37
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=37&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC37-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p38
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=38&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC38-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p39
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=39&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC39-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p40
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=40&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC40-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p41
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=41&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC41-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p42
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=42&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC42-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p43
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=43&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC43-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p44
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=44&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC44-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p45
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=45&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC45-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p46
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=46&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC46-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+- key: p47
+  url: https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=47&coordSys=1&format=shape&downloadType=5&datum=2011
+  manual_download: true
+  local_name: A002005212020DDSWC47-JGD2011.zip
+  as_of: 令和2年10月1日
+  format: zip
+columns:
+- {source: KEY_CODE, name: key_code, type: str, description: 市区町村コード（5桁）＋町丁字コード（4桁か6桁）。小地域集計の key_code と同じ形。2桁は所属の決まらない地物}
+- {source: PREF, name: pref_code, type: str}
+- {source: CITY, name: city, type: str, description: 市区町村コードの下3桁（政令市は区）}
+- {source: S_AREA, name: s_area, type: str, description: 町丁字コード（6桁。大字は下2桁が00）}
+- {source: PREF_NAME, name: pref_name, type: str}
+- {source: CITY_NAME, name: city_name, type: str, description: 令和2年の市区町村名（政令市は区まで）}
+- {source: S_NAME, name: s_name, type: str, description: 町丁字名}
+- {source: HCODE, name: hcode, type: int, description: 8101 町丁字、8154 水面調査区}
+- {source: AREA, name: area_m2, type: float, description: 面積（m²。境界データの図郭から計算したもの）}
+- {source: JINKO, name: pop_2020, type: int, description: 令和2年の人口（同じ KEY_CODE の地物が複数あるときは、面積がいちばん大きい地物にだけ入る）}
+- {source: SETAI, name: households_2020, type: int, description: 令和2年の世帯数}
+- {source: 形, name: geometry, type: bytes, description: 地物の形（WKB、JGD2011 緯度経度。geopandas なら shapely.from_wkb で戻せる）}
+related:
+- census_r7_small_area_age
+- census_r7_small_area_households
+output: census_r2_small_area_boundary
+notes:
+- e-Stat の統計地理情報システム「境界データダウンロード」から、小地域 → 国勢調査 → 2020年 → 小地域（町丁・字等別）→ 世界測地系緯度経度・Shape形式を、都道府県ごとに保存して1つのフォルダに置く（ファイル名はダウンロードしたままの A002005212020DDSWCnn-JGD2011.zip）。
+- 同じ KEY_CODE の地物が複数ある（島や飛び地）。人口は面積のいちばん大きい地物にだけ入っている。
+- 町丁・字等の境界は、国勢調査の調査区の境界をもとに作ったもので、住居表示などの実際の町丁・字の境界と一致しないことがある（e-Stat の注意事項）。
+- 令和7年国勢調査の小地域集計（census_r7_small_area_*）を、この令和2年の境界につないで町丁字の地図を作る（chiiki_od.small_area_map、chiiki-od small-area-map）。令和7年の境界が公表されたら差し替える。
+- 変換には geopandas と pyogrio が要る（pip install -e ".[geo]"）。

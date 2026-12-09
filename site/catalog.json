@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T08:30:13+00:00",
+  "generated_at": "2026-12-09T00:17:08+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -5051,6 +5051,87 @@
       "codebook": "codebooks/bed_function_report_r7_ward.csv"
     },
     {
+      "id": "census_r2_small_area_boundary",
+      "title": "令和2年国勢調査 小地域（町丁・字等）境界データ（世界測地系緯度経度・Shapefile、都道府県ごと）",
+      "publisher": "総務省統計局（令和2年国勢調査。e-Stat の統計地理情報システムで公表）",
+      "source_page": "https://www.e-stat.go.jp/gis/statmap-search?page=1&type=2&aggregateUnitForBoundary=A&toukeiCode=00200521&toukeiYear=2020&serveyId=A002005212020&coordsys=1&format=shape&datum=2011",
+      "attribution": "出典：政府統計の総合窓口（e-Stat）「令和2年国勢調査 小地域（町丁・字等）境界データ」を加工して作成",
+      "update_frequency": "5年ごと（国勢調査の境界。令和7年の境界はまだ公表されていない）",
+      "verified": true,
+      "columns": [
+        {
+          "name": "key_code",
+          "type": "str",
+          "description": "市区町村コード（5桁）＋町丁字コード（4桁か6桁）。小地域集計の key_code と同じ形。2桁は所属の決まらない地物"
+        },
+        {
+          "name": "pref_code",
+          "type": "str"
+        },
+        {
+          "name": "city",
+          "type": "str",
+          "description": "市区町村コードの下3桁（政令市は区）"
+        },
+        {
+          "name": "s_area",
+          "type": "str",
+          "description": "町丁字コード（6桁。大字は下2桁が00）"
+        },
+        {
+          "name": "pref_name",
+          "type": "str"
+        },
+        {
+          "name": "city_name",
+          "type": "str",
+          "description": "令和2年の市区町村名（政令市は区まで）"
+        },
+        {
+          "name": "s_name",
+          "type": "str",
+          "description": "町丁字名"
+        },
+        {
+          "name": "hcode",
+          "type": "int",
+          "description": "8101 町丁字、8154 水面調査区"
+        },
+        {
+          "name": "area_m2",
+          "type": "float",
+          "description": "面積（m²。境界データの図郭から計算したもの）"
+        },
+        {
+          "name": "pop_2020",
+          "type": "int",
+          "description": "令和2年の人口（同じ KEY_CODE の地物が複数あるときは、面積がいちばん大きい地物にだけ入る）"
+        },
+        {
+          "name": "households_2020",
+          "type": "int",
+          "description": "令和2年の世帯数"
+        },
+        {
+          "name": "geometry",
+          "type": "bytes",
+          "description": "地物の形（WKB、JGD2011 緯度経度。geopandas なら shapely.from_wkb で戻せる）"
+        }
+      ],
+      "notes": [
+        "e-Stat の統計地理情報システム「境界データダウンロード」から、小地域 → 国勢調査 → 2020年 → 小地域（町丁・字等別）→ 世界測地系緯度経度・Shape形式を、都道府県ごとに保存して1つのフォルダに置く（ファイル名はダウンロードしたままの A002005212020DDSWCnn-JGD2011.zip）。",
+        "同じ KEY_CODE の地物が複数ある（島や飛び地）。人口は面積のいちばん大きい地物にだけ入っている。",
+        "町丁・字等の境界は、国勢調査の調査区の境界をもとに作ったもので、住居表示などの実際の町丁・字の境界と一致しないことがある（e-Stat の注意事項）。",
+        "令和7年国勢調査の小地域集計（census_r7_small_area_*）を、この令和2年の境界につないで町丁字の地図を作る（chiiki_od.small_area_map、chiiki-od small-area-map）。令和7年の境界が公表されたら差し替える。",
+        "変換には geopandas と pyogrio が要る（pip install -e \".[geo]\"）。"
+      ],
+      "related": [
+        "census_r7_small_area_age",
+        "census_r7_small_area_households"
+      ],
+      "codebook": null
+    },
+    {
       "id": "census_r7_small_area_age",
       "title": "令和7年国勢調査 小地域集計 第3表 男女、年齢（5歳階級）別人口、平均年齢及び総年齢－町丁・字等",
       "publisher": "総務省統計局（令和7年国勢調査。e-Stat で公表）",
@@ -8184,6 +8265,12 @@
       "stale": []
     }
   ],
+  "small_area": {
+    "path": "small_area/index.json",
+    "name": "町丁字の地図（令和7年国勢調査 小地域集計）",
+    "generated_at": "2026-12-09T00:11:54+00:00",
+    "prefectures": 47
+  },
   "prefectures": {
     "01": "北海道",
     "02": "青森県",

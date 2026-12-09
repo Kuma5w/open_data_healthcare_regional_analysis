@@ -57,7 +57,7 @@
         "properties": {
           "source": {"type": "string"},
           "name": {"type": "string", "pattern": "^[a-z0-9_]+$"},
-          "type": {"enum": ["str", "int", "float"]},
+          "type": {"enum": ["str", "int", "float", "bytes"]},
           "description": {"type": "string"}
         }
       }

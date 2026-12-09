@@ -568,7 +568,9 @@ def png(units, outlines, path: Path, title: str) -> None:
         units[units[col].isna() & zero].plot(ax=ax, color=gray_zero, linewidth=0)
         units[units[col].isna() & ~zero].plot(ax=ax, color=gray_na, linewidth=0)
         units[units[col].notna()].plot(ax=ax, column=col, cmap=cmap, norm=normb, linewidth=0)
-        outlines.boundary.plot(ax=ax, color="#555555", linewidth=0.3)
+        # 市区町村の境界：白い縁取りの上に黒い線（サイトの地図と同じ。濃い青の地区でも見えるように）
+        outlines.boundary.plot(ax=ax, color="#ffffff", linewidth=1.0)
+        outlines.boundary.plot(ax=ax, color="#1a1a1a", linewidth=0.35)
         ax.set_axis_off()
         ax.set_title(f"{METRICS[col]['label']}（{METRICS[col]['description']}）", fontsize=11)
         labels = [f"{br[0]}％未満"] + [f"{a}〜{b}％" for a, b in zip(br[:-1], br[1:], strict=True)] + [f"{br[-1]}％以上"]

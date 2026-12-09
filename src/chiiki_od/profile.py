@@ -8,6 +8,7 @@
 - column / columns：結果の表の実数の列（複数なら足す）。全国計・都道府県計は地域の値の合計
 - ratio：2つの列の合計の比（65歳以上の割合など）。地域・都道府県計・全国とも、分子と分母をそれぞれ合計してから割る
 - group：地域類型（二次医療圏・構想区域だけ）
+- units：項目を出す単位を限るとき（急性期拠点機能の目安は構想区域・二次医療圏だけ）。書かなければすべての単位
 
 書き出すもの：site/profiles/<id>.json と、単位ごとの CSV（site/profiles/<id>.<単位>.csv）。
 サイトはこのファイルを表示するだけで、新しい数値は作らない。
@@ -102,6 +103,8 @@ def errors(spec: dict, where: str, card_ids: set[str] | None = None) -> list[str
             keys[key] = b["id"]
             if "parts" in it and (k != "measure" or it["parts"] not in ("both", "numerator")):
                 errs.append(f"{where}: {key} の parts は、measure の項目に both（分子 ÷ 分母）か numerator（分子だけ）で書きます")
+            if "units" in it and (not it["units"] or set(it["units"]) - set(spec["units"])):
+                errs.append(f"{where}: {key} の units は、定義の units（{', '.join(spec['units'])}）の中から選びます")
             if k != "measure" and not it.get("label"):
                 errs.append(f"{where}: {key} に label がありません")
             if k == "ratio" and any("." not in str(it["ratio"].get(p, "")) for p in ("numerator", "denominator")):
@@ -185,6 +188,8 @@ def _unit_view(spec: dict, unit: str, docs: dict[str, dict]) -> tuple[dict, pd.D
     groups = (views[spec["areas_from"]].get("groups") or {}).get("area_type")
     for it in items(spec):
         key, k = it["key"], kind(it)
+        if unit not in it.get("units", UNITS):
+            continue  # この単位では出さない項目（急性期拠点機能の目安は構想区域・二次医療圏だけ など）
         m = {"key": key, "kind": k, "label": it.get("label"), "unit": it.get("unit"), "digits": it.get("digits", 0), "note": it.get("note")}
         if k == "group":
             if not groups:
@@ -226,13 +231,14 @@ def _unit_view(spec: dict, unit: str, docs: dict[str, dict]) -> tuple[dict, pd.D
                         parts[key][name] = [None if pd.isna(x) else float(x) for x in e]
                 r = pd.Series(cmp["refs"]["national"]["ratio"], index=order).reindex(area_codes)
                 ratio[key] = [None if pd.isna(x) else float(x) for x in r]
-                pos = pd.Series(cmp["funnel"]["position"], index=order).reindex(area_codes)
-                wide = pd.Series(cmp["funnel"]["wide"], index=order).reindex(area_codes)
-                flags[key] = {
-                    "position": [None if pd.isna(x) else int(x) for x in pos],
-                    "wide": [bool(x) if pd.notna(x) else False for x in wide],
-                    "phi": cmp["funnel"].get("phi"),
-                }
+                if cmp.get("funnel"):  # funnel: false の値の種類（推計人口の比など）にはない
+                    pos = pd.Series(cmp["funnel"]["position"], index=order).reindex(area_codes)
+                    wide = pd.Series(cmp["funnel"]["wide"], index=order).reindex(area_codes)
+                    flags[key] = {
+                        "position": [None if pd.isna(x) else int(x) for x in pos],
+                        "wide": [bool(x) if pd.notna(x) else False for x in wide],
+                        "phi": cmp["funnel"].get("phi"),
+                    }
         elif k == "column":
             refs = _refs(it)
             s = sum((col(r) for r in refs[1:]), col(refs[0]))

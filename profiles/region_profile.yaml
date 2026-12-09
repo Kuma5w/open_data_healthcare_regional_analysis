@@ -1,5 +1,5 @@
 id: region_profile
-version: 0.1.0
+version: 0.2.0
 status: draft
 name: 地域プロファイル（地域診断の1枚）
 short_description: >
@@ -22,8 +22,9 @@ how_values_are_made: >
   新しい「人口あたり」の値はここでは作らない（作るときは指標カードを書く）。
 caveats:
   - 指標はすべて草案（status draft）。値の意味と注意点は、各指標のカードを読んでから使う。
-  - 時点は項目によって違う（人口は2026年1月1日、一人暮らしの高齢者は2025年10月1日の国勢調査、病院・診療所は2025年10月1日、病床は2025年7月1日、介護の事業所は2026年6月末）。
-  - ガイドラインは、構想区域や医療機関機能の協議の前提を2040年の推計人口としている。いまの骨組みの人口は住民基本台帳（2026年1月1日）で、2040年の推計人口はまだ載せていない。
+  - 時点は項目によって違う（人口は2026年1月1日の住民基本台帳、推計人口は2025年・2040年、一人暮らしの高齢者は2025年10月1日の国勢調査、病院・診療所は2025年10月1日、病床は2025年7月1日、介護の事業所は2026年6月末）。
+  - ガイドラインは、構想区域や医療機関機能の協議の前提を2040年の推計人口としている。2040年の推計人口と増減は社人研の推計（令和5年推計）で、増減は同じ推計の2025年の値と比べている。いまの人口（住民基本台帳、2026年1月1日）とは出典が違うので、2040年の人口から住民基本台帳の人口を引いた差は、増減の見込みと推計・住民票のずれが混ざる。
+  - 急性期拠点機能の目安（2040年の人口 ÷ 30万人・÷ 20万人）は、ガイドラインの目安をそのまま当てはめた数で、確保すべき数ではない。ガイドラインは、目安で算出した数を前提に機械的に決めることを適切でないとしている。
   - 患者の流出入はオープンデータでは補正できない。人口あたりの値は、その地域に住む人が実際に使える量とは限らない。
   - 「可住地面積あたり」は、距離や移動時間の代わりの目安で、到達時間や公共交通を測ったものではない。
   - 精神医療の指標（630調査、都道府県の単位だけ）は、このページには入れていない。
@@ -33,7 +34,7 @@ caveats:
 areas_from: hospitals_per_100k
 units: [koso_kuiki, secondary_medical_area, municipality, prefecture]
 # 地域の一覧表（都道府県の中の地域を並べて俯瞰する表）に出す項目
-overview: [pop_total, share_65plus, share_75plus, growth_inpatient_2040, hospitals, beds_acute_all, recovery_share_pct, visiting_nursing]
+overview: [pop_total, pop_ratio_2040, share_65plus, share_75plus, growth_inpatient_2040, hospitals, beds_acute_all, recovery_share_pct, visiting_nursing]
 
 blocks:
   - id: population
@@ -72,6 +73,52 @@ blocks:
           scale: 100
         unit: ％
         digits: 1
+      - key: pop_85plus
+        label: 85歳以上人口
+        source: pop_85plus_share
+        column: pop_85plus
+        unit: 人
+      - key: share_85plus
+        label: 85歳以上の割合
+        source: pop_85plus_share
+        measure: share_85plus
+      - key: pop_2040
+        label: 2040年の推計人口
+        source: population_projection_2040
+        column: pop_2040
+        unit: 人
+        note: 社人研の地域別将来推計人口（令和5年推計）。上の総人口（住民基本台帳、2026年1月1日）とは出典が違う
+      - key: pop_ratio_2040
+        label: 総人口の増減（2040年、2025年＝1）
+        source: population_projection_2040
+        measure: pop_ratio_2040
+        note: 社人研の推計の2040年 ÷ 2025年。1より小さければ減る（0.9なら1割減る）
+      - key: growth_15_64_2040
+        label: 15〜64歳人口の増減（2040年、2025年＝1）
+        ratio:
+          numerator: population_projection_2040.pop_15_64_2040
+          denominator: population_projection_2040.pop_15_64_2025
+          scale: 1
+        unit: 倍
+        digits: 3
+        note: 働く世代の減り方。医療・介護の担い手の確保の見通しの目安
+      - key: growth_65plus_2040
+        label: 65歳以上人口の増減（2040年、2025年＝1）
+        ratio:
+          numerator: population_projection_2040.pop_65plus_2040
+          denominator: population_projection_2040.pop_65plus_2025
+          scale: 1
+        unit: 倍
+        digits: 3
+      - key: growth_85plus_2040
+        label: 85歳以上人口の増減（2040年、2025年＝1）
+        ratio:
+          numerator: population_projection_2040.pop_85plus_2040
+          denominator: population_projection_2040.pop_85plus_2025
+          scale: 1
+        unit: 倍
+        digits: 3
+        note: 医療と介護の複合ニーズを抱える人の増え方の目安
       - key: growth_inpatient_2040
         label: 入院の需要の伸び（2040年、2025年＝1）
         ratio:
@@ -105,10 +152,6 @@ blocks:
         measure: living_alone_pct
         note: 令和7年国勢調査（2025年10月1日）の原数値。分母は国勢調査の65歳以上人口で、上の住民基本台帳の人数とは違う。年齢「不詳」の人が多い地域では小さく出る
     planned:
-      - name: 2040年の推計人口と、いまからの増減（総人口・65歳以上・生産年齢）
-        needs: 社人研 地域別将来推計人口（登録済み）
-      - name: 85歳以上人口と割合
-        needs: 住民基本台帳人口（登録済み）
       - name: 高齢夫婦のみの世帯・高齢者だけの世帯の数と割合
         needs: 令和7年国勢調査 小地域集計 第6-1表（登録済み）
 
@@ -120,7 +163,11 @@ blocks:
       - key: pop_total
         same_as: pop_total
         label: 総人口（再掲）
-        note: ガイドラインは、人口20万人以上を目安に構想区域を点検するとしている（2040年の推計人口で見る。ここは2026年1月1日の人口）
+        note: ここは2026年1月1日の人口。ガイドラインは、人口20万人以上を目安に構想区域を点検するとし、人口規模は2040年の推計人口で見るのが基本としている（次の行）
+      - key: pop_2040
+        same_as: pop_2040
+        label: 2040年の推計人口（再掲）
+        note: いま20〜30万人程度でも、人口減少が見込まれる区域は2040年に向けて区域内での完結が難しくなりうる（ガイドライン Ⅱ-３（２）①）
       - key: area_type
         label: 地域類型
         group: area_type
@@ -139,13 +186,24 @@ blocks:
           scale: 1
         unit: 人／km²
         digits: 0
+      - key: acute_hub_per_300k
+        label: 急性期拠点機能の目安（2040年の人口 ÷ 30万人）
+        source: population_projection_2040
+        column: acute_hub_per_300k
+        units: [koso_kuiki, secondary_medical_area]
+        unit: か所
+        digits: 1
+        note: ガイドラインの「2040年の人口20万人から30万人程度につき1か所程度」をそのまま当てはめた数で、確保すべき数ではない。人口の少ない地域では1つ確保・維持、人口100万人を超える区域や首都圏の区域には一律に当てはめない、手術件数などが少ない区域では目安より少ない数を検討する、とされている
+      - key: acute_hub_per_200k
+        label: 急性期拠点機能の目安（2040年の人口 ÷ 20万人）
+        source: population_projection_2040
+        column: acute_hub_per_200k
+        units: [koso_kuiki, secondary_medical_area]
+        unit: か所
+        digits: 1
     planned:
-      - name: 2040年の推計人口で見た人口規模（20万人・30万人の目安との関係）
-        needs: 社人研 地域別将来推計人口（登録済み）
       - name: 入院患者の流出・流入の割合
         needs: 患者調査の二次医療圏別の表（未登録。構想区域・市区町村の値は公表されていない）
-      - name: 急性期拠点機能の目安の数（2040年の人口20〜30万人につき1か所）
-        needs: 社人研 地域別将来推計人口（登録済み）
 
   - id: acute
     title: 急性期と病院

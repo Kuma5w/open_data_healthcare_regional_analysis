@@ -144,3 +144,19 @@ def test_catalog_lists_profiles(tmp_path, monkeypatch):
     monkeypatch.setattr(results, "results_dir", lambda: real / "results")
     p = catalog.build()["profiles"][0]
     assert p["id"] == "region_profile" and p["path"] == "profiles/region_profile.json" and p["stale"] == []
+
+
+def test_items_can_be_limited_to_units(built):
+    """units を書いた項目（急性期拠点機能の目安）は、その単位にだけ出す。"""
+    doc, tables = built
+    for u, v in doc["views"].items():
+        keys = {m["key"] for m in v["items"]}
+        assert ("acute_hub_per_300k" in keys) == (u in ("koso_kuiki", "secondary_medical_area")), u
+        assert ("acute_hub_per_300k" in tables[u].columns) == (u in ("koso_kuiki", "secondary_medical_area")), u
+    # 推計人口の増減（funnel: false）は、全国比を写し、ファネルの位置は写さない
+    v = doc["views"]["koso_kuiki"]
+    assert "pop_ratio_2040" in v["ratio"] and "pop_ratio_2040" not in v["flags"]
+    spec = profile.load("region_profile")
+    bad = copy.deepcopy(spec)
+    bad["blocks"][1]["items"][-1]["units"] = ["koso_kuiki", "no_such_unit"]
+    assert any("units" in e for e in profile.errors(bad, "p"))

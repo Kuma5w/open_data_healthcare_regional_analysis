@@ -90,6 +90,10 @@
       },
       "description": "分子・分母のほかに計算に使うデータセットのid（再現の手順と出典に載せる）"
     },
+    "datasets_note": {
+      "type": "string",
+      "description": "datasets のデータを何に使うか（サイトの「データ」の行に出す。例：福島県の浜通り地域の按分に）。書かなければ、推移の指標は「過去の時点に」、ほかは「年齢調整・2040年の需要・可住地面積に」"
+    },
     "formula": {
       "type": "string"
     },
@@ -342,6 +346,10 @@
               "interpretation": {
                 "type": "string",
                 "description": "読み方（この値の種類を選んだときに、カードの interpretation の代わりに出す）"
+              },
+              "funnel": {
+                "type": "boolean",
+                "description": "false にすると、比の値の種類でもファネルプロット（偶然の増減で起こりうる範囲）を作らない。推計人口の比など、偶然の増減で値がばらつくのではない値に使う（比べる相手との差・比は作る）"
               }
             }
           }

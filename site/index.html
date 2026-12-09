@@ -246,7 +246,7 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
   .wrap:has(.pfb) header{display:none}.wrap:has(.pfb) .grid{margin-top:0}
   body:has(.pfb){padding:11mm 14mm 11mm 16mm}
   .pf-h{margin:4px 0 0}.pf-h h2{font-size:14pt}.pf-h .b{font-size:8pt}.pf-up{font-size:8pt;margin:0}
-  .pfb{margin-top:5px;padding-top:2px;border-top-width:1px}.pfb>h3{font-size:10.5pt;display:inline}.pfb .q{display:inline;font-size:8pt;margin-left:.8em;letter-spacing:-.02em}.pfb .gl{display:none}
+  .pfb{margin-top:5px;padding-top:2px;border-top-width:1px;break-inside:avoid}.pfb>h3{font-size:10.5pt;display:inline}.pfb .q{display:inline;font-size:8pt;margin-left:.8em;letter-spacing:-.02em}.pfb .gl{display:none}
   .pft{font-size:8pt;margin:1px 0;line-height:1.3}.pft td,.pft th{padding:.6px 6px}.pft th{font-size:7pt}.pft td.me{font-size:8.5pt}.pft th:nth-child(2){width:6.5em}.pft th:nth-child(3){width:185px}.pft th:nth-child(n+4){width:7.4em}
   .pft .il,.pft .iu{display:inline}.pft .iu{margin-left:.6em;font-size:7.5pt}.pft .in{display:none}
   .pft .un,.pft td.me .pp{display:none}.pft .pl{display:inline}.pft td.rb .iu{display:inline}.pft td.rb .pp{display:block;margin-left:0}
@@ -1223,7 +1223,7 @@ function drawResult() {
   const cmpList = Object.entries(CMPS).filter(([k]) => !k || cmpOk(doc, k));
   const cmpOpts = cmpList.map(([k, t]) => `<option value="${k}" ${k === (RS.cmp || "") ? "selected" : ""}>${esc(t)}</option>`).join("");
   el.innerHTML = `<h3 id="res-h">結果を見る</h3>
-  <p class="note">データ：${esc(ds(c.numerator))}（${esc(c.numerator.as_of || "")}）${same ? "" : `、${esc(ds(c.denominator))}（${esc(c.denominator.as_of || "")}）`}${(c.datasets || []).length ? `。${RS.full.output.time ? "過去の時点に" : "年齢調整・2040年の需要・可住地面積に"}、${c.datasets.map((id) => esc(ds({ dataset: id }))).join("、")}` : ""}。計算日 <span class="num">${esc(doc.generated_at.slice(0, 10))}</span>。</p>
+  <p class="note">データ：${esc(ds(c.numerator))}（${esc(c.numerator.as_of || "")}）${same ? "" : `、${esc(ds(c.denominator))}（${esc(c.denominator.as_of || "")}）`}${(c.datasets || []).length ? `。${c.datasets_note || (RS.full.output.time ? "過去の時点に" : "年齢調整・2040年の需要・可住地面積に")}、${c.datasets.map((id) => esc(ds({ dataset: id }))).join("、")}` : ""}。計算日 <span class="num">${esc(doc.generated_at.slice(0, 10))}</span>。</p>
   ${meta.stale?.length ? `<div class="warn" role="note"><b>この結果は、いまの指標カードや計算スクリプトと食い違っている可能性があります。</b><br>${meta.stale.map(esc).join("。")}</div>` : ""}
   <div class="res-tools">
     ${RS.full.units.length > 1 ? `<label>単位<select id="runit">${unitOpts}</select></label>` : ""}
@@ -1696,7 +1696,7 @@ async function viewProfile(params) {
     ${unit !== "prefecture" && pref ? `<label>${esc(UNIT[unit])}<select id="pf-a"><option value="">一覧を見る</option>${inPref.map((k) => `<option value="${esc(v.codes[k])}" ${v.codes[k] === a ? "selected" : ""}>${esc(v.names[k])}</option>`).join("")}</select></label>` : ""}
   </div>`;
   const stale = meta.stale?.length ? `<p class="warn">この地域プロファイルは、指標の結果より古い可能性があります（${esc(meta.stale.join("、"))}）。</p>` : "";
-  const printNote = `<p class="note print-only pf-print">地域医療構想 オープンデータ指標カタログ「${esc(PF.name)}」v${esc(PF.version)}（${esc(STATUS[PF.status] || PF.status)}、指標はすべて草案）。全国比＝地域の値 ÷ 全国の計（線の中央が1、右端が4倍、左端が4分の1）。項目名の横の小さい数字は、値のもとの実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）。時点：人口 2026年1月1日、病院・診療所 2025年10月1日、病床 2025年7月1日、介護 2026年6月末。2040年の推計人口、流出入、手術・救急、到達時間など、これから作る指標（${PF.blocks.reduce((n, b) => n + (b.planned?.length || 0), 0)}件）は未収載。意図・注意点はサイトの各指標のページに。${esc(CAT.pages_url || "")}　${esc(PF.generated_at)}</p>`;
+  const printNote = `<p class="note print-only pf-print">地域医療構想 オープンデータ指標カタログ「${esc(PF.name)}」v${esc(PF.version)}（${esc(STATUS[PF.status] || PF.status)}、指標はすべて草案）。全国比＝地域の値 ÷ 全国の計（線の中央が1、右端が4倍、左端が4分の1）。項目名の横の小さい数字は、値のもとの実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）。時点：人口 2026年1月1日（推計人口は社人研の2025年・2040年）、病院・診療所 2025年10月1日、病床 2025年7月1日、介護 2026年6月末。急性期拠点機能の目安はガイドラインの目安を当てはめた数で、確保すべき数ではない。流出入、手術・救急、到達時間など、これから作る指標（${PF.blocks.reduce((n, b) => n + (b.planned?.length || 0), 0)}件）は未収載。意図・注意点はサイトの各指標のページに。${esc(CAT.pages_url || "")}　${esc(PF.generated_at)}</p>`;
   const foot = `<div class="np"><h3>読む前に</h3><ul class="c">${PF.caveats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
   <h3>値の作り方</h3><p>${esc(PF.how_values_are_made)}</p>
   <p class="note">「全国比」は、地域の値 ÷ 全国の計です。横の線の中央が1（全国並み）で、右端が4倍、左端が4分の1です（対数の目盛）。「上（95％）」などは、指標のページのファネルプロットでの位置（分母の大きさを考えた範囲の外かどうか）、「少数」は全国並みの数が小さく偶然の増減が大きい地域です。人口あたりなどの値の下の小さい数字は、その値のもとになった実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）です。人口の少ない地域では、1施設の増減で値が大きく動くので、値の大小より先に実数を見てください。「少数」の地域には、全国並みなら何施設（床・事業所）にあたるかと、実際の数との差も出しています。項目名を押すと、その指標のページ（意図・分母の理由・注意点・地図）が開きます。</p>

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T00:17:08+00:00",
+  "generated_at": "2026-12-09T01:29:35+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -2508,6 +2508,347 @@
       ],
       "created": "2026-11-26",
       "updated": "2026-11-26"
+    },
+    {
+      "id": "pop_85plus_share",
+      "version": "0.1.0",
+      "status": "draft",
+      "name": "85歳以上人口の割合",
+      "short_description": "総人口に占める85歳以上の人の割合を、市区町村・二次医療圏・構想区域・都道府県ごとに比べる（住民基本台帳、2026年1月1日）",
+      "unit_of_analysis": "municipality",
+      "unit_note": "市区町村・二次医療圏・構想区域・都道府県を切り替えて見られる（初期表示は市区町村）。 市区町村の単位では、政令指定都市は市の合計行を使う（区単位で見たいときは --ward-level）。 二次医療圏・構想区域・都道府県の値は、区・市町村の人口を reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）でまとめたもの。\n",
+      "numerator": {
+        "description": "85歳以上人口（住民基本台帳の総計＝日本人住民＋外国人住民。85〜89歳・90〜94歳・95〜99歳・100歳以上の5歳階級を足したもの）",
+        "dataset": "population_jumin_r8",
+        "as_of": "2026年1月1日"
+      },
+      "denominator": {
+        "description": "総人口（住民基本台帳の総計＝日本人住民＋外国人住民）",
+        "dataset": "population_jumin_r8",
+        "as_of": "2026年1月1日"
+      },
+      "formula": "85歳以上人口 ÷ 総人口 × 100",
+      "intent": "地域医療構想策定ガイドラインは、2040年に向けて、医療と介護の複合ニーズを抱える85歳以上の高齢者が増えることを、地域医療構想の背景に挙げている（Ⅰ-２（１））。 85歳以上になると、要介護の人の割合が大きく上がり、誤嚥性肺炎・心不全・骨折などの高齢者救急、在宅医療、介護保険施設の需要の中心になる。 いまの85歳以上の人がどれくらいいるかを、市区町村から都道府県まで同じ方法で比べるための指標。 地域プロファイルでは「人口と需要の見通し」のブロックに、65歳以上・75歳以上の割合と並べて置く。2040年の85歳以上人口の増減は、別の指標（population_projection_2040）で見る。\n",
+      "why_this_denominator": "65歳以上・75歳以上の割合（地域プロファイルの同じブロック）と同じく、総人口を分母にした。住民の中で最も高齢の人がどれだけを占めるかを見る。 人数そのものは「実数」の値の種類で見られる。\n",
+      "interpretation": "値が大きいほど、住民のうち85歳以上の人が多い。中山間地や離島の町村で大きく、都市部で小さくなりやすい。 割合が大きくても人数は少ない地域があるので、実数と合わせて見る。在宅医療・介護の需要は、人数（実数）の多さで決まる部分が大きい。\n",
+      "policy_questions": [
+        "85歳以上の人が多く、高齢者救急・在宅医療・介護の需要が大きい市区町村・構想区域はどこか",
+        "85歳以上の人が多い地域で、在宅医療・訪問看護・訪問介護や介護保険施設の受け皿は足りているか"
+      ],
+      "caveats": [
+        "住民基本台帳（住民票）の人口で、実際に住んでいる場所とは違うことがある（施設に入所していても住民票を移していない人、避難している人など）。国勢調査の人口とは一致しない。",
+        "外国人住民が少ない市区町村では、外国人住民の年齢の内訳が公表されていないため、年齢階級の合計が総数より少ない（全国で278市区町村、計6,258人）。その市区町村では85歳以上人口がわずかに少なく数えられる。",
+        "時点は2026年1月1日。2040年の85歳以上人口は、社人研の推計（population_projection_2040）で見る。",
+        "構想区域・二次医療圏は、市区町村（政令市は区）を reference/koso_kuiki.csv（令和7年度の構想区域マスタ）でまとめたもの。",
+        "北方領土の6村は人口0で、結果に含まれない。"
+      ],
+      "alternatives": [
+        {
+          "id": "population_projection_2040",
+          "reason": "社人研の推計人口で、2040年の85歳以上人口と2025年からの増減を見る"
+        },
+        {
+          "id": "elderly_living_alone_share",
+          "reason": "65歳以上のうち一人暮らしの人の割合（国勢調査）を見る"
+        },
+        {
+          "id": "pop_85plus_share_census",
+          "reason": "令和7年国勢調査（実際に住んでいる場所で数える）の85歳以上人口の割合で見る（小地域集計 第3表から作れる）"
+        }
+      ],
+      "authors": [
+        {
+          "name": "H.I."
+        }
+      ],
+      "script": "indicators/pop_85plus_share.py",
+      "output": {
+        "units": [
+          "municipality",
+          "secondary_medical_area",
+          "koso_kuiki",
+          "prefecture"
+        ],
+        "area_code": "area_code",
+        "area_name": "area_name",
+        "value": "share_85plus",
+        "numerator": "pop_85plus",
+        "denominator": "pop_total",
+        "scale": 100,
+        "digits": 1,
+        "unit": "％",
+        "measures": [
+          {
+            "column": "share_85plus",
+            "kind": "rate",
+            "label": "割合"
+          },
+          {
+            "column": "pop_85plus",
+            "kind": "count",
+            "formula": "85歳以上人口（実数）",
+            "denominator_description": "なし（実数）",
+            "why_this_denominator": "割合でそろえず、85歳以上の人の数そのものを見る。高齢者救急・在宅医療・介護の需要の量は、人数の多さで決まる部分が大きい。",
+            "interpretation": "値が大きいほど、85歳以上の人が多い。人口の大きい地域ほど大きく出るので、地域どうしの多い少ないは割合で比べる。"
+          }
+        ],
+        "columns": [
+          {
+            "name": "area_code",
+            "label": "地域コード"
+          },
+          {
+            "name": "area_name",
+            "label": "地域名"
+          },
+          {
+            "name": "pop_85plus",
+            "label": "85歳以上人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_total",
+            "label": "総人口",
+            "unit": "人"
+          },
+          {
+            "name": "share_85plus",
+            "label": "総人口に占める85歳以上人口の割合",
+            "unit": "％"
+          }
+        ]
+      },
+      "references": [
+        {
+          "title": "住民基本台帳に基づく人口、人口動態及び世帯数（総務省）",
+          "url": "https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html"
+        },
+        {
+          "title": "地域医療構想策定ガイドライン（2026）Ⅰ-２（１）地域における人口構造の変化を踏まえた取組、別添４「人口」"
+        }
+      ],
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    {
+      "id": "population_projection_2040",
+      "version": "0.1.0",
+      "status": "draft",
+      "name": "2040年の推計人口と増減（2025年＝1）",
+      "short_description": "社人研の推計人口で、2040年の人口が2025年からどれだけ増減するかを、総人口と年齢区分（15〜64歳・65歳以上・75歳以上・85歳以上）ごとに比べる。構想区域・二次医療圏では急性期拠点機能の目安（2040年の人口 ÷ 30万人・÷ 20万人）も出す",
+      "unit_of_analysis": "koso_kuiki",
+      "unit_note": "構想区域・二次医療圏・市区町村・都道府県を切り替えて見られる（初期表示は構想区域）。 社人研の推計は市区町村（政令市は区、東京都は特別区）ごと。市区町村の単位では、政令指定都市は区を足し上げて市にまとめる。 二次医療圏・構想区域は reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）で区・市町村をまとめる。 浜松市の再編前の7区のコードは、reference/municipality_mergers.csv でいまの区に読み替える。 急性期拠点機能の目安の列は、構想区域・二次医療圏の単位だけにある。\n",
+      "numerator": {
+        "description": "2040年の推計人口（男女・5歳階級別の推計人口を足したもの）",
+        "dataset": "ipss_projection_r5",
+        "as_of": "2040年10月1日（推計）"
+      },
+      "denominator": {
+        "description": "2025年の推計人口（同じ推計の2025年の値。国勢調査の結果ではない）",
+        "dataset": "ipss_projection_r5",
+        "as_of": "2025年10月1日（推計）"
+      },
+      "datasets": [
+        "census_r7_small_area_age"
+      ],
+      "datasets_note": "福島県の浜通り地域13市町村の按分に",
+      "formula": "2040年の推計人口 ÷ 2025年の推計人口（2025年＝1）",
+      "intent": "地域医療構想策定ガイドラインは、構想区域や医療機関機能の協議の前提とする人口規模を、2040年の推計人口とするのが基本としている（Ⅱ-２（４））。 急性期拠点機能を担う医療機関も、2040年の人口推計をもとに、人口20万人から30万人程度につき1か所程度を目安に確保するとしている（Ⅱ-４（２）①ア）。 また、いま20〜30万人程度の区域でも、人口減少が見込まれる区域は2040年に向けて区域内での完結が難しくなりうるとしている（Ⅱ-３（２）①）。 2040年の人口と、2025年からの増減を、総人口と年齢区分ごとに、市区町村から都道府県まで同じ方法で見るための指標。 総人口が減っても、75歳以上・85歳以上が増える区域では、入院・介護の需要は減らない。働く世代（15〜64歳）の減り方は、医療・介護の担い手の確保の見通しの目安になる。 構想区域・二次医療圏では、2040年の人口を30万人・20万人で割った数（急性期拠点機能の目安）も出す。 これはガイドラインの目安をそのまま当てはめた数で、確保すべき数ではない（ガイドラインは、目安で算出した数を前提に機械的に決めることを適切でないとしている）。\n",
+      "why_this_denominator": "増減の基準を、同じ推計の2025年の値にした。2025年と2040年がどちらも同じ推計（令和5年推計。2020年の国勢調査が基準）なので、 推計と実際の人口（住民基本台帳や令和7年国勢調査）とのずれが、増減に混ざらない（ほかの指標の「2040年の需要の伸び」と同じ考え方）。\n",
+      "interpretation": "値が1より小さいほど、2025年から2040年にかけて人口が減る（0.9なら1割減る）。1より大きければ増える。 総人口の値と、65歳以上・75歳以上・85歳以上の値を並べて見る。総人口が減っても高齢者の値が1より大きい区域では、入院・介護の需要は減らないことが多い。 急性期拠点機能の目安（2040年の人口 ÷ 30万人、÷ 20万人）は、1未満なら2040年の人口が20万人（または30万人）に満たないことを表す。 ガイドラインは、人口の少ない地域では急性期拠点機能を1つ確保・維持するとし、人口100万人を超える区域や首都圏の区域には目安を一律に当てはめないとしている（地域類型と合わせて見る）。\n",
+      "policy_questions": [
+        "2040年に人口が大きく減る構想区域はどこか。いま20〜30万人程度でも、2040年に20万人を下回る区域はどこか",
+        "総人口が減っても、75歳以上・85歳以上が増える構想区域・市区町村はどこか（入院・介護の需要が減らない地域）",
+        "働く世代（15〜64歳）が大きく減り、医療・介護の担い手の確保が難しくなりそうな地域はどこか",
+        "2040年の人口で見て、急性期拠点機能の目安（20〜30万人につき1か所程度）はいくつか。いまの急性期の病院の数と比べてどうか"
+      ],
+      "caveats": [
+        "社人研の推計（令和5年推計）は、2020年の国勢調査を基準に、出生・死亡・移動の仮定を置いて計算したもの。2025年の値も推計で、令和7年国勢調査の結果や住民基本台帳の人口とは一致しない。",
+        "福島県の浜通り地域13市町村（いわき市・相馬市・南相馬市・双葉郡8町村・新地町・飯舘村）は、社人研の推計が1地域にまとめられている。ここでは、令和7年国勢調査（2025年10月1日）の男女・5歳階級別の人口の割合で13市町村に分けた（どの年も同じ割合）。そのため、13市町村の男女・年齢階級ごとの増減の率は同じになり、市町村ごとの値は目安。いわき構想区域（いわき市）と相双構想区域（ほかの12市町村）もこの分け方による。住民基本台帳は、住民票を残して避難している人を含むので使っていない（住民基本台帳で分けると、いわき市の割合は66％、国勢調査では73％）。",
+        "急性期拠点機能の目安（÷ 30万人・÷ 20万人）は、ガイドラインの「人口20万人から30万人程度につき一か所程度」をそのまま当てはめた数。ガイドラインは、人口の少ない地域では1つ確保・維持すること、手術件数などが少ない区域では目安より少ない数を検討すること、人口100万人を超える区域や首都圏の区域には目安を一律に当てはめないこと、人口規模が限られた区域では隣接する区域と一体的に確保することを検討することを書いており、目安で算出した数をもとに機械的に決めることは適切でないとしている。",
+        "2040年の人口は、患者の流出入を考えていない（その地域に住む人の数）。",
+        "浜松市は、社人研の推計が再編前の7区のコードなので、いまの区に読み替えた（市区町村の単位では浜松市にまとまる）。",
+        "構想区域・二次医療圏は、市区町村（政令市は区）を reference/koso_kuiki.csv（令和7年度の構想区域マスタ）でまとめたもの。"
+      ],
+      "alternatives": [
+        {
+          "id": "hospitals_per_100k",
+          "reason": "2040年の入院の需要の伸び（受療率を推計人口に当てたもの）と、いまの病院の数を2040年の需要あたりで見る値がある"
+        },
+        {
+          "id": "pop_85plus_share",
+          "reason": "いま（住民基本台帳、2026年1月1日）の85歳以上人口の割合を見る"
+        },
+        {
+          "id": "population_projection_2050",
+          "reason": "2050年までの推計人口で見る（同じ推計にある）"
+        }
+      ],
+      "authors": [
+        {
+          "name": "H.I."
+        }
+      ],
+      "script": "indicators/population_projection_2040.py",
+      "output": {
+        "units": [
+          "koso_kuiki",
+          "secondary_medical_area",
+          "municipality",
+          "prefecture"
+        ],
+        "area_code": "area_code",
+        "area_name": "area_name",
+        "value": "pop_ratio_2040",
+        "numerator": "pop_2040",
+        "denominator": "pop_2025",
+        "scale": 1,
+        "digits": 3,
+        "unit": "倍",
+        "measures": [
+          {
+            "column": "pop_ratio_2040",
+            "kind": "rate",
+            "label": "増減（2025年＝1）",
+            "funnel": false
+          },
+          {
+            "column": "pop_2040",
+            "kind": "count",
+            "label": "2040年の推計人口",
+            "formula": "2040年の推計人口（実数）",
+            "denominator_description": "なし（実数）",
+            "why_this_denominator": "増減の比でそろえず、2040年の人口そのものを見る。ガイドラインは、構想区域の人口規模（20万人以上などの目安）や急性期拠点機能の数の目安を、2040年の推計人口で見るとしている。",
+            "interpretation": "値が大きいほど、2040年の人口が多い。人口20万人・30万人などの目安と比べる。区域の広さや人口の分布は分からない。"
+          }
+        ],
+        "columns": [
+          {
+            "name": "area_code",
+            "label": "地域コード"
+          },
+          {
+            "name": "area_name",
+            "label": "地域名"
+          },
+          {
+            "name": "pop_2025",
+            "label": "2025年の推計人口（総人口）",
+            "unit": "人"
+          },
+          {
+            "name": "pop_2040",
+            "label": "2040年の推計人口（総人口）",
+            "unit": "人"
+          },
+          {
+            "name": "pop_ratio_2040",
+            "label": "総人口の増減（2040年、2025年＝1）",
+            "unit": "倍"
+          },
+          {
+            "name": "pop_15_64_2025",
+            "label": "2025年の15〜64歳人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_15_64_2040",
+            "label": "2040年の15〜64歳人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_15_64_ratio_2040",
+            "label": "15〜64歳人口の増減（2025年＝1）",
+            "unit": "倍"
+          },
+          {
+            "name": "pop_65plus_2025",
+            "label": "2025年の65歳以上人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_65plus_2040",
+            "label": "2040年の65歳以上人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_65plus_ratio_2040",
+            "label": "65歳以上人口の増減（2025年＝1）",
+            "unit": "倍"
+          },
+          {
+            "name": "pop_75plus_2025",
+            "label": "2025年の75歳以上人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_75plus_2040",
+            "label": "2040年の75歳以上人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_75plus_ratio_2040",
+            "label": "75歳以上人口の増減（2025年＝1）",
+            "unit": "倍"
+          },
+          {
+            "name": "pop_85plus_2025",
+            "label": "2025年の85歳以上人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_85plus_2040",
+            "label": "2040年の85歳以上人口",
+            "unit": "人"
+          },
+          {
+            "name": "pop_85plus_ratio_2040",
+            "label": "85歳以上人口の増減（2025年＝1）",
+            "unit": "倍"
+          }
+        ],
+        "unit_columns": {
+          "koso_kuiki": [
+            {
+              "name": "acute_hub_per_300k",
+              "label": "急性期拠点機能の目安：2040年の人口 ÷ 30万人",
+              "unit": "か所"
+            },
+            {
+              "name": "acute_hub_per_200k",
+              "label": "急性期拠点機能の目安：2040年の人口 ÷ 20万人",
+              "unit": "か所"
+            }
+          ],
+          "secondary_medical_area": [
+            {
+              "name": "acute_hub_per_300k",
+              "label": "急性期拠点機能の目安：2040年の人口 ÷ 30万人",
+              "unit": "か所"
+            },
+            {
+              "name": "acute_hub_per_200k",
+              "label": "急性期拠点機能の目安：2040年の人口 ÷ 20万人",
+              "unit": "か所"
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "日本の地域別将来推計人口（令和5年推計）（国立社会保障・人口問題研究所）",
+          "url": "https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp"
+        },
+        {
+          "title": "令和7年国勢調査 小地域集計（総務省統計局、e-Stat）。浜通り地域の按分に使う",
+          "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=0&toukei=00200521&tstat=000001230925&tclass1=000001230928&tclass2=000001244578&tclass3=000001250617&tclass4=000001250618&tclass5val=0"
+        },
+        {
+          "title": "地域医療構想策定ガイドライン（2026）Ⅰ-３（２）② 急性期拠点機能、Ⅱ-２（４）基本となるデータ（別添４「人口」）、Ⅱ-３（２）① 構想区域の設定、Ⅱ-４（２）①ア 急性期拠点機能（（ア）基本的な方向性・（ウ）医療機関数）"
+        }
+      ],
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
     },
     {
       "id": "psy_emergency_hospitals_per_1m_pref",
@@ -7945,6 +8286,54 @@
       "card_version": "0.1.0",
       "stale": []
     },
+    "pop_85plus_share": {
+      "path": "results/pop_85plus_share.json",
+      "units": [
+        "municipality",
+        "secondary_medical_area",
+        "koso_kuiki",
+        "prefecture"
+      ],
+      "csv": {
+        "municipality": "results/pop_85plus_share.csv",
+        "secondary_medical_area": "results/pop_85plus_share.secondary_medical_area.csv",
+        "koso_kuiki": "results/pop_85plus_share.koso_kuiki.csv",
+        "prefecture": "results/pop_85plus_share.prefecture.csv"
+      },
+      "rows": {
+        "municipality": 1741,
+        "secondary_medical_area": 330,
+        "koso_kuiki": 339,
+        "prefecture": 47
+      },
+      "generated_at": "2026-12-09T01:20:05+00:00",
+      "card_version": "0.1.0",
+      "stale": []
+    },
+    "population_projection_2040": {
+      "path": "results/population_projection_2040.json",
+      "units": [
+        "koso_kuiki",
+        "secondary_medical_area",
+        "municipality",
+        "prefecture"
+      ],
+      "csv": {
+        "koso_kuiki": "results/population_projection_2040.csv",
+        "secondary_medical_area": "results/population_projection_2040.secondary_medical_area.csv",
+        "municipality": "results/population_projection_2040.municipality.csv",
+        "prefecture": "results/population_projection_2040.prefecture.csv"
+      },
+      "rows": {
+        "koso_kuiki": 339,
+        "secondary_medical_area": 330,
+        "municipality": 1741,
+        "prefecture": 47
+      },
+      "generated_at": "2026-12-09T01:29:27+00:00",
+      "card_version": "0.1.0",
+      "stale": []
+    },
     "psy_emergency_hospitals_per_1m_pref": {
       "path": "results/psy_emergency_hospitals_per_1m_pref.json",
       "units": [
@@ -8246,7 +8635,7 @@
     {
       "id": "region_profile",
       "name": "地域プロファイル（地域診断の1枚）",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "status": "draft",
       "path": "profiles/region_profile.json",
       "units": [
@@ -8261,7 +8650,7 @@
         "municipality": "profiles/region_profile.municipality.csv",
         "prefecture": "profiles/region_profile.prefecture.csv"
       },
-      "generated_at": "2026-12-08T08:30:11+00:00",
+      "generated_at": "2026-12-09T01:29:31+00:00",
       "stale": []
     }
   ],

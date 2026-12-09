@@ -21,6 +21,7 @@ WHO の健康格差モニタリングの手引きが勧める「絶対的な差�
   値の幅が大きい（wide。少数）：全国並みの期待数（全国の計 × 分母）が 3.84（＝1.96²）未満。
   偶然の増減だけで、95％の範囲が0から全国の計の2倍まで広がる（過分散 φ を掛けない、数そのものの少なさ）。
   病床のように1つの施設でまとまって増減するものは、期待数が大きくても値が動きやすいが、この印には入らない（φ に表れる）。
+  値の種類に funnel: false と書いたもの（推計人口の比など、偶然の増減で値がばらつくものではない値）は、ファネルを作らない（差と比は作る）。
 """
 
 from __future__ import annotations
@@ -169,7 +170,7 @@ def view_parts(df: pd.DataFrame, ms: list[dict], area_code: str, unit: str,
     res = {}
     for m in ms:
         c = compare(df, m, area_code, unit, types, m["digits"])
-        f = funnel(df, m, m["digits"])
+        f = funnel(df, m, m["digits"]) if m.get("funnel", True) else None
         if c or f:
             res[m["column"]] = {"refs": c or {}, "funnel": f}
     return res

@@ -58,3 +58,47 @@ def test_measure_texts_cover_every_switchable_value():
                 if m["kind"] != "count":
                     assert m.get("denominator_datasets") and m.get("denominator_as_of"), f"{p.name}: {m['column']}"
     assert n == 44  # 11指標 × 4
+
+
+def test_folded_japanese_lines_are_joined(tmp_path):
+    # `>` で折り返した和文は、行の継ぎ目に半角スペースを入れずに読む（英数字との継ぎ目は残す）
+    p = tmp_path / "x.yaml"
+    p.write_text(
+        "a: >\n"
+        "  について、\n"
+        "  どの場面で\n"
+        "  reference/x.csv\n"
+        "  で区を\n"
+        "  まとめる（Ⅱ-６）。\n"
+        "\n"
+        "  次の段落\n"
+        "b: 行の中の 空白は そのまま\n"
+        "c: >-\n"
+        "  ガイドライン\n"
+        "  Ⅰ-３\n"
+        "d: >\n"
+        "  字下げの\n"
+        "    深い行\n"
+        "  があるとき\n",
+        encoding="utf-8",
+    )
+    d = specs._load_yaml(p)
+    assert d["a"] == "について、どの場面で reference/x.csv で区をまとめる（Ⅱ-６）。\n次の段落\n"
+    assert d["b"] == "行の中の 空白は そのまま"
+    assert d["c"] == "ガイドライン Ⅰ-３"  # Ⅰ は幅の決まらない文字なので詰めない
+    # ここで扱わない書き方（字下げの深い行）は YAML の値のまま
+    assert d["d"] == yaml.safe_load(p.read_text(encoding="utf-8"))["d"]
+
+
+def test_card_texts_have_no_folding_spaces():
+    # 指標カードと地域プロファイルの説明文に「、 」「。 」が残っていない（サイト・質問窓口・検索に渡る文）
+    import re
+
+    texts = []
+    for p in specs.card_files():
+        c = specs.load_card(p.stem)
+        texts += [c.get(k) or "" for k in ("intent", "interpretation", "why_this_denominator", "unit_note")]
+    for p in sorted(paths.ROOT.glob("profiles/*.yaml")):
+        texts += [v for v in specs._load_yaml(p).values() if isinstance(v, str)]
+    bad = [t[max(0, m.start() - 10) : m.end() + 10] for t in texts for m in re.finditer(r"[、。）」] ", t)]
+    assert not bad, bad

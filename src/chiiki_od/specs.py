@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -19,9 +20,64 @@ def _validator(name: str) -> Draft202012Validator:
         return Draft202012Validator(json.load(f))
 
 
+def _wide(ch: str) -> bool:
+    return unicodedata.east_asian_width(ch) in ("W", "F")
+
+
+def _fold_sep(prev: str, nxt: str) -> str:
+    """折り返した2行の継ぎ目に入れる文字。和文どうし、和文の句読点・括弧の前後は詰める。"""
+    a, b = prev[-1], nxt[0]
+    if (_wide(a) and _wide(b)) or any(_wide(c) and unicodedata.category(c)[0] == "P" for c in (a, b)):
+        return ""
+    return " "
+
+
+def unfold_japanese(node: yaml.ScalarNode, value: str) -> str:
+    """折り返しの文（`>`）で、行の継ぎ目に入る半角スペースのうち和文の間のものを除く。
+
+    YAML の `>` は改行を半角スペースにするので、和文を折り返して書くと「について、 どの」のようになる。
+    元の行から組み立て直し、継ぎ目をすべて半角スペースにしたものが YAML の読んだ値と同じときだけ置き換える
+    （字下げの深い行など、ここで扱わない書き方のときは YAML の値のまま）。
+    """
+    buf = node.start_mark.buffer
+    if node.style != ">" or buf is None:
+        return value
+    raw = buf[node.start_mark.index : node.end_mark.index].replace("\0", "")
+    lines = raw.split("\n")[1:]
+    body = [ln for ln in lines if ln.strip()]
+    if not body:
+        return value
+    indent = len(body[0]) - len(body[0].lstrip(" "))
+    if any(len(ln) - len(ln.lstrip(" ")) != indent for ln in body):
+        return value
+    as_yaml = ours = ""
+    prev, blank = None, 0
+    for ln in lines:
+        if not ln.strip():
+            blank += 1
+            continue
+        ln = ln[indent:]
+        if prev is None or blank:
+            as_yaml += "\n" * blank + ln
+            ours += "\n" * blank + ln
+        else:
+            as_yaml += " " + ln
+            ours += _fold_sep(prev, ln) + ln
+        prev, blank = ln, 0
+    rest = value[len(as_yaml) :]
+    if not value.startswith(as_yaml) or rest.strip("\n"):
+        return value
+    return ours + rest
+
+
+class _Loader(yaml.SafeLoader):
+    def construct_scalar(self, node):
+        value = super().construct_scalar(node)
+        return unfold_japanese(node, value) if isinstance(node, yaml.ScalarNode) else value
+
+
 def _load_yaml(path: Path) -> dict:
-    with open(path, encoding="utf-8") as f:
-        data = yaml.safe_load(f)
+    data = yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader)  # _Loader は SafeLoader を継いだもの
     if not isinstance(data, dict):
         raise ValueError(f"{path}: YAMLの中身が辞書ではありません")
     return data

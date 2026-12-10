@@ -218,6 +218,59 @@
           "type": "string",
           "description": "結果を読むときに必ず見てほしい注釈（値の求め方など）。「結果を見る」の値のすぐ上と、保存した図・印刷に出る"
         },
+        "conditions": {
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "additionalProperties": false,
+          "description": "計算の条件と限界。「結果を見る」の注釈のすぐ下に、折りたたんで出す（印刷では開いた形）。別の方法で計算した値と違う理由を示すときに書く",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "lead": {
+              "type": "string",
+              "description": "表の前に置く説明"
+            },
+            "this_label": {
+              "type": "string",
+              "description": "この計算の列の見出し（省くと「この計算」）"
+            },
+            "other_label": {
+              "type": "string",
+              "description": "比べる計算の列の見出し"
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "item",
+                  "this"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "item": {
+                    "type": "string"
+                  },
+                  "this": {
+                    "type": "string"
+                  },
+                  "other": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "limits": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
         "columns": {
           "type": "array",
           "minItems": 1,

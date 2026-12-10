@@ -222,3 +222,17 @@ def test_indicator_30min_and_units():
     assert w.set_index("area_code")["pop_2025"].to_dict() == {"43101": 2000, "43102": 1000, "43213": 2020}
     p, _ = mod.compute(**inputs, unit="prefecture")
     assert p["pop_within"].tolist() == [3000 + 1250]
+
+
+@pytest.mark.parametrize("card_id", ["drive_60min_acute_a_pop_share", "drive_30min_acute_ab_pop_share"])
+def test_conditions_on_card(card_id):
+    """計算の条件・別の方法（r5r など）で計算した値との違い・限界を、カードに書く（サイトの「結果を見る」に出る）。"""
+    import json
+
+    from chiiki_od import paths
+
+    out = json.loads((paths.SITE / "results" / f"{card_id}.json").read_text(encoding="utf-8"))["output"]
+    assert "いちばん近い病院までの時間" in out["note"] and "実測" in out["note"] and "r5r" in out["note"]
+    k = out["conditions"]
+    assert "r5r" in k["title"] and len(k["limits"]) >= 5
+    assert {"車の速さ", "道路", "人口"} <= {r["item"] for r in k["rows"]} and all(r["this"] and r["other"] for r in k["rows"])

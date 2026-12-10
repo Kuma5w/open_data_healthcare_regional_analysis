@@ -136,6 +136,7 @@ button.br{cursor:pointer}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 details.rd{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
 details.rd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+details.cond{margin:8px 0 14px;border:1px solid var(--line);padding:0 14px 4px;font-size:14px}details.cond p{margin:4px 0 10px}details.cond th{white-space:normal;min-width:6em}details.cond h4{margin:14px 0 4px}details.cond summary{justify-content:space-between;gap:12px}details.cond summary::after{content:"開く";flex:none;font-weight:400;font-size:13px;color:var(--mut);text-decoration:underline}details.cond[open] summary::after{content:"閉じる"}
 .hash{font-family:"Hanken Grotesk",ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere}
 .print-only{display:none}
 /* チャットや地図で選んだ地域の強調 */
@@ -244,7 +245,7 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
   .mapw,.kpis{break-inside:avoid}.ch,h3,h4{break-after:avoid}.map{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .map svg{max-height:150mm}
   .intent{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  details.rd summary{min-height:0}.print-only{display:block}
+  details.rd summary{min-height:0}details.cond summary::after{display:none!important}.print-only{display:block}
   a{color:inherit}
   .wrap:has(.pfb) header{display:none}.wrap:has(.pfb) .grid{margin-top:0}
   body:has(.pfb){padding:11mm 14mm 11mm 16mm}
@@ -650,6 +651,16 @@ function reproHtml() {
 # → data/outputs/${c.id}.${RS.unit}.compare.csv
 chiiki-od compare ${c.id} --unit ${RS.unit} --wide
 # → data/outputs/${c.id}.${RS.unit}.wide.csv`)}</code></pre>` : ""}</details>`;
+}
+
+// 計算の条件と限界（指標カードの output.conditions）。印刷では開いた形で出す
+function condHtml(k) {
+  if (!k) return "";
+  const has = (k.rows || []).some((r) => r.other), cols = [k.this_label || "この計算", ...(has ? [k.other_label || "ほかの計算"] : [])];
+  return `<details class="rd pr cond"><summary>${esc(k.title)}</summary>
+  ${k.lead ? `<p>${esc(k.lead)}</p>` : ""}
+  ${(k.rows || []).length ? `<table class="stack"><thead><tr><th>条件</th>${cols.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${k.rows.map((r) => `<tr><th>${esc(r.item)}</th><td data-l="${esc(cols[0])}">${esc(r.this)}</td>${has ? `<td data-l="${esc(cols[1])}">${esc(r.other || "")}</td>` : ""}</tr>`).join("")}</tbody></table>` : ""}
+  ${(k.limits || []).length ? `<h4>限界</h4><ul class="c">${k.limits.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</details>`;
 }
 
 function recordHtml() {
@@ -1244,6 +1255,7 @@ function drawResult() {
   </div>
   ${RS.full.output.note ? `<p class="note mnote"><b>注</b>：${esc(RS.full.output.note)}</p>` : ""}
   ${doc.measure.note ? `<p class="note mnote"><b>${esc(doc.measure.label)}</b>：${esc(doc.measure.note)}</p>` : ""}
+  ${condHtml(RS.full.output.conditions)}
   ${hlItems.length ? `<div class="hlbar"><span>強調している地域：${hlItems.map((x) => esc(x.name)).join("、")}（グラフと表の太字の行）</span><button class="btn ghost np" type="button" id="hl-off">強調をやめる</button></div>` : ""}
   <div class="kpis">${kpis}</div>
   <p class="note">${doc.measure.kind === "count" ? "「計」は、表の行の値の合計です。" : "「計」は、表の行の分子と分母をそれぞれ合計して計算した値です。"}中央値は${esc(v.unitWord)}ごとの値の中央値です。どちらも計算スクリプトの出力から作成しています。${RS.full.units.length > 1 ? `「単位」で${esc(unitList(RS.full.units).map((u) => UNIT[u] || u).join("・"))}を切り替えられます。` : ""}${doc.types ? `「比べる相手」を「同じ地域類型」にすると、地図の色と下の表が、人口規模・人口密度の似た${esc(v.unitWord)}（大都市型・地方都市型・人口の少ない地域）の中での比較になります。` : ""}</p>

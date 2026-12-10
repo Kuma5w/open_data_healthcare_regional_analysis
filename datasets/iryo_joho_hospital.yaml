@@ -36,4 +36,4 @@ related:
 output: iryo_joho_hospital
 notes:
 - 公表ページから「病院（施設票）」の ZIP を2つの時点とも保存し、そのフォルダを --from-dir に指定する。
-- 急性期病院A・Bの目安の病院の位置の表（reference/acute_hospital_locations.csv）を作るのに使う（scripts/make_hospital_locations.py）。座標が住所と離れている病院があるので、表の列 check と docs/datasets/drive_time.md を参照。
+- 急性期病院A・Bの目安の病院の位置の表（reference/acute_hospital_locations.csv）を作るのに使う（scripts/make_hospital_locations.py）。座標が 0 の病院、住所と離れている病院、旧測地系のままとみられる病院（茨城県）があるので、表の列 note と docs/datasets/drive_time.md を参照。

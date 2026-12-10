@@ -4,6 +4,7 @@
 市区町村と病院の名前で、医療情報ネットのオープンデータ（病院・施設票）の座標につなぐ。
 
     chiiki-od fetch iryo_joho_hospital --from-dir <フォルダ> && chiiki-od convert iryo_joho_hospital
+    chiiki-od fetch kouseikyoku_todokede_ika_r8 --from-dir <フォルダ> && chiiki-od convert kouseikyoku_todokede_ika_r8
     python scripts/make_hospital_locations.py
 
 - 病院：site/results/ambulance_per_100k.facility.csv の acute_ab が A・B のもの
@@ -13,7 +14,15 @@
 - 座標が 0 の病院（医療情報ネットに約270ある）は、住所の町丁字（site/small_area の形）の代表点を使う
 - つながらない病院と、座標が住所と大きく離れている病院は、reference/hospital_location_overrides.csv に手で書く
   （iryo_id：医療情報ネットの番号。area_code：町丁字の地図のコード。どちらもなければ address から町丁字を探し、その代表点を使う）
+- 住所を国土地理院の住所検索で調べた位置（reference/hospital_address_points.csv）がある病院は、それを使う
+  （医療情報ネットの座標が 0 か、載っていないか、住所から大きく離れていると確かめた病院）
+- 茨城県には、座標が旧測地系（日本測地系）のままとみられる病院がある（緯度・経度が秒の整数で、約450m ずれる）。
+  世界測地系に直す
 - 座標が、住所の町丁字から離れている距離を、列 address_gap_km に出す（町丁字が分からなければ空）
+- 地方厚生局の届出受理医療機関名簿（医科）に、医療機関コードでつなぎ（つながらなければ名前で。列 todokede_match）、
+  名簿の住所と同じかを列 todokede_check に書く（同じ・町が同じ・書き方か場所が違う。つながらなければ空）。位置の確かめ用で、位置には使わない
+- 位置は、病床機能報告の時点（2025年7月1日）のもの。そのあと移転・統合した病院は
+  reference/hospital_moves_after_202507.csv にあり、列 note に書く（位置は移る前のまま）
 """
 
 from __future__ import annotations
@@ -29,6 +38,11 @@ from chiiki_od import areas, drive_time, paths, transit
 ORDER = ("y2025", "y2026")
 AS_OF = {"y2025": "医療情報ネット 2025-06-01", "y2026": "医療情報ネット 2026-06-01"}
 OVERRIDES = "hospital_location_overrides.csv"
+POINTS = "hospital_address_points.csv"
+MOVES = "hospital_moves_after_202507.csv"
+TODOKEDE = "kouseikyoku_todokede_ika_r8"
+POINT_SOURCE = "国土地理院の住所検索"
+OLD_DATUM_PREF = "08"  # 座標が旧測地系のままの病院がある都道府県（茨城県）
 KANJI = "〇一二三四五六七八九"
 
 
@@ -124,6 +138,47 @@ def gap_km(areas_hit, lat: float, lon: float) -> float:
     return round(float(shapely.distance(geom, shapely.Point(lon * kx[0], lat * ky[0])).min()), 2)
 
 
+def whole_seconds(degree: pd.Series) -> pd.Series:
+    """緯度・経度が、秒の整数か（旧測地系とみられる座標の見分けに使う）。"""
+    sec = degree.astype(float) * 3600
+    return (sec - sec.round()).abs() < 0.02
+
+
+def to_jgd(lat, lon):
+    """旧測地系（日本測地系）の緯度経度を、世界測地系にする（近似式。誤差は数m〜十数m）。"""
+    return (lat - lat * 0.00010695 + lon * 0.000017464 + 0.0046017,
+            lon - lat * 0.000046038 - lon * 0.000083043 + 0.010040)
+
+
+def address_key(address: str, municipality: str) -> str:
+    """住所の市区町村より後ろを、比べやすい形にする（丁目・番地・号は「-」、丁目の漢数字は数字に）。"""
+    s, mun = plain(address), plain(municipality)
+    while mun in s:
+        s = s[s.find(mun) + len(mun):]
+    s = re.sub(rf"[{KANJI}十]+(?=丁目|番)", lambda m: next((str(n) for n in range(1, 100) if kanji(n) == m.group(0)), m.group(0)), s)
+    s = re.sub(r"丁目|番地の|番地|番|号|の|[‐−–—―ーｰ]", "-", s)
+    return re.sub(r"-+", "-", s).strip("-")
+
+
+def todokede(h: pd.DataFrame) -> pd.DataFrame:
+    """地方厚生局の名簿の住所（todokede_address）と、つなぎ方（todokede_match：番号・名前。つながらなければ空）。"""
+    cols = ["medical_code", "pref_code", "facility_name", "address", "beds_text"]
+    k = pd.read_parquet(paths.PROCESSED / f"{TODOKEDE}.parquet", columns=cols).astype(object).drop_duplicates("medical_code")
+    k["n"], k["ad"] = k["facility_name"].map(norm), k["address"].fillna("").map(plain)
+    by_code = k.set_index("medical_code")["address"]
+    by_pref = dict(iter(k[k["beds_text"].notna()].groupby("pref_code")))
+    out = []
+    for r in h.itertuples():
+        if r.medical_code_ika in by_code.index:
+            out.append((by_code[r.medical_code_ika], "番号"))
+            continue
+        p, me = by_pref[r.pref_code], norm(r.facility_name)
+        hit = p[p["ad"].str.contains(plain(r.municipality_name), regex=False)
+                & ((p["n"] == me) | p["n"].str.endswith(me) | p["n"].map(lambda x, me=me: len(x) >= 5 and me.endswith(x)))]
+        out.append((hit.iloc[0]["address"], "名前") if len(hit) == 1 else ("", ""))
+    return pd.DataFrame(out, columns=["todokede_address", "todokede_match"], index=h.index)
+
+
 def main() -> None:
     f = pd.read_csv(paths.SITE / "results" / drive_time.FACILITY_RESULT, dtype=str, encoding="utf-8-sig", keep_default_na=False)
     f["target"] = f["acute_ab"].str[:1]
@@ -141,6 +196,14 @@ def main() -> None:
     h["iryo_name"], h["address"], h["lat"], h["lon"] = got["name"], got["address"].fillna(""), got["lat"], got["lon"]
     h["source"] = got["source"].map(AS_OF)
     h["note"] = ""
+    old = (h["pref_code"] == OLD_DATUM_PREF) & whole_seconds(h["lat"]) & whole_seconds(h["lon"]) & (h["lat"] > 20)
+    h.loc[old, "lat"], h.loc[old, "lon"] = to_jgd(h.loc[old, "lat"], h.loc[old, "lon"])
+    h.loc[old, "note"] = "医療情報ネットの座標が旧測地系とみられるので、世界測地系に直した"
+    points = pd.read_csv(paths.REFERENCE / POINTS, dtype={"od_facility_code": str}).set_index("od_facility_code")
+    moves = pd.read_csv(paths.REFERENCE / MOVES, dtype=str).set_index("od_facility_code")
+    for name, t in ((POINTS, points), (MOVES, moves)):
+        if extra := sorted(set(t.index) - set(h["od_facility_code"])):
+            raise SystemExit(f"{name} に、A・Bの目安の病院でないものがあります：{', '.join(extra)}")
     over = pd.read_csv(paths.REFERENCE / OVERRIDES, dtype=str, keep_default_na=False).set_index("od_facility_code")
     if extra := sorted(set(over.index) - set(h["od_facility_code"])):
         raise SystemExit(f"{OVERRIDES} に、A・Bの目安の病院でないものがあります：{', '.join(extra)}")
@@ -149,6 +212,16 @@ def main() -> None:
     for r in h.itertuples():
         o = over.loc[r.od_facility_code] if r.od_facility_code in over.index else None
         address = o["address"] if o is not None else r.address
+        if r.od_facility_code in points.index:  # 住所を国土地理院の住所検索で調べた位置
+            g = points.loc[r.od_facility_code]
+            hit = small.find(r.code5, r.municipality_name, g["address"])
+            h.loc[r.Index, ["lat", "lon", "address", "source", "note"]] = [
+                g["lat"], g["lon"], g["address"], POINT_SOURCE, g["reason"]]
+            if not r.address:
+                h.loc[r.Index, "match"] = "手で確かめた"
+            gaps.append(np.nan)
+            where.append("・".join(hit["area_name"].unique()[:2]) if hit is not None else "")
+            continue
         if o is not None and o["iryo_id"]:  # 名前ではつながらないが、医療情報ネットに載っている
             i = info[(info["iryo_id"] == o["iryo_id"]) & info["lat"].between(20, 46)].iloc[0]
             h.loc[r.Index, ["lat", "lon", "iryo_name", "address", "source", "match", "note"]] = [
@@ -181,11 +254,27 @@ def main() -> None:
             gaps.append(gap_km(hit, r.lat, r.lon) if hit is not None else np.nan)
         where.append("・".join(hit["area_name"].unique()[:2]) if hit is not None else "")
     h["address_area"], h["address_gap_km"] = where, gaps
+    h = h.join(todokede(h))
+    h["todokede_check"] = ""
+    for r in h[h["todokede_match"] != ""].itertuples():
+        if address_key(r.address, r.municipality_name) == address_key(r.todokede_address, r.municipality_name):
+            check = "同じ"
+        else:
+            hit = small.find(r.code5, r.municipality_name, r.todokede_address)
+            check = "町が同じ" if hit is not None and "・".join(hit["area_name"].unique()[:2]) == r.address_area else "書き方か場所が違う"
+            if check == "書き方か場所が違う":
+                print(f"名簿と住所が違う：{r.od_facility_code} {r.facility_name} {r.address} ／ 名簿 {r.todokede_address}")
+        h.loc[r.Index, "todokede_check"] = check
+    for c, m in moves.iterrows():
+        i = h.index[h["od_facility_code"] == c]
+        h.loc[i, "note"] = f"{m['moved']}に{m['what']}（位置は移る前）"
     miss = int(h["lat"].isna().sum())
     print(f"病院 {len(h):,}：" + "、".join(f"{k} {v:,}" for k, v in h["source"].value_counts().items()) + f"、位置なし {miss}")
+    print("名簿とのつなぎ方：" + "、".join(f"{k or 'なし'} {v:,}" for k, v in h["todokede_match"].value_counts().items())
+          + f"、旧測地系を直した病院 {int((h['note'].str.contains('旧測地系') & h['source'].str.startswith('医療')).sum())}")
     h[["lat", "lon"]] = h[["lat", "lon"]].astype(float).round(6)
     cols = ["od_facility_code", "facility_name", "pref_code", "municipality_name", "target", "lat", "lon", "source", "match",
-            "iryo_name", "address", "address_area", "address_gap_km", "note"]
+            "iryo_name", "address", "address_area", "address_gap_km", "todokede_match", "todokede_check", "note"]
     out = h[cols].sort_values("od_facility_code")
     out.to_csv(paths.REFERENCE / drive_time.LOCATION_TABLE, index=False, lineterminator="\n")
     print(f"保存しました: reference/{drive_time.LOCATION_TABLE}（{len(out):,}行）")

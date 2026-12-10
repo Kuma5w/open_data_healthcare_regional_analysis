@@ -11,6 +11,8 @@ chiiki-od fetch kouseikyoku_todokede_ika_r8 --from-dir ~/Downloads/R8_kouseikyok
 chiiki-od convert kouseikyoku_todokede_ika_r8
 ```
 
+いまは、急性期病院A・Bの目安の病院の位置を確かめるのに、住所を使っています（`scripts/make_hospital_locations.py`、[drive_time.md](drive_time.md) の「病院の位置」）。
+
 ## 形と変換
 
 - どの厚生局も、4行目が見出しの24列（項番・都道府県コード・区分・医療機関番号・…・受理届出名称・受理記号・受理番号・算定開始年月日・…）で、並びは同じでした。見出しの行は「項番」で始まる行を探します。

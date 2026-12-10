@@ -70,6 +70,10 @@
 
 > 出典：「医療情報ネットのオープンデータ」（厚生労働省）（https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html）、PDL1.0（https://www.digital.go.jp/resources/open_data/public_data_license_v1.0）を加工して作成
 
+医療情報ネットの座標が使えない病院の位置（`reference/hospital_address_points.csv`、68病院）は、国土地理院「地理院地図」の住所検索で調べました（2026年12月10日）。住所のつき合わせには、地方厚生局の届出受理医療機関名簿を使いました（名簿の住所そのものは載せていません）。
+
+> 出典：国土地理院ウェブサイト（地理院地図の住所検索、https://maps.gsi.go.jp/）を加工して作成
+
 ## 国土交通省のデータ（地図の境界）
 
 サイトの地図の境界は、国土数値情報（行政区域データ、令和8年1月1日時点）から作っています（`site/geo/`、作り方は `reference/README.md`）。使用許諾条件は「オープンデータ（CC BY 4.0）」です（2026-11-26 に公表ページで確認）。

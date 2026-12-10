@@ -538,9 +538,15 @@ function resultView() {
   const refWord = (code) => (refKey === "pref" ? CAT.prefectures[code.slice(0, 2)] || "都道府県" : refKey === "type" ? typeOf(code) || "同じ類型" : "全国");
   const cmpOf = (code) => { const i = doc.rowIx.get(code); return i === undefined || !R ? null : { e: R.expected[i], diff: R.diff[i], ratio: R.ratio[i], pos: F?.position[i] ?? null, wide: F?.wide[i] ?? null }; };
   const numCol = doc.columns.find((x) => x.name === (doc.measure.numerator || o.numerator));
+  const ref = local ? (pooled ? refS.pooled : refS.median) : pooled ? doc.national.pooled : doc.summary.median;
+  const refLabel = local ? `${region}${pooled ? "計" : "の中央値"}` : pooled ? "全国計" : "全国の中央値";
+  // グラフの縦線：実数（count）の「計」は1つ1つの値と比べられないので、都道府県を選んだときは中央値（${unitWord}ごとの値）を引き、
+  // 都道府県ごとの計を並べるときは引かない（都道府県の計の中央値は結果のファイルにない）
+  const isCount = doc.measure.kind === "count";
+  const barRef = !isCount ? ref : pref ? (local ? refS.median : doc.summary.median) : null;
+  const barRefLabel = !isCount ? refLabel : pref ? (local ? `${region}内の中央値` : `全国の中央値（${unitWord}ごとの値）`) : "";
   return { o, d, ix, V, CODE, NAME, NUM, DEN, pooled, unitWord, items, hl, region, typeOf, R, F, refKey, refWord, cmpOf, numUnit: numCol?.unit || "",
-    ref: local ? (pooled ? refS.pooled : refS.median) : pooled ? doc.national.pooled : doc.summary.median,
-    refLabel: local ? `${region}${pooled ? "計" : "の中央値"}` : pooled ? "全国計" : "全国の中央値" };
+    ref, refLabel, barRef, barRefLabel };
 }
 
 const POS = { 2: "上（99.8％）", 1: "上（95％）", 0: "範囲内", "-1": "下（95％）", "-2": "下（99.8％）" };
@@ -554,7 +560,7 @@ function cmpLines(v, code) {
 }
 
 function barsHtml(v, clickable) {
-  const { items, ref, refLabel, d } = v;
+  const { items, d } = v, ref = v.barRef, refLabel = v.barRefLabel;
   const shown = items.map((x, i) => ({ ...x, i })).filter((x) => x.v !== null);
   const max = Math.max(...shown.map((x) => x.v), ref ?? 0) || 1;
   const pct = (x) => ((Math.max(0, x) / max) * 100).toFixed(3);
@@ -1013,7 +1019,7 @@ function figSources(kind) {
   return [...att, `計算日 ${doc.generated_at.slice(0, 10)}。地域医療構想 指標カタログ「${c.name}」（指標カード v${doc.card_version}）${CAT.pages_url || ""}#ind-${toHash(c.id)}${rsQuery()}`];
 }
 function barsSvg(v, W) {
-  const { items, ref, refLabel, d } = v;
+  const { items, d } = v, ref = v.barRef, refLabel = v.barRefLabel;
   const shown = items.filter((x) => x.v !== null);
   let list = shown;
   if (shown.length > 60) {
@@ -1099,7 +1105,7 @@ function figureSvg(kind, v) {
   } else if (kind === "bars") {
     const b = barsSvg(v, bw); body = `<g transform="translate(${P} 0)">${b.svg}</g>`; bh = b.h;
     subtitle = sub(v.pooled && !RS.pref ? "都道府県計" : "");
-    notes.push(`縦線は${v.refLabel}。`);
+    if (v.barRef != null) notes.push(`縦線は${v.barRefLabel}。`);
   } else if (kind === "side") {
     const t = sideSvg(v); W = Math.max(W, t.w + 2 * P); bw = W - 2 * P;
     body = `<g transform="translate(${P} 0)">${t.svg}</g>`; bh = t.h;
@@ -1245,7 +1251,7 @@ function drawResult() {
   ${CAT.geo?.length ? `<section class="mapw" id="mapw" aria-labelledby="map-h"><p class="ch" id="map-h">${pref ? `${esc(v.region)}の` : "全国の"}${esc(v.unitWord)}ごとの値（地図）${pref ? "" : `<span class="note np" style="font-weight:400">　地域を押すと、その都道府県を表示します</span>`}</p><div class="map" id="map"><p class="msg">地図を読み込んでいます…</p></div><div class="legend" id="legend"></div><div class="maptools" id="maptools"></div>${figTools("map")}</section>` : ""}
   <p class="ch">${pref ? `${esc(v.region)}の${esc(v.unitWord)}ごとの値` : `都道府県ごとの${v.pooled ? "計" : "中央値"}`}（${esc(o.unit || "")}）${pref ? "" : `<span class="note np" style="font-weight:400">　棒を押すと、その都道府県の${esc(v.unitWord)}ごとの値を表示します</span>`}</p>
   ${barsHtml(v, !pref)}
-  <p class="note">縦線は${esc(v.refLabel)}。読む前に<a href="#caveats" id="to-cav">注意点</a>を確認してください。</p>
+  <p class="note">${v.barRef != null ? `縦線は${esc(v.barRefLabel)}。` : ""}読む前に<a href="#caveats" id="to-cav">注意点</a>を確認してください。</p>
   ${figTools("bars")}
   ${funnelHtml(v)}
   ${sideHtml(v)}

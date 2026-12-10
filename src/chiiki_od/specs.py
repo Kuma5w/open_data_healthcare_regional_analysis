@@ -145,6 +145,8 @@ def _unit_errors(c: dict, where: str) -> list[str]:
             errs.append(f"{where}: output.unit_columns の {u} が output.units にありません")
     extra = {col["name"] for cols in (out.get("unit_columns") or {}).values() for col in cols}
     for m in out.get("measures") or []:
+        if m.get("units") and (bad := [u for u in m["units"] if u not in units(c)]):
+            errs.append(f"{where}: output.measures の units（{', '.join(bad)}）が output.units にありません")
         if m["column"] not in names | extra:
             errs.append(f"{where}: output.measures の列 {m['column']} が output.columns にありません")
         if m["kind"] == "rate" and not all(m.get(k) or out.get(k) for k in ("numerator", "denominator", "scale")):
@@ -155,6 +157,10 @@ def _unit_errors(c: dict, where: str) -> list[str]:
             for k in ("numerator", "denominator"):
                 if m.get(k) and m[k] not in names | extra:
                     errs.append(f"{where}: output.measures の {k}（{m[k]}）が output.columns にありません")
+    if out.get("measures"):
+        for u in units(c):
+            if not any(not m.get("units") or u in m["units"] for m in out["measures"]):
+                errs.append(f"{where}: 集計単位 {u} に出す値の種類（output.measures）がありません")
     return errs
 
 

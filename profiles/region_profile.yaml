@@ -1,5 +1,5 @@
 id: region_profile
-version: 0.5.0
+version: 0.6.0
 status: draft
 name: 地域プロファイル（地域診断の1枚）
 short_description: >
@@ -255,11 +255,42 @@ blocks:
         source: recovery_bed_share
         column: beds_closed
         unit: 床
+      - key: ambulance
+        source: ambulance_per_100k
+        measure: ambulance_per_100k
+        note: 病院の救急車の受入件数（令和6年度、病床機能報告）。病院の所在地で数えるので、患者の流出入の影響を受ける。病院ごとの件数と区域の中の割合は指標の医療機関の単位で見られる
+      - key: ga_surgeries
+        source: ga_surgeries_per_100k
+        measure: ga_surgeries_per_100k
+        note: 病院の全身麻酔の手術件数（令和6年度、病床機能報告 様式2）
+      - key: ambulance_ga_ratio
+        label: 救急車の受入件数 ÷ 全身麻酔の手術件数
+        ratio:
+          numerator: ambulance_per_100k.ambulance
+          denominator: ambulance_per_100k.ga_surgeries
+          scale: 1
+        unit: 倍
+        digits: 2
+        note: ガイドラインが比べるよう挙げる「両件数の比率」。大きいほど、手術に比べて救急車の受け入れが多い
+      - key: night_holiday_visits
+        source: night_holiday_visits_per_100k
+        measure: night_holiday_visits_per_100k
+        note: 病院の夜間・時間外と休日の受診延べ数（令和6年度）。休日夜間急患センターなど診療所の分は入らない
+      - key: hospitals_acute_a
+        label: 急性期病院A基準（実績）の目安に当たる病院
+        source: ambulance_per_100k
+        column: hospitals_acute_a
+        unit: 施設
+        note: 救急車の受入件数 2,000件以上かつ全身麻酔の手術件数 1,200件以上（令和8年度診療報酬改定の実績要件を病床機能報告に当てはめた目安。届出ではない）
+      - key: hospitals_acute_b
+        label: 急性期病院B基準（実績）の目安に当たる病院
+        source: ambulance_per_100k
+        column: hospitals_acute_b
+        unit: 施設
+        note: A に当たらず、救急車 1,500件以上、または救急車 500件以上かつ全身麻酔 500件以上、または人口の少ない二次医療圏・離島で救急車が最も多い病院（目安。届出ではない）
     planned:
-      - name: 全身麻酔の手術件数・緊急手術件数（人口あたり、病院ごとの集まり方）
-        needs: 病床機能報告 様式2（登録済み。列の対応を足す）
-      - name: 救急車の受入件数（人口あたり、病院ごとの集まり方）
-        needs: 病床機能報告（登録済み。列の対応を足す）
+      - name: 緊急手術の件数の目安（手術の休日・時間外・深夜加算の件数、人口あたり、病院ごと）
+        needs: 病床機能報告 様式2（登録済み）
       - name: 人口あたりの高度急性期・急性期の病床数、病床稼働率
         needs: 病床機能報告（登録済み）
       - name: 病院ごとの診療実績（疾患別の件数など）

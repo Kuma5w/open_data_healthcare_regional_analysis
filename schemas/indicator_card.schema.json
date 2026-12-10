@@ -316,6 +316,13 @@
                 "type": "number",
                 "description": "比に掛ける数（rate では省略すると output.scale）"
               },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "この値の種類を出す集計単位（output.units のうち。省略するとすべての単位）。医療機関の単位に人口あたりの値を出さない、など"
+              },
               "note": {
                 "type": "string",
                 "description": "値の種類の説明（サイトで切り替えたときに出す）"

@@ -6,7 +6,7 @@
 
 サイト：https://kuma5w.github.io/open_data_healthcare_regional_analysis/
 
-> 状態（2026年12月）：データセット43、指標35（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
+> 状態（2026年12月）：データセット43、指標38（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
 
 ## はじめての方へ
 
@@ -32,6 +32,7 @@
 | 病床 | [回復期病床の割合の推移](indicators/recovery_bed_share_trend.yaml)（2021〜2025年。分子・分母・割合の3本線） | 構想区域・二次医療圏・市区町村・都道府県 | 病床機能報告（令和3〜7年度） |
 | 病床 | [75歳以上人口10万人あたり回復期病床数の推移](indicators/recovery_beds_per_100k_75plus_trend.yaml)（2021〜2025年。分子・分母・値の3本線） | 構想区域・二次医療圏・市区町村・都道府県 | 病床機能報告（令和3〜7年度）、住民基本台帳人口（令和3〜7年） |
 | 病床 | [75歳以上人口10万人あたり回復期病床数](indicators/recovery_beds_per_100k_75plus.yaml) | 構想区域・二次医療圏・市区町村・都道府県 | 病床機能報告（令和7年度）、住民基本台帳人口 |
+| 救急・手術 | 人口10万人あたりの[救急車の受入件数](indicators/ambulance_per_100k.yaml)・[全身麻酔の手術件数](indicators/ga_surgeries_per_100k.yaml)・[夜間・休日に受診した患者延べ数](indicators/night_holiday_visits_per_100k.yaml)（病院だけ。区域の中での集まり方、医療機関ごとの件数・区域の中の順位と割合、急性期病院A・B基準（実績）の目安も） | 構想区域・二次医療圏・市区町村・都道府県・医療機関 | 病床機能報告（令和7年度、令和6年度の実績）、住民基本台帳人口（令和7年） |
 | 医療施設 | 人口10万人あたりの[病院数](indicators/hospitals_per_100k.yaml)・[一般診療所数](indicators/general_clinics_per_100k.yaml)・[歯科診療所数](indicators/dental_clinics_per_100k.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
 | 介護サービス | 65歳以上人口1万人あたり事業所数：[訪問介護](indicators/homecare_offices_per_65plus.yaml)・[訪問看護](indicators/visiting_nursing_offices_per_65plus.yaml)・[訪問リハビリテーション](indicators/visiting_rehab_offices_per_65plus.yaml)・[通所介護](indicators/day_service_offices_per_65plus.yaml)・[通所リハビリテーション](indicators/day_rehab_offices_per_65plus.yaml)・[短期入所生活介護](indicators/short_stay_offices_per_65plus.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 介護サービス情報公表システム、住民基本台帳人口 |
 | 人口 | [2040年の推計人口と増減](indicators/population_projection_2040.yaml)（2025年＝1。総人口・15〜64歳・65歳以上・75歳以上・85歳以上。構想区域・二次医療圏では急性期拠点機能の目安：2040年の人口 ÷ 30万人・÷ 20万人） | 構想区域・二次医療圏・市区町村・都道府県 | 社人研 地域別将来推計人口（令和5年推計）、令和7年国勢調査 小地域集計（浜通り地域の按分） |

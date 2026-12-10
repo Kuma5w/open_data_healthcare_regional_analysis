@@ -115,13 +115,16 @@ def _default_measures(out: dict) -> list[dict]:
     return ms
 
 
-def measures(card: dict) -> list[dict]:
-    """地図・グラフで切り替える値の種類（列・種類・ボタンの名前・単位・桁数、比なら分子・分母・scale）。先頭が初期表示。"""
+def measures(card: dict, unit: str | None = None) -> list[dict]:
+    """地図・グラフで切り替える値の種類（列・種類・ボタンの名前・単位・桁数、比なら分子・分母・scale）。先頭が初期表示。
+    unit を渡すと、その単位に出す値の種類だけ（measures の units に書いた単位に限る値の種類があるため）。"""
     out = card["output"]
     labels = {c["name"]: c for c in [*out["columns"], *(x for cs in (out.get("unit_columns") or {}).values() for x in cs)]}
     per_person = str((card.get("denominator") or {}).get("dataset", "")).startswith("population_")
     res = []
     for m in out.get("measures") or _default_measures(out):
+        if unit is not None and m.get("units") and unit not in m["units"]:
+            continue
         col = labels.get(m["column"], {"label": m["column"]})
         word = ("人口あたり" if per_person else "割合") if m["kind"] == "rate" else KIND_LABELS[m["kind"]]
         item = {
@@ -178,13 +181,32 @@ AREA_LABELS = {
 }
 
 
+def _measure_cols(m: dict, out: dict) -> set:
+    cols = {m["column"]}
+    if m["kind"] in RATIO_KINDS:
+        cols |= {m.get(k) or out.get(k) for k in ("numerator", "denominator")}
+    return cols - {None}
+
+
+def unit_skip(card: dict, unit: str) -> set:
+    """その単位に出さない値の種類（measures の units で外したもの）の列と、その比の分子・分母。
+    その単位に出す値の種類が使う列と、地域の列は除く。表と CSV から外す。"""
+    out = card["output"]
+    skip, keep = set(), {out.get("area_code"), out.get("area_name")}
+    for m in out.get("measures") or []:
+        (skip if m.get("units") and unit not in m["units"] else keep).update(_measure_cols(m, out))
+    return skip - keep
+
+
 def view_columns(card: dict, unit: str) -> list[dict]:
     """その単位の結果の列（見出しつき）。output.units のあるカードは、地域の列の見出しを単位に合わせ、
-    output.unit_columns の列を地域名のすぐ後ろに入れる。"""
+    output.unit_columns の列を地域名のすぐ後ろに入れる。その単位に出さない値の種類の列（unit_skip）は外す。"""
     out = card["output"]
     cols = [dict(c) for c in out["columns"]]
     if not specs.multi_unit(card):
         return cols
+    skip = unit_skip(card, unit)
+    cols = [c for c in cols if c["name"] not in skip]
     code_label, name_label = AREA_LABELS[unit]
     for c in cols:
         if c["name"] == out["area_code"]:
@@ -239,14 +261,18 @@ def make_view(
     cols = view_columns(card, unit)
     names = [c["name"] for c in cols]
     where = f"{card_id}（{boundaries.UNIT_NAMES.get(unit, unit)}）"
+    # この単位に出さない値の種類の列（unit_skip。医療機関の単位の人口・人口あたりの値など）は、表と CSV に入れない。
+    # 計算スクリプトはこの列を返さないか空で返す（値があれば、黙って捨てずに止める）
+    skip = unit_skip(card, unit) if specs.multi_unit(card) else set()
     if missing := [c for c in names if c not in df.columns]:
         raise ValueError(f"{where}: output.columns の列 {missing} が計算結果にありません")
-    if extra := [c for c in df.columns if c not in names]:
+    if extra := [c for c in df.columns if c not in names and c not in skip]:
         raise ValueError(f"{where}: 計算結果の列 {extra} を指標カードの output.columns（または unit_columns）に書いてください")
+    if filled := [c for c in df.columns if c in skip and df[c].notna().any()]:
+        raise ValueError(f"{where}: この単位に出さない値の種類の列 {filled} に値があります（空で返してください）")
     for key in ("area_code", "area_name", "value", "numerator", "denominator"):
-        if out.get(key) and out[key] not in names:
+        if out.get(key) and out[key] not in names and out[key] not in skip:
             raise ValueError(f"{where}: output.{key}（{out[key]}）が output.columns にありません")
-
     df = df[names].reset_index(drop=True)
     full, times, time_col = df, None, out.get("time")
     if time_col:
@@ -263,7 +289,7 @@ def make_view(
     if dup := sorted(area[area.duplicated()].unique()):
         raise ValueError(f"{where}: 地域コードが重複しています: {dup[:5]}")
 
-    ms = measures(card)
+    ms = measures(card, unit)
     pref = area.str[:2]
     stats = {}
     for m in ms:

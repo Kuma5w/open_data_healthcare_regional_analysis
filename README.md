@@ -6,7 +6,7 @@
 
 サイト：https://kuma5w.github.io/open_data_healthcare_regional_analysis/
 
-> 状態（2026年12月）：データセット43、指標38（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
+> 状態（2026年12月）：データセット46、指標40（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
 
 ## はじめての方へ
 
@@ -41,6 +41,7 @@
 | 世帯 | [高齢者だけの世帯の割合](indicators/elderly_only_household_share.yaml)（一般世帯に占める65歳以上の世帯員だけの世帯） | 市区町村・二次医療圏・構想区域・都道府県 | 令和7年国勢調査 小地域集計 |
 | 世帯 | [65歳以上の単独世帯の割合](indicators/elderly_single_household_share.yaml)（一般世帯に占める一人暮らしの高齢者の世帯） | 市区町村・二次医療圏・構想区域・都道府県 | 令和7年国勢調査 小地域集計 |
 | 世帯 | [高齢夫婦のみの世帯の割合](indicators/elderly_couple_household_share.yaml)（一般世帯に占める夫65歳以上・妻60歳以上の夫婦のみの世帯） | 市区町村・二次医療圏・構想区域・都道府県 | 令和7年国勢調査 小地域集計 |
+| アクセス | [急性期の病院（Aの目安）まで自動車で60分以内に住む人口の割合](indicators/drive_60min_acute_a_pop_share.yaml)・[急性期の病院（A・Bの目安）まで自動車で30分以内に住む人口の割合](indicators/drive_30min_acute_ab_pop_share.yaml)（いちばん近い病院までの時間だけを、病院の側から1回の探索でまとめて求めたもの。65歳以上と2040年の人口での割合も） | 構想区域・二次医療圏・市区町村・都道府県 | 国土数値情報 道路（2024年9月）・高速道路・500mメッシュ別将来推計人口、医療情報ネット、病床機能報告（令和7年度）、令和3年度 全国道路・街路交通情勢調査、令和7年国勢調査、社人研 地域別将来推計人口 |
 | アクセス | [駅・バス停の近くに住む人口の割合](indicators/near_transit_pop_share.yaml)（駅800m・バス停300m 以内。運行本数は考えない基準の版。65歳以上の割合も） | 市区町村・二次医療圏・構想区域・都道府県 | 国土数値情報 鉄道（2025年度）・バス停留所（2022年度）・500mメッシュ別将来推計人口（2020年の人口）、令和2年国勢調査 基本単位区、令和7年国勢調査 小地域集計 |
 | アクセス | [2040年の人口で見た、駅・バス停の近くに住む人口の割合](indicators/near_transit_pop_share_2040.yaml)（いまの駅・バス停が残るとしたとき。65歳以上・75歳以上の割合と、同じ方法の2020年の割合も） | 市区町村・二次医療圏・構想区域・都道府県 | 国土数値情報 500mメッシュ別将来推計人口（令和6年国政局推計）・鉄道・バス停留所、令和2年国勢調査 基本単位区、社人研 地域別将来推計人口 |
 | 精神医療（病床・医師） | 人口10万人あたりの[精神病床数](indicators/psychiatric_beds_per_100k_pref.yaml)・[在院患者数](indicators/psychiatric_inpatients_per_100k_pref.yaml)・[精神科医師数](indicators/psychiatrists_per_100k_pref.yaml)、[精神病床の利用率](indicators/psychiatric_bed_occupancy_pref.yaml)、[措置入院受入可能病床の利用状況](indicators/involuntary_bed_use_pref.yaml) | 都道府県 | 精神保健福祉資料（630調査、令和7年度）、住民基本台帳人口 |
@@ -97,7 +98,7 @@ chiiki-od run homecare_offices_per_65plus
 
 訪問介護の指標には、人口データ（`population_jumin_r8`）の取り込みも必要です。
 
-サイトの「結果を見る」に載せる結果は、`chiiki-od results` で `site/results/` に作ります（[docs/site.md](docs/site.md)）。地域プロファイル（指標を地域ごとに1枚に並べたもの）は、`chiiki-od profile` で `site/profiles/` に作ります（元データがなくても、公開している結果から作れます）。町丁字の地図は、`chiiki-od small-area-map` で `site/small_area/` に作ります（国勢調査の小地域集計と境界データが要る。geopandas を使うので `pip install -e ".[geo]"`）。駅・バス停の近くに住む人の割合は、`chiiki-od transit-coverage` で `data/processed/` に町丁字ごと（2025年）と500mメッシュ × 市区町村ごと（2040年）の表を作ってから、`chiiki-od results near_transit_pop_share near_transit_pop_share_2040` を実行します（[docs/datasets/transit_access.md](docs/datasets/transit_access.md)）。比べる相手（全国・同じ都道府県・同じ地域類型）との差・比とファネルプロットの位置は、`chiiki-od compare <指標> --unit <単位>` で縦長のCSVに、`--wide` を付けると値の種類を横に並べたCSV（地域ごとに1行）に書き出せます（元データがなくても、公開している結果から作れます）。
+サイトの「結果を見る」に載せる結果は、`chiiki-od results` で `site/results/` に作ります（[docs/site.md](docs/site.md)）。地域プロファイル（指標を地域ごとに1枚に並べたもの）は、`chiiki-od profile` で `site/profiles/` に作ります（元データがなくても、公開している結果から作れます）。町丁字の地図は、`chiiki-od small-area-map` で `site/small_area/` に作ります（国勢調査の小地域集計と境界データが要る。geopandas を使うので `pip install -e ".[geo]"`）。駅・バス停の近くに住む人の割合は、`chiiki-od transit-coverage` で `data/processed/` に町丁字ごと（2025年）と500mメッシュ × 市区町村ごと（2040年）の表を作ってから、`chiiki-od results near_transit_pop_share near_transit_pop_share_2040` を実行します（[docs/datasets/transit_access.md](docs/datasets/transit_access.md)）。急性期の病院まで自動車でかかる時間は、`chiiki-od drive-time` で `data/processed/` に500mメッシュごとの表を作ってから、`chiiki-od results drive_60min_acute_a_pop_share drive_30min_acute_ab_pop_share` を実行します（[docs/datasets/drive_time.md](docs/datasets/drive_time.md)。全国で2分ほど）。比べる相手（全国・同じ都道府県・同じ地域類型）との差・比とファネルプロットの位置は、`chiiki-od compare <指標> --unit <単位>` で縦長のCSVに、`--wide` を付けると値の種類を横に並べたCSV（地域ごとに1行）に書き出せます（元データがなくても、公開している結果から作れます）。
 
 ### 手元に保存した公表ファイルから取り込む
 
@@ -121,6 +122,7 @@ chiiki-od convert bed_function_report_r7_form2_monthly
 - [住民基本台帳人口](docs/datasets/population_jumin.md)
 - [令和7年国勢調査 小地域集計](docs/datasets/census_small_area.md)（町丁・字等。年齢別人口と世帯の家族類型）と、令和2年国勢調査の小地域境界（町丁字の地図に使う）
 - [駅・バス停の近接人口に使うデータ](docs/datasets/transit_access.md)（国土数値情報の鉄道・バス停留所・500mメッシュ別将来推計人口、令和2年国勢調査の基本単位区）
+- [急性期の病院まで自動車でかかる時間に使うデータ](docs/datasets/drive_time.md)（国土数値情報の道路・高速道路、医療情報ネット、全国道路・街路交通情勢調査）
 - [年齢調整・2040年の需要・可住地面積に使うデータ](docs/datasets/demand_adjustment.md)（患者調査・介護給付費等実態統計・地域別将来推計人口・統計でみる市区町村のすがた）
 
 ### 変換後のデータを直接使う

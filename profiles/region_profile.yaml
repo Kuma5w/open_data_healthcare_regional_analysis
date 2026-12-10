@@ -1,5 +1,5 @@
 id: region_profile
-version: 0.6.0
+version: 0.7.0
 status: draft
 name: 地域プロファイル（地域診断の1枚）
 short_description: >
@@ -27,6 +27,7 @@ caveats:
   - 急性期拠点機能の目安（2040年の人口 ÷ 30万人・÷ 20万人）は、ガイドラインの目安をそのまま当てはめた数で、確保すべき数ではない。ガイドラインは、目安で算出した数を前提に機械的に決めることを適切でないとしている。
   - 患者の流出入はオープンデータでは補正できない。人口あたりの値は、その地域に住む人が実際に使える量とは限らない。
   - 「可住地面積あたり」は、距離や移動時間の代わりの目安で、到達時間や公共交通を測ったものではない。
+  - 急性期の病院まで自動車でかかる時間は、「いちばん近い病院までの時間」だけを、病院の側から1回の探索でまとめて求めています。2番目に近い病院までの時間や、時間内に行ける病院の数は分からない。速さは信号待ちなども含む平日昼間の実測の平均で、道路の制限速度で計算した値（r5r の初期設定など）とは条件が違い、割合は低めに出ることが多い。時間の境目のあたりに人が多い地域では、10ポイント以上違うことがある。実際の所要時間や救急搬送の時間ではない。条件と限界は、それぞれの指標のページの「この計算の条件と限界」にまとめた。
   - 精神医療の指標（630調査、都道府県の単位だけ）は、このページには入れていない。
   - 政令指定都市は市の単位にまとめている。区が2つの構想区域に分かれる川崎市は、どちらの構想区域にも「一部」として出る（値は市全体のもの）。
 
@@ -306,11 +307,55 @@ blocks:
       - key: hospitals_per_100km2
         source: hospitals_per_100k
         measure: hospitals_per_100km2
-        note: 距離の代わりの目安。到達時間や公共交通は測っていない
+        note: 距離の代わりの目安。到達時間は測っていない（急性期の病院までの時間は下の行）
       - key: general_clinics_per_100km2
         source: general_clinics_per_100k
         measure: general_clinics_per_100km2
-        note: 距離の代わりの目安。到達時間や公共交通は測っていない
+        note: 距離の代わりの目安。到達時間は測っていない（急性期の病院までの時間は下の行）
+      - key: drive_60min_acute_a
+        source: drive_60min_acute_a_pop_share
+        measure: within_pct
+        note: 「いちばん近い病院までの時間」だけを、病院の側から1回の探索でまとめて求めています。速さは、信号待ちなども含む平日昼間の実測の平均（国の調査）。制限速度で計算した値（r5r の初期設定など）とは条件が違い、低めに出ることが多い。有料道路は使い、フェリーは考えない。急性期病院Aの目安は、病床機能報告の実績から作ったもので、届出の区分ではない
+      - key: drive_60min_acute_a_65plus
+        label: 急性期病院Aの目安まで60分以内に住む人の割合（65歳以上）
+        ratio:
+          numerator: drive_60min_acute_a_pop_share.pop65_within
+          denominator: drive_60min_acute_a_pop_share.pop65_2025
+          scale: 100
+        unit: ％
+        digits: 1
+        note: 500mメッシュの中では、65歳以上も総数と同じ割合で時間内に着くとみなした
+      - key: drive_60min_acute_a_2040
+        label: 急性期病院Aの目安まで60分以内に住む人の割合（2040年の人口）
+        ratio:
+          numerator: drive_60min_acute_a_pop_share.pop_within_2040
+          denominator: drive_60min_acute_a_pop_share.pop_2040
+          scale: 100
+        unit: ％
+        digits: 1
+        note: いまの病院と道路が2040年もそのままあるとしたときの値。人口が地域の中でどう減るかだけで変わる
+      - key: drive_30min_acute_ab
+        source: drive_30min_acute_ab_pop_share
+        measure: within_pct
+        note: 「いちばん近い病院までの時間」だけを、病院の側から1回の探索でまとめて求めています。速さは、信号待ちなども含む平日昼間の実測の平均（国の調査）。制限速度で計算した値（r5r の初期設定など）とは条件が違い、低めに出ることが多い。有料道路は使い、フェリーは考えない。急性期病院A・Bの目安は、病床機能報告の実績から作ったもので、届出の区分ではない
+      - key: drive_30min_acute_ab_65plus
+        label: 急性期病院A・Bの目安まで30分以内に住む人の割合（65歳以上）
+        ratio:
+          numerator: drive_30min_acute_ab_pop_share.pop65_within
+          denominator: drive_30min_acute_ab_pop_share.pop65_2025
+          scale: 100
+        unit: ％
+        digits: 1
+        note: 500mメッシュの中では、65歳以上も総数と同じ割合で時間内に着くとみなした
+      - key: drive_30min_acute_ab_2040
+        label: 急性期病院A・Bの目安まで30分以内に住む人の割合（2040年の人口）
+        ratio:
+          numerator: drive_30min_acute_ab_pop_share.pop_within_2040
+          denominator: drive_30min_acute_ab_pop_share.pop_2040
+          scale: 100
+        unit: ％
+        digits: 1
+        note: いまの病院と道路が2040年もそのままあるとしたときの値。人口が地域の中でどう減るかだけで変わる
       - key: near_transit
         source: near_transit_pop_share
         measure: near_transit_pct
@@ -347,12 +392,8 @@ blocks:
         digits: 1
         note: メッシュの中では、75歳以上も総数と同じ割合で範囲に住むとみなした
     planned:
-      - name: 急性期の病院まで自動車で30分・60分以内に住む人口の割合（総人口・65歳以上）
-        needs: 道路網（OpenStreetMap など）と病院の位置（500mメッシュの人口は登録済み）
       - name: 駅・バス停の近くに住む人口の割合の、運行本数を考えた版（1日30本以上など）
         needs: GTFS-JP（バス事業者が公開する時刻表データ。全事業者ではない、未登録）
-      - name: 2040年の人口で見た、病院まで自動車で届く人の割合
-        needs: 道路網（OpenStreetMap など）と病院の位置（500mメッシュ別将来推計人口は登録済み）
       - name: 通勤・通学に自家用車を使う人の割合（車への依存の目安）
         needs: 令和2年国勢調査（未登録。令和7年は調査していない項目）
 

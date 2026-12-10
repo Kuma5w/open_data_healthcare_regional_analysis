@@ -1,0 +1,30 @@
+id: ksj_highways_n06_2024
+title: 国土数値情報 高速道路時系列データ（N06）2024年版
+publisher: 国土交通省（国土数値情報）
+source_page: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N06-2024.html
+license:
+  terms_url: https://nlftp.mlit.go.jp/ksj/other/agreement.html
+  attribution: 出典：国土数値情報（高速道路時系列データ）（国土交通省）を加工して作成
+  notes: オープンデータ（CC BY 4.0、一部制限）。2018年度以降の版を、その年度の現況のデータとして使うときは CC BY 4.0（時系列のデータとして使うときは非商用）。ここでは2024年末の現況だけを使う（ダウンロードページの表示、2026-12-10 に確認）。
+update_frequency: 年1回
+verified: true
+verified_note: 2026-12-10に N06-24_GML.zip の UTF-8/N06-24_HighwaySection.geojson で確認。1,478 地物のうち、2024年末に続いているもの（設置期間の終了年が9999）は 1,275。座標系は JGD2011 緯度経度（EPSG:6668）
+parser: ksj_highways
+files:
+- key: sections
+  url: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N06-2024.html
+  manual_download: true
+  local_name: UTF-8/N06-24_HighwaySection.geojson
+  as_of: 2024年12月31日
+  format: geojson
+columns:
+- {source: N06_007, name: name, type: str, description: 路線名}
+- {source: N06_008, name: category, type: int, description: 路線種別（1 高速自動車国道、2 高速自動車国道に並行する自動車専用道路、3 一般国道の自動車専用道路、4 本州四国連絡高速道路、5 指定都市高速道路、6 その他の道路）}
+- {source: N06_010, name: lanes, type: int, description: 車線数（上下線の合計）}
+- {source: 形, name: geometry, type: bytes, description: 路線の形（線。WKB、JGD2011 緯度経度）}
+related:
+- ksj_roads_n13_2024
+output: ksj_highways_n06_2024
+notes:
+- 国土数値情報のダウンロードページから N06-24_GML.zip を保存して展開し、展開したフォルダ（UTF-8/ のあるフォルダ）を --from-dir に指定する。使うのは UTF-8/N06-24_HighwaySection.geojson だけ。
+- 道路データ（N13）では、一般国道の自動車専用道路（南九州西回り自動車道など）の多くが「国道」に分類されている。この線に沿う国道に、自動車専用道路の速度を当てるために使う（chiiki_od.drive_time）。

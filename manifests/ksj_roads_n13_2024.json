@@ -1,0 +1,2250 @@
+{
+  "dataset": "ksj_roads_n13_2024",
+  "files": {
+    "m3622": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3622.zip",
+      "bytes": 101482,
+      "sha256": "31a2e26f0a71c37881fc80e2accb2eca53d896fcb54c663c84d3bbe59e0da1a0",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3623": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3623.zip",
+      "bytes": 267495,
+      "sha256": "80231c92c963d7f9115cffef81bd36d97e33b46558d4726ee42d63edfea4137b",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3624": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3624.zip",
+      "bytes": 1771103,
+      "sha256": "b8fc495bbabae684501639c9245c4c45c3cc1001c494851628f66ca1a98d022e",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3631": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3631.zip",
+      "bytes": 6979,
+      "sha256": "1df94f177693ac1848139a75aa9145f9373f3e5d4e93a6538f36abbf5b0446b2",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3724": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3724.zip",
+      "bytes": 33388,
+      "sha256": "b4096b3b4acf09e0dbb5b7981bde9853150eed96840e9baac0bf561e73510c2a",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3725": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3725.zip",
+      "bytes": 2339818,
+      "sha256": "03ecee0a6342453e4335541dd0b8df6e3b49b672d7930c44c855b9da57912b22",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3741": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3741.zip",
+      "bytes": 49899,
+      "sha256": "7ea85355136b5e88d91d995f08c144337d59f21fedd910c18e8241bbff894035",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3831": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3831.zip",
+      "bytes": 163051,
+      "sha256": "bda52e60d6ac7edfe5ecdf70bc4b5517b08ddc4118d1bd9b4197c3597629e3dd",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3926": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3926.zip",
+      "bytes": 209126,
+      "sha256": "bf7788e1fb660d74ce754caa57842377937be105c3cc808ddae888fa8831282a",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3927": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3927.zip",
+      "bytes": 9992840,
+      "sha256": "d7eec7d62053273a91a9f280b6891aa7b2e93669c8d86a2575cac29224e6ed83",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3928": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3928.zip",
+      "bytes": 1204788,
+      "sha256": "7ddfcbe548783542030b47d5ebb8f5d21553e9753a829f8d77e933f2af52cef1",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m3942": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m3942.zip",
+      "bytes": 77228,
+      "sha256": "c199e1cf2450687bba5caac609f4def2834c10e605e8aee6e6cc72a1ff56ae90",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4027": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4027.zip",
+      "bytes": 1035392,
+      "sha256": "b1760376db1b2019ffc1cb171558be8a31587355b6b885a092196d4c7204c843",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4028": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4028.zip",
+      "bytes": 1223468,
+      "sha256": "0894aea201e7dd6d5f0f3c808d9f79b824ec646bc6ba56814ded2677f0260b7a",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4042": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4042.zip",
+      "bytes": 197212,
+      "sha256": "55bcf4fe03b8cdaf5bd8ba9174cc4a5bc85aec3a6251e23b00bf5b21e17aec13",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4128": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4128.zip",
+      "bytes": 1479542,
+      "sha256": "e59a018c036595f609a649f71e39bf0bc27ed6955c8825773efbfc5b618b8076",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4129": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4129.zip",
+      "bytes": 264148,
+      "sha256": "46ed074ab07625fb4e6c6f9e77aaff77e8cbc2bbbe69abfbd2632c1e27af2bb2",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4229": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4229.zip",
+      "bytes": 2056644,
+      "sha256": "fa274658c2607fa686155861b535a11264e397811f0c3b30217c3a86ade12adf",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4230": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4230.zip",
+      "bytes": 53649,
+      "sha256": "c5319701440a3301f689bd9691a5f996fbf030f30b2a4e2ce33f2df4b55c38ed",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4329": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4329.zip",
+      "bytes": 27303,
+      "sha256": "6bb4e24bdaf8347e820a0b9ed566a87b7c407c0d3d6e42230c4fd402ff7a97a4",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4429": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4429.zip",
+      "bytes": 123958,
+      "sha256": "712d8cbd5462f27cc3f1bcc64aae23d70a7e936f491d962a632c9d8b2cc36a2e",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4529": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4529.zip",
+      "bytes": 5206,
+      "sha256": "6b60386f8f36bbf783ebb5b3e94f2113ec248a05fe13fd91b4d85b6aeff16d8b",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4530": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4530.zip",
+      "bytes": 2752007,
+      "sha256": "555e316cb2fc17ad53fef0838e0c7d13ddb43a744f28db37640e7b651447bcb9",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4531": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4531.zip",
+      "bytes": 449238,
+      "sha256": "8ebf720cb9b89b708fca813293920451502cdf8a15d20e346db7f52569f55c32",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4540": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4540.zip",
+      "bytes": 4834,
+      "sha256": "08d6993523c94dadcb80bb86f8ec63eca081bd03ef80a5289c40aaa4d4a58567",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4629": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4629.zip",
+      "bytes": 34565,
+      "sha256": "a8c80b4901143d11a31dddde7e045d1d774ebc7a56d0a265ee2e922edcdbab63",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4630": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4630.zip",
+      "bytes": 6285908,
+      "sha256": "093d0662c24d35f64c00ccb14090734e70f0e27d85352893f70b77ece1222857",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4631": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4631.zip",
+      "bytes": 1873493,
+      "sha256": "579fb707a1af939c0deaa2c6ee43d3718c4559fec4f0286bc367d362ec180863",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4728": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4728.zip",
+      "bytes": 5156,
+      "sha256": "8246a5dad67a407d9cf2360e2d5d3f07c9f778e116bc07ce2a14032702c7be2b",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4729": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4729.zip",
+      "bytes": 651959,
+      "sha256": "c313f85163a17f84bda49c53e228ee5bfdaf114759eab8f22cfc2476a68906b9",
+      "fetched_at": "2026-12-10T05:27:30+00:00",
+      "obtained": "local_copy"
+    },
+    "m4730": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4730.zip",
+      "bytes": 34548632,
+      "sha256": "97ea24e92235d1f6ac9cf0240294e891d4d9963f07f7f956cd3a428e8bdda4a9",
+      "fetched_at": "2026-12-10T05:27:32+00:00",
+      "obtained": "local_copy"
+    },
+    "m4731": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4731.zip",
+      "bytes": 16476901,
+      "sha256": "fba1d67df75c1d944deb2889e894054360a7a2f6b8b46953ad88b73639934a20",
+      "fetched_at": "2026-12-10T05:27:33+00:00",
+      "obtained": "local_copy"
+    },
+    "m4828": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4828.zip",
+      "bytes": 551222,
+      "sha256": "df5887b89651075fd23641048ba9ba15f2bee163afd287b22d6ae1a653ae0973",
+      "fetched_at": "2026-12-10T05:27:33+00:00",
+      "obtained": "local_copy"
+    },
+    "m4829": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4829.zip",
+      "bytes": 1122440,
+      "sha256": "aafede10a01c64a7d08d8bce211343b1909eedf58f1b130fd1ec89c31bb60fc7",
+      "fetched_at": "2026-12-10T05:27:33+00:00",
+      "obtained": "local_copy"
+    },
+    "m4830": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4830.zip",
+      "bytes": 25807106,
+      "sha256": "90430860efe524043279533d8878a149396faf65c2a880533dcbae8d93f88c09",
+      "fetched_at": "2026-12-10T05:27:33+00:00",
+      "obtained": "local_copy"
+    },
+    "m4831": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4831.zip",
+      "bytes": 18162851,
+      "sha256": "f64970020364df1ef580692b2f99035c150922452c7ab9e34f8360a9946ffc94",
+      "fetched_at": "2026-12-10T05:27:33+00:00",
+      "obtained": "local_copy"
+    },
+    "m4839": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4839.zip",
+      "bytes": 41878,
+      "sha256": "eb63be38830d48af30be631783a475c73dfbada01353dda676cd6f7aff00187d",
+      "fetched_at": "2026-12-10T05:27:33+00:00",
+      "obtained": "local_copy"
+    },
+    "m4928": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4928.zip",
+      "bytes": 944575,
+      "sha256": "b7556cc905be8febfe06cc73ba927d1942aa91e61f3ce43b77961f5a36275238",
+      "fetched_at": "2026-12-10T05:27:33+00:00",
+      "obtained": "local_copy"
+    },
+    "m4929": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4929.zip",
+      "bytes": 27611391,
+      "sha256": "284aa65837b8098175c7199476cefd5d72e307da21e44882242da199a2891690",
+      "fetched_at": "2026-12-10T05:27:34+00:00",
+      "obtained": "local_copy"
+    },
+    "m4930": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4930.zip",
+      "bytes": 53281493,
+      "sha256": "a0d68824bd74b09d41d79bd2437772f1beea9b3e8e3d6c239926f0811277b4b5",
+      "fetched_at": "2026-12-10T05:27:36+00:00",
+      "obtained": "local_copy"
+    },
+    "m4931": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4931.zip",
+      "bytes": 30961444,
+      "sha256": "22990027e52cf66d0d805da941c56673d9248b75b5db61df69ab8b68fa4f1bb4",
+      "fetched_at": "2026-12-10T05:27:37+00:00",
+      "obtained": "local_copy"
+    },
+    "m4932": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4932.zip",
+      "bytes": 13805746,
+      "sha256": "c980504cdf6015205d6f41d1cba4e4f7fb94042b507e1764d1b2e3ac291ae253",
+      "fetched_at": "2026-12-10T05:27:37+00:00",
+      "obtained": "local_copy"
+    },
+    "m4933": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4933.zip",
+      "bytes": 2950589,
+      "sha256": "7b3864ee4507833e1e8dc526a011ffbc73d88cdf70da55b2b45ccfcdc1281b61",
+      "fetched_at": "2026-12-10T05:27:37+00:00",
+      "obtained": "local_copy"
+    },
+    "m4934": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4934.zip",
+      "bytes": 385253,
+      "sha256": "cd19568af90d30edc195665964ec100111c50c29a2589c6d5fc59039db68cf27",
+      "fetched_at": "2026-12-10T05:27:37+00:00",
+      "obtained": "local_copy"
+    },
+    "m4939": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m4939.zip",
+      "bytes": 590967,
+      "sha256": "023d6aba65629cfe6e34e19fd4fceba4ad1a54bc1bccfd4f97260b4ab6c01533",
+      "fetched_at": "2026-12-10T05:27:37+00:00",
+      "obtained": "local_copy"
+    },
+    "m5029": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5029.zip",
+      "bytes": 8011356,
+      "sha256": "b4ed28bc283fa094c16d4977d193c7cad47a5dc7580f7ccb6d9b3baa44a7fec0",
+      "fetched_at": "2026-12-10T05:27:37+00:00",
+      "obtained": "local_copy"
+    },
+    "m5030": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5030.zip",
+      "bytes": 46238110,
+      "sha256": "dc992d640d1dc3d3ed91a91352e7add0f4f28d9ee5a5c1fb668fe2ea1d3bd6c7",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5031": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5031.zip",
+      "bytes": 15945247,
+      "sha256": "5dd72f5f0d4210bfb5b004c0e201f95afe321edde60b6e9c46a53aab1431bf84",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5032": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5032.zip",
+      "bytes": 31518474,
+      "sha256": "dda88b08767dd1aeaf2bcd7e07d7fecf3e295beeb0088d0b6e4389ea469c18a5",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5033": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5033.zip",
+      "bytes": 31846163,
+      "sha256": "36a2ac6a3da2104897a7f8f6b2cb202e4bf4076b39fec45c36e357861636e500",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5034": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5034.zip",
+      "bytes": 11391259,
+      "sha256": "4e13bc87638c25e75440bde6bb43125aa3b6dfaec7d24d7596cad2a588c7e801",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5035": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5035.zip",
+      "bytes": 17189033,
+      "sha256": "59507f7bcaec796b4d598d5c4d0bf1a44feb07c28391bc5746bc90eb7f2a6fd4",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5036": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5036.zip",
+      "bytes": 2898851,
+      "sha256": "0b23d8d927cdfcac1361a39b544d2e4bfd0b5fe76499549d6b3760951e38a732",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5039": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5039.zip",
+      "bytes": 62784,
+      "sha256": "8d6eab4f9eab55644727b71f8ff62def888e8259740a234f8089cc9f850d78a8",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5129": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5129.zip",
+      "bytes": 1557851,
+      "sha256": "36b50d0181eaabfc1b0f84ef04fdf692d4ee1acd9116db5b5775e19f693de56c",
+      "fetched_at": "2026-12-10T05:27:38+00:00",
+      "obtained": "local_copy"
+    },
+    "m5130": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5130.zip",
+      "bytes": 3182022,
+      "sha256": "edcbca0a4560081a7915ca1845a054e717b53d6f75bf0ccfdc3cab1d6d3ff1e5",
+      "fetched_at": "2026-12-10T05:27:39+00:00",
+      "obtained": "local_copy"
+    },
+    "m5131": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5131.zip",
+      "bytes": 26413686,
+      "sha256": "3fa5d540950b2ee364da7e342c50dea925793e3dba0953deaf189c38d3033049",
+      "fetched_at": "2026-12-10T05:27:39+00:00",
+      "obtained": "local_copy"
+    },
+    "m5132": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5132.zip",
+      "bytes": 43419407,
+      "sha256": "d53a0ba56b29c6b02ad24286d0f4a0343dc0c65df00ec2608c1ef6b0723120dd",
+      "fetched_at": "2026-12-10T05:27:39+00:00",
+      "obtained": "local_copy"
+    },
+    "m5133": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5133.zip",
+      "bytes": 56455991,
+      "sha256": "0c61e177fab1e43f4b26a7f5afa5e3a699771fd220b93bb8344ad57f89e40944",
+      "fetched_at": "2026-12-10T05:27:39+00:00",
+      "obtained": "local_copy"
+    },
+    "m5134": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5134.zip",
+      "bytes": 33845178,
+      "sha256": "c7c4e4c3222300af65a8ea8c90902f6052056710bf57d473d3086a719b27cc49",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5135": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5135.zip",
+      "bytes": 54806400,
+      "sha256": "d276d470e3a02b853ed0e01898b948482598f746b7bf903c4a42d9be2a5bdae1",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5136": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5136.zip",
+      "bytes": 23763488,
+      "sha256": "ef22797d91fa80bfb46412393d8c01fb7feee4bdcc0dde3d1d2b498733747ab2",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5137": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5137.zip",
+      "bytes": 1861533,
+      "sha256": "a03de9aadf6f85c7e3699cf0ffd228b733673ee49d3df9a3a68ef5197f9eda3b",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5138": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5138.zip",
+      "bytes": 1799566,
+      "sha256": "a0dc3401de350cee39382fd49ac3c43a7f98e762544cbb55f27afeaccb339de4",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5139": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5139.zip",
+      "bytes": 610228,
+      "sha256": "069bb8ba0e6429a8cbee897ac32b43a136ca30159d113d8d556d1b17d8593dce",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5229": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5229.zip",
+      "bytes": 40850,
+      "sha256": "6732dc07938a8426806952cbb4a9a925aa0ac3f3165e8664a98891b732a3b592",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5231": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5231.zip",
+      "bytes": 1335093,
+      "sha256": "9864be3cfe4bf621fdf376dad6f42386f89e79283bdac9feb7f91da1521a9832",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5232": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5232.zip",
+      "bytes": 23073114,
+      "sha256": "19609d2a9daa2a4e5e4d439cac47dcbab039b000c0cabcd90eb500cde3d79a96",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5233": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5233.zip",
+      "bytes": 37828637,
+      "sha256": "410da1d2e57b01db3982b5615e757be123c63121e08c833e9eb243ca47c1b6f9",
+      "fetched_at": "2026-12-10T05:27:40+00:00",
+      "obtained": "local_copy"
+    },
+    "m5234": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5234.zip",
+      "bytes": 54853703,
+      "sha256": "6f345806567d4ddd01ffb10fcdc2488ec956eb41ec136aa2026d849353e8ad62",
+      "fetched_at": "2026-12-10T05:27:41+00:00",
+      "obtained": "local_copy"
+    },
+    "m5235": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5235.zip",
+      "bytes": 71471504,
+      "sha256": "a9f780b14516eb433f5049ea75c7490d7cc5927984b4cf1753588b188a87cc04",
+      "fetched_at": "2026-12-10T05:27:41+00:00",
+      "obtained": "local_copy"
+    },
+    "m5236": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5236.zip",
+      "bytes": 64734438,
+      "sha256": "ed42c4178fbf4df244b733125d8b55815f35ff0b069270b320b49c6925f78586",
+      "fetched_at": "2026-12-10T05:27:42+00:00",
+      "obtained": "local_copy"
+    },
+    "m5237": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5237.zip",
+      "bytes": 57677924,
+      "sha256": "3bf17722d1ce5a7a7f07db09082d326b9f9ac5929c2d0d85d5ec812fc9857b5c",
+      "fetched_at": "2026-12-10T05:27:42+00:00",
+      "obtained": "local_copy"
+    },
+    "m5238": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5238.zip",
+      "bytes": 38855791,
+      "sha256": "ddac87a491581e22bcdc724ecad0b0007c499716fa4b72754f1ddcf6ce94774c",
+      "fetched_at": "2026-12-10T05:27:42+00:00",
+      "obtained": "local_copy"
+    },
+    "m5239": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5239.zip",
+      "bytes": 22850676,
+      "sha256": "ee983a85e10ced6efb6faae3d00272bee54eb2854e46f44ee200f632707f4840",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5240": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5240.zip",
+      "bytes": 5295529,
+      "sha256": "5337f0a6df3a93143ee6cd371a3e2f6b58cf977c788e19672c58b12fbb4be86d",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5332": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5332.zip",
+      "bytes": 4379544,
+      "sha256": "e2bd7ae5c44d8f64990d95fb58d1eae81edeab0428e85590f948375ff2d60f50",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5333": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5333.zip",
+      "bytes": 11551340,
+      "sha256": "4a770ef717dde71005c8dac6ef78ccbd58a03421c67df7bfaf4b8f28f85e1253",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5334": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5334.zip",
+      "bytes": 13060871,
+      "sha256": "a5a750ab93e491865b6c90c82101ad512dec9c3c734b94741b8326e805e6dc4e",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5335": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5335.zip",
+      "bytes": 12049902,
+      "sha256": "b58ddfad323c21c9504b4b23381d330af894f1ea50a9abd663db71150f1574a1",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5336": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5336.zip",
+      "bytes": 35672122,
+      "sha256": "6a3efd7ee9aedb83dda06afb4a2df2a24ce8a2859a3f37f7890444a92afd7359",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5337": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5337.zip",
+      "bytes": 35526453,
+      "sha256": "635c43212f51bff3a6a27ed5a21b2239d004dc1e80df4aaddfdd8da1043f2542",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5338": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5338.zip",
+      "bytes": 30719647,
+      "sha256": "ad5a4238339f5a83b2d255cfb40ea5b6827764783c9c8943cbe92e64c856f13c",
+      "fetched_at": "2026-12-10T05:27:43+00:00",
+      "obtained": "local_copy"
+    },
+    "m5339": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5339.zip",
+      "bytes": 95898876,
+      "sha256": "22e10d9c4e7e8f89c99c772236faf940404db48b824a859210df04b959fd1dee",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5340": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5340.zip",
+      "bytes": 53288219,
+      "sha256": "9b8018b86a267e9dfbdbf289b0cc0ed871200d3367d8c0d93b25ad1f3a9176a7",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5432": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5432.zip",
+      "bytes": 59642,
+      "sha256": "1b897bc157f435abf9eb8064603a468c3a75b495caebfe180f162ca82a944d53",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5433": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5433.zip",
+      "bytes": 1030265,
+      "sha256": "7a7a0b6e59095da9a77c7b945a9643a4e64279ac01e8edd891513ad10c447430",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5435": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5435.zip",
+      "bytes": 30108,
+      "sha256": "c29099ed3432f1886d6916ffddcfcbc5dfd87091bd9cd92a31a3a3535dba0a98",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5436": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5436.zip",
+      "bytes": 25636263,
+      "sha256": "4f68d6052800ed9022c488549e1b7cf409d5234f5afa31341931e695e6be93ea",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5437": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5437.zip",
+      "bytes": 28282629,
+      "sha256": "eb958f5499db905a11ef6ee617961e0021cbff05741744b08a95b5ac186fd08c",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5438": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5438.zip",
+      "bytes": 50003696,
+      "sha256": "459578ae71765c93513ea51899e3e296beff64790abeea4fbc8986fc9a00f1ad",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5439": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5439.zip",
+      "bytes": 74399148,
+      "sha256": "57b8849915784bb058b7e19ddc9b61c19936026f94587c9514bc302cd26eb72c",
+      "fetched_at": "2026-12-10T05:27:44+00:00",
+      "obtained": "local_copy"
+    },
+    "m5440": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5440.zip",
+      "bytes": 51185086,
+      "sha256": "7688c155d9f6ec355c1aac4e43f6dc8e28596bbbe46d386b6d687617561fe124",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5536": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5536.zip",
+      "bytes": 10547685,
+      "sha256": "c1edc5ac3acc400e4e4a0a29d219233b0c61900e6bc1c217ec72f9e4cd306509",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5537": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5537.zip",
+      "bytes": 13073298,
+      "sha256": "fdb8e959829a0b9d4c68c450abcd1086d7601dede9e7d855fd1685977ca17340",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5538": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5538.zip",
+      "bytes": 30594938,
+      "sha256": "cf4dfc8adc693a72526b78171b8fe37363637b9f332633a9a463bea10d05d73c",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5539": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5539.zip",
+      "bytes": 13535175,
+      "sha256": "06b71b76d6f2cc2fcdb1b67b3655083adbe8fc348e5a7761425bbdaf5f1d6864",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5540": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5540.zip",
+      "bytes": 34483370,
+      "sha256": "62c2e6f3233e74de1721995715b5874828157387366c837c1019bebfd7dec540",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5541": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5541.zip",
+      "bytes": 261112,
+      "sha256": "4f9a5c7e91152ddc1c971dcb06e444ca7a6e301c1b423e7554ffbbe4d42da0c2",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5636": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5636.zip",
+      "bytes": 575902,
+      "sha256": "0264628e8ab15e4a0395ac32807758c82f401c52161d5de839bfe0d8b06743c4",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5637": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5637.zip",
+      "bytes": 1714333,
+      "sha256": "b0421d790eed36ff646360d8796798ddf0fa8c127b18a6dd43f3f168ed27b64e",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5638": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5638.zip",
+      "bytes": 15933394,
+      "sha256": "8d4061562504ea62fd20dc812c8c4aec44a9ad42a49f22c2a12ecc5050b4cd37",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5639": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5639.zip",
+      "bytes": 22789751,
+      "sha256": "f083a3d842caa866ba6e1f3d6a4c0aa5e5465c3ba7e997bc6a1c258a2eba38cc",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5640": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5640.zip",
+      "bytes": 31510834,
+      "sha256": "1d5bc862da3ac69b87a3d6dacf0bf8ec51fe7f5783dbf86c41d8bbe6ab10539a",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5641": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5641.zip",
+      "bytes": 924036,
+      "sha256": "8e8f4abc8c9b209e2e0fe74cf338660716111d2f9bdd67b7b9ef425e0871f904",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5738": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5738.zip",
+      "bytes": 2368537,
+      "sha256": "d822a6fa61fdb9b3e4c6b80fa27c168304611d36db2b940890f713859a6dab13",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5739": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5739.zip",
+      "bytes": 6775246,
+      "sha256": "503a45f1a3dddb77e3826839a84003a0ff03762548e5af274e5ab56c9d896616",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5740": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5740.zip",
+      "bytes": 32132220,
+      "sha256": "ca82e1684dde7c98e6eb9227e149e175cf322ce04c7c3538f54f3a2a0c61dda1",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5741": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5741.zip",
+      "bytes": 9689704,
+      "sha256": "345e66de40a9983d7d9bed4b638e5244f3cba47c7588e47766fd3e1993a42830",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5839": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5839.zip",
+      "bytes": 4965488,
+      "sha256": "e97198e7d0efe1fed557ab184f3318c9906d7ba8067ba311667f481167dc115b",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5840": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5840.zip",
+      "bytes": 14869476,
+      "sha256": "68e8b42947e000de8ca47eb9d4760f0378cdf455369f5a041f9baec515823b76",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5841": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5841.zip",
+      "bytes": 24364783,
+      "sha256": "6e7642c1e1beb5d242cbb0ac388f093cd40c2ada60d5c50bb3e69b68c10fd4d9",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5939": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5939.zip",
+      "bytes": 1990733,
+      "sha256": "a092581673eaa38868dfbbae557b43ff05ab84af33121be8ec154a2b789a3a38",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5940": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5940.zip",
+      "bytes": 16712346,
+      "sha256": "1527ccdc5589922bcee0970aa8edcd07ea7959a0df5505a7b76230fd4888990a",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5941": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5941.zip",
+      "bytes": 21097988,
+      "sha256": "6c828be136a176569ddcf993e5572699d2f54b5dbdb40e6c16de61a514400907",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m5942": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m5942.zip",
+      "bytes": 336643,
+      "sha256": "7f120d4853b1a34a654b9ea563c04211d8b5440d407667de7b14a94da6dbd49e",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m6039": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6039.zip",
+      "bytes": 631320,
+      "sha256": "0d0b8da98ba32bb5db5e5b2d88ee315a3155e415f016629138f5d00817fef7b7",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m6040": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6040.zip",
+      "bytes": 17954879,
+      "sha256": "4ded052d76ad0d96c7e8565c82e64311ac51f43a12b8e76d8dda8ec723346358",
+      "fetched_at": "2026-12-10T05:27:45+00:00",
+      "obtained": "local_copy"
+    },
+    "m6041": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6041.zip",
+      "bytes": 18888240,
+      "sha256": "4ee8fb0086cca8e604da360c3f34c54bb5648bf6a867100cfd48e77e48838609",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6139": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6139.zip",
+      "bytes": 43303,
+      "sha256": "5f14bd382beda6fd69bab688877d48707fa3cfc1e7830eae2d99e25a08e88932",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6140": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6140.zip",
+      "bytes": 11097001,
+      "sha256": "d4de512794a454b2680473640d6956d00382d8de91c16ac6b32c37bca87d10a6",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6141": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6141.zip",
+      "bytes": 6610278,
+      "sha256": "4083c8da303ed7b38e1b5fac40663ac627ef79d1fff42a447b7ad4c8a2651713",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6239": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6239.zip",
+      "bytes": 17617,
+      "sha256": "f3d1fae9653f8b83ff2da5b5b79cae288a306077507cc074503fbcadfc64756f",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6240": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6240.zip",
+      "bytes": 5919858,
+      "sha256": "eaba5629a071fd49038cfc2627530cf9bb273933248e165fc055cbf6a16c8783",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6241": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6241.zip",
+      "bytes": 941428,
+      "sha256": "9fc5e5d3d5f153adcdfb33e6e5eedb1f86cba8003e640d3e9d0d789625bcf8a3",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6243": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6243.zip",
+      "bytes": 34949,
+      "sha256": "ead22f46797ce2d819ec47ca52ebf0b9b68bb79e569b880d46eed06b25fa8100",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6339": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6339.zip",
+      "bytes": 815688,
+      "sha256": "d1e26fd739400bd5c19f3505f3da713e7dd28255821fbd2f6f3804bc4655f216",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6340": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6340.zip",
+      "bytes": 4156492,
+      "sha256": "36307d6ce442db4f2dae800e06934c582e621e36a434c0cb9b9833a6dc76725f",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6341": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6341.zip",
+      "bytes": 3744420,
+      "sha256": "73759e718f934fce2bbfc0c0bec1c8bcc8f4b54b47e57aa360870e4bf537c0e7",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6342": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6342.zip",
+      "bytes": 3023781,
+      "sha256": "d2c3902cda09797597db7057672e532a919a50546f45409c384655110e028b38",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6343": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6343.zip",
+      "bytes": 1646746,
+      "sha256": "53a8b44e1a87774b9fe2ca6235977b880f010f63f0308e15824123d08faff0ef",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6439": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6439.zip",
+      "bytes": 14843,
+      "sha256": "682240cc0af5e84295b65a0679b4d7c9e6f021762f7eee406f354cf76bc1d8a5",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6440": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6440.zip",
+      "bytes": 4360372,
+      "sha256": "a759f532b777fe14ad2d45c260d904d20a9150afe47eace8feabf23f5c6a5731",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6441": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6441.zip",
+      "bytes": 20288317,
+      "sha256": "9fb7831a3eb1e43d882dbb76b2cdd484f53a6d3218e69d603eae547a53afb50d",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6442": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6442.zip",
+      "bytes": 4583623,
+      "sha256": "1d88c57a0d0980dfc1cbb261776402dfcdb2080667c465fcd647c8e122f2d38f",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6443": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6443.zip",
+      "bytes": 6250424,
+      "sha256": "9968ead607bb8bb554afcc698f43f059a2b5bdf2e8d558d909e5ab70649fd707",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6444": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6444.zip",
+      "bytes": 4324969,
+      "sha256": "d4d20478cc90cb8fa8a791066b50713a37d68b0721f4a27b51b140251223823a",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6445": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6445.zip",
+      "bytes": 630319,
+      "sha256": "617bc6ef26a192868107ce694c7cc4de46b7dbbef78a536ff04af5dc3494ca7f",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6540": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6540.zip",
+      "bytes": 35745,
+      "sha256": "b284515205a2cf16dd74550ddffdaefc93f418cf1e1339242566f722363eddd2",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6541": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6541.zip",
+      "bytes": 4301624,
+      "sha256": "42bb745c255d49f2a4bd353abcbb8cc67054da58ca52cc6d22e1819800b17ff7",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6542": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6542.zip",
+      "bytes": 10974650,
+      "sha256": "2e21dbb16b47221696739f8fa5e3e2078606fe98d2b826428a5d8fcf6bfc2c3b",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6543": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6543.zip",
+      "bytes": 5479058,
+      "sha256": "85e5691e0831f3d7c11f3c668eca84e298d5c2d4fa9703938c427336d9cac74a",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6544": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6544.zip",
+      "bytes": 4529576,
+      "sha256": "10cc57d19fbe57b984ba43c92569fc4e930f7d1a9323ba06cc29d063cc362cfb",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6545": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6545.zip",
+      "bytes": 661922,
+      "sha256": "396f8b71fd1a92401c03b6bd66fca83cec1a81babb2bcc306740ce485adab2ab",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6546": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6546.zip",
+      "bytes": 56295,
+      "sha256": "0cffcc5b4b6f5a1add25710c28a9de9de6afee8a1783876b8a528429f5777c7e",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6641": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6641.zip",
+      "bytes": 1279063,
+      "sha256": "6351c5b79b20948d12a3c169d22b5bfa7f29d1f82f7de0225bb8cd41e64bddbb",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6642": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6642.zip",
+      "bytes": 4290663,
+      "sha256": "6f46ee049706ecb8145d5d81e5b6a403183e2c8187de872e38cba4f65847b929",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6643": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6643.zip",
+      "bytes": 3496735,
+      "sha256": "c209a493dbc1f1599ebe1647f461f735168357ea1947d9af2ae04a8bbf8a2720",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6644": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6644.zip",
+      "bytes": 517308,
+      "sha256": "64797f88de375a7065cb728b04d4b6dd6db796a6e93e2600fbda8c992695c887",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6645": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6645.zip",
+      "bytes": 169425,
+      "sha256": "3b25c298d9eab94715f982b4dd3125f51ad31b5f083feaccfdde111b0e2fdca6",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6646": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6646.zip",
+      "bytes": 69401,
+      "sha256": "020a756588473ecc17c7c56cfb8251bb00937a3e8ac805418347234e9d576e7c",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6741": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6741.zip",
+      "bytes": 1115943,
+      "sha256": "93a5536f6d2ac3de68d158bbd651e0278edc6df8616ec73424414329fd66b5d5",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6742": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6742.zip",
+      "bytes": 2006463,
+      "sha256": "dd8d50566d334da3fd4b662ec107fbc2cc54857ca0f5651596ebf49e6078a31e",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6747": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6747.zip",
+      "bytes": 228039,
+      "sha256": "3e177faa3ba875d98e1966f1ed9201e3562dc7eada2836d75ff3a1eb1ecbd11a",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6748": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6748.zip",
+      "bytes": 109379,
+      "sha256": "ff4cf8862c6784ccd24af47aca881d1e8c55d5901f343345f4650b1000f8c44e",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6840": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6840.zip",
+      "bytes": 22032,
+      "sha256": "650c184c55bdc1fdf19b06b0f5fe703defe4ccd9d32b61ddabc4c2115f378f8e",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6841": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6841.zip",
+      "bytes": 579705,
+      "sha256": "a1b3285ae632169b6f30c78b92acd5ff6880c68d90689e62bba9b205352ede7a",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6842": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6842.zip",
+      "bytes": 49891,
+      "sha256": "2e749d449bac0f2c3f3ecfff0feefd6818de6117a008d12076e4658a626844e9",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    },
+    "m6848": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N13-2024.html",
+      "as_of": "2024年9月",
+      "raw_path": "data/raw/ksj_roads_n13_2024/m6848.zip",
+      "bytes": 21936,
+      "sha256": "67c94013a80cc17715f1c83b25ce4db70364682749a7877772a1d248c8ce71a6",
+      "fetched_at": "2026-12-10T05:27:46+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/ksj_roads_n13_2024.parquet",
+    "rows": 21415733,
+    "columns": [
+      "x1",
+      "y1",
+      "x2",
+      "y2",
+      "xm",
+      "ym",
+      "azimuth",
+      "km",
+      "road_class",
+      "width",
+      "toll"
+    ],
+    "converted_at": "2026-12-10T05:31:35+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "m3622": {
+        "rows": 800,
+        "kept": 719,
+        "km": 102.0
+      },
+      "m3623": {
+        "rows": 3287,
+        "kept": 3205,
+        "km": 473.7
+      },
+      "m3624": {
+        "rows": 22404,
+        "kept": 19526,
+        "km": 1828.3
+      },
+      "m3631": {
+        "rows": 19,
+        "kept": 0
+      },
+      "m3724": {
+        "rows": 620,
+        "kept": 608,
+        "km": 60.9
+      },
+      "m3725": {
+        "rows": 29300,
+        "kept": 27483,
+        "km": 2592.3
+      },
+      "m3741": {
+        "rows": 296,
+        "kept": 261,
+        "km": 62.9
+      },
+      "m3831": {
+        "rows": 1924,
+        "kept": 1872,
+        "km": 299.5
+      },
+      "m3926": {
+        "rows": 2602,
+        "kept": 2466,
+        "km": 373.5
+      },
+      "m3927": {
+        "rows": 151890,
+        "kept": 127650,
+        "km": 9248.5
+      },
+      "m3928": {
+        "rows": 9729,
+        "kept": 8769,
+        "km": 1092.1
+      },
+      "m3942": {
+        "rows": 323,
+        "kept": 268,
+        "km": 32.2
+      },
+      "m4027": {
+        "rows": 14149,
+        "kept": 13115,
+        "km": 1164.7
+      },
+      "m4028": {
+        "rows": 7997,
+        "kept": 7240,
+        "km": 1133.1
+      },
+      "m4042": {
+        "rows": 823,
+        "kept": 596,
+        "km": 64.0
+      },
+      "m4128": {
+        "rows": 14153,
+        "kept": 13826,
+        "km": 2118.1
+      },
+      "m4129": {
+        "rows": 3334,
+        "kept": 3223,
+        "km": 269.7
+      },
+      "m4229": {
+        "rows": 15910,
+        "kept": 15233,
+        "km": 2506.1
+      },
+      "m4230": {
+        "rows": 804,
+        "kept": 799,
+        "km": 115.0
+      },
+      "m4329": {
+        "rows": 105,
+        "kept": 100,
+        "km": 31.0
+      },
+      "m4429": {
+        "rows": 316,
+        "kept": 296,
+        "km": 139.9
+      },
+      "m4529": {
+        "rows": 2,
+        "kept": 1,
+        "km": 1.1
+      },
+      "m4530": {
+        "rows": 17547,
+        "kept": 16645,
+        "km": 2435.8
+      },
+      "m4531": {
+        "rows": 1985,
+        "kept": 1794,
+        "km": 243.1
+      },
+      "m4540": {
+        "rows": 3,
+        "kept": 0
+      },
+      "m4629": {
+        "rows": 85,
+        "kept": 73,
+        "km": 35.5
+      },
+      "m4630": {
+        "rows": 51767,
+        "kept": 48881,
+        "km": 5978.7
+      },
+      "m4631": {
+        "rows": 7810,
+        "kept": 7506,
+        "km": 1030.8
+      },
+      "m4728": {
+        "rows": 1,
+        "kept": 0
+      },
+      "m4729": {
+        "rows": 4141,
+        "kept": 4050,
+        "km": 483.4
+      },
+      "m4730": {
+        "rows": 358918,
+        "kept": 333232,
+        "km": 31495.6
+      },
+      "m4731": {
+        "rows": 169275,
+        "kept": 155847,
+        "km": 17093.0
+      },
+      "m4828": {
+        "rows": 3145,
+        "kept": 2943,
+        "km": 574.4
+      },
+      "m4829": {
+        "rows": 8727,
+        "kept": 6771,
+        "km": 609.8
+      },
+      "m4830": {
+        "rows": 205064,
+        "kept": 183057,
+        "km": 24400.2
+      },
+      "m4831": {
+        "rows": 106904,
+        "kept": 95660,
+        "km": 16381.9
+      },
+      "m4839": {
+        "rows": 211,
+        "kept": 180,
+        "km": 25.6
+      },
+      "m4928": {
+        "rows": 6923,
+        "kept": 6452,
+        "km": 1057.0
+      },
+      "m4929": {
+        "rows": 252268,
+        "kept": 212911,
+        "km": 18168.8
+      },
+      "m4930": {
+        "rows": 647021,
+        "kept": 597824,
+        "km": 53249.2
+      },
+      "m4931": {
+        "rows": 216826,
+        "kept": 192685,
+        "km": 25921.1
+      },
+      "m4932": {
+        "rows": 81790,
+        "kept": 69648,
+        "km": 9744.4
+      },
+      "m4933": {
+        "rows": 17650,
+        "kept": 16099,
+        "km": 2141.5
+      },
+      "m4934": {
+        "rows": 3367,
+        "kept": 2833,
+        "km": 235.9
+      },
+      "m4939": {
+        "rows": 6067,
+        "kept": 5263,
+        "km": 476.9
+      },
+      "m5029": {
+        "rows": 82542,
+        "kept": 77083,
+        "km": 6426.1
+      },
+      "m5030": {
+        "rows": 644575,
+        "kept": 570679,
+        "km": 43178.2
+      },
+      "m5031": {
+        "rows": 181875,
+        "kept": 160389,
+        "km": 15044.0
+      },
+      "m5032": {
+        "rows": 247325,
+        "kept": 217278,
+        "km": 22877.6
+      },
+      "m5033": {
+        "rows": 256864,
+        "kept": 230632,
+        "km": 23551.2
+      },
+      "m5034": {
+        "rows": 71110,
+        "kept": 63903,
+        "km": 8738.7
+      },
+      "m5035": {
+        "rows": 125541,
+        "kept": 109416,
+        "km": 11350.3
+      },
+      "m5036": {
+        "rows": 26132,
+        "kept": 21755,
+        "km": 1574.8
+      },
+      "m5039": {
+        "rows": 157,
+        "kept": 124,
+        "km": 32.1
+      },
+      "m5129": {
+        "rows": 6911,
+        "kept": 6100,
+        "km": 1584.4
+      },
+      "m5130": {
+        "rows": 32559,
+        "kept": 28634,
+        "km": 2407.6
+      },
+      "m5131": {
+        "rows": 260910,
+        "kept": 223891,
+        "km": 21050.7
+      },
+      "m5132": {
+        "rows": 427847,
+        "kept": 368284,
+        "km": 29118.6
+      },
+      "m5133": {
+        "rows": 661248,
+        "kept": 585661,
+        "km": 41218.7
+      },
+      "m5134": {
+        "rows": 415910,
+        "kept": 376560,
+        "km": 27001.5
+      },
+      "m5135": {
+        "rows": 789412,
+        "kept": 683888,
+        "km": 44194.8
+      },
+      "m5136": {
+        "rows": 248293,
+        "kept": 220151,
+        "km": 19828.1
+      },
+      "m5137": {
+        "rows": 30395,
+        "kept": 26994,
+        "km": 2414.8
+      },
+      "m5138": {
+        "rows": 21067,
+        "kept": 18500,
+        "km": 1444.4
+      },
+      "m5139": {
+        "rows": 5072,
+        "kept": 4174,
+        "km": 459.3
+      },
+      "m5229": {
+        "rows": 162,
+        "kept": 152,
+        "km": 47.6
+      },
+      "m5231": {
+        "rows": 14298,
+        "kept": 12379,
+        "km": 1135.3
+      },
+      "m5232": {
+        "rows": 155306,
+        "kept": 138434,
+        "km": 17649.0
+      },
+      "m5233": {
+        "rows": 255364,
+        "kept": 217963,
+        "km": 26122.4
+      },
+      "m5234": {
+        "rows": 571873,
+        "kept": 497672,
+        "km": 38469.2
+      },
+      "m5235": {
+        "rows": 1079844,
+        "kept": 922408,
+        "km": 60632.4
+      },
+      "m5236": {
+        "rows": 1035356,
+        "kept": 928189,
+        "km": 67836.2
+      },
+      "m5237": {
+        "rows": 796123,
+        "kept": 705906,
+        "km": 57120.6
+      },
+      "m5238": {
+        "rows": 475116,
+        "kept": 423469,
+        "km": 33527.8
+      },
+      "m5239": {
+        "rows": 252977,
+        "kept": 217777,
+        "km": 16056.2
+      },
+      "m5240": {
+        "rows": 53257,
+        "kept": 46479,
+        "km": 4336.3
+      },
+      "m5332": {
+        "rows": 55588,
+        "kept": 52172,
+        "km": 4383.9
+      },
+      "m5333": {
+        "rows": 156192,
+        "kept": 144335,
+        "km": 13107.4
+      },
+      "m5334": {
+        "rows": 139949,
+        "kept": 127318,
+        "km": 12158.8
+      },
+      "m5335": {
+        "rows": 132264,
+        "kept": 121882,
+        "km": 11312.1
+      },
+      "m5336": {
+        "rows": 470879,
+        "kept": 430690,
+        "km": 36292.1
+      },
+      "m5337": {
+        "rows": 330922,
+        "kept": 296780,
+        "km": 29446.1
+      },
+      "m5338": {
+        "rows": 310948,
+        "kept": 275432,
+        "km": 24602.3
+      },
+      "m5339": {
+        "rows": 1943251,
+        "kept": 1711282,
+        "km": 97042.2
+      },
+      "m5340": {
+        "rows": 771490,
+        "kept": 679882,
+        "km": 52934.5
+      },
+      "m5432": {
+        "rows": 169,
+        "kept": 149,
+        "km": 47.1
+      },
+      "m5433": {
+        "rows": 6634,
+        "kept": 6024,
+        "km": 1043.9
+      },
+      "m5435": {
+        "rows": 179,
+        "kept": 177,
+        "km": 29.2
+      },
+      "m5436": {
+        "rows": 371689,
+        "kept": 339971,
+        "km": 29047.4
+      },
+      "m5437": {
+        "rows": 251778,
+        "kept": 226535,
+        "km": 24727.2
+      },
+      "m5438": {
+        "rows": 494908,
+        "kept": 446083,
+        "km": 39957.3
+      },
+      "m5439": {
+        "rows": 1267863,
+        "kept": 1169410,
+        "km": 85548.3
+      },
+      "m5440": {
+        "rows": 613014,
+        "kept": 548636,
+        "km": 44695.3
+      },
+      "m5536": {
+        "rows": 130960,
+        "kept": 116270,
+        "km": 11721.4
+      },
+      "m5537": {
+        "rows": 200959,
+        "kept": 182158,
+        "km": 15456.5
+      },
+      "m5538": {
+        "rows": 298163,
+        "kept": 270438,
+        "km": 28855.6
+      },
+      "m5539": {
+        "rows": 126613,
+        "kept": 111384,
+        "km": 13839.3
+      },
+      "m5540": {
+        "rows": 348710,
+        "kept": 312912,
+        "km": 32649.4
+      },
+      "m5541": {
+        "rows": 2880,
+        "kept": 2212,
+        "km": 219.2
+      },
+      "m5636": {
+        "rows": 5378,
+        "kept": 4084,
+        "km": 555.1
+      },
+      "m5637": {
+        "rows": 14926,
+        "kept": 12984,
+        "km": 1855.7
+      },
+      "m5638": {
+        "rows": 243076,
+        "kept": 226713,
+        "km": 19714.4
+      },
+      "m5639": {
+        "rows": 310616,
+        "kept": 286687,
+        "km": 27234.5
+      },
+      "m5640": {
+        "rows": 355745,
+        "kept": 324781,
+        "km": 33474.3
+      },
+      "m5641": {
+        "rows": 12798,
+        "kept": 11408,
+        "km": 1123.3
+      },
+      "m5738": {
+        "rows": 17051,
+        "kept": 15426,
+        "km": 2216.8
+      },
+      "m5739": {
+        "rows": 68805,
+        "kept": 59445,
+        "km": 7378.2
+      },
+      "m5740": {
+        "rows": 397425,
+        "kept": 351481,
+        "km": 34923.3
+      },
+      "m5741": {
+        "rows": 119873,
+        "kept": 108333,
+        "km": 11134.2
+      },
+      "m5839": {
+        "rows": 76643,
+        "kept": 71996,
+        "km": 8869.2
+      },
+      "m5840": {
+        "rows": 121870,
+        "kept": 111757,
+        "km": 17248.3
+      },
+      "m5841": {
+        "rows": 240615,
+        "kept": 221163,
+        "km": 25228.4
+      },
+      "m5939": {
+        "rows": 20748,
+        "kept": 17162,
+        "km": 1822.9
+      },
+      "m5940": {
+        "rows": 176371,
+        "kept": 157013,
+        "km": 19929.3
+      },
+      "m5941": {
+        "rows": 215914,
+        "kept": 195128,
+        "km": 21832.7
+      },
+      "m5942": {
+        "rows": 1460,
+        "kept": 1340,
+        "km": 199.4
+      },
+      "m6039": {
+        "rows": 5595,
+        "kept": 4855,
+        "km": 936.7
+      },
+      "m6040": {
+        "rows": 166487,
+        "kept": 145822,
+        "km": 18607.7
+      },
+      "m6041": {
+        "rows": 171821,
+        "kept": 152753,
+        "km": 18714.2
+      },
+      "m6139": {
+        "rows": 256,
+        "kept": 251,
+        "km": 69.2
+      },
+      "m6140": {
+        "rows": 127447,
+        "kept": 115408,
+        "km": 14033.5
+      },
+      "m6141": {
+        "rows": 68280,
+        "kept": 57679,
+        "km": 7576.9
+      },
+      "m6239": {
+        "rows": 119,
+        "kept": 111,
+        "km": 26.5
+      },
+      "m6240": {
+        "rows": 59312,
+        "kept": 52845,
+        "km": 7495.3
+      },
+      "m6241": {
+        "rows": 5491,
+        "kept": 4773,
+        "km": 1108.9
+      },
+      "m6243": {
+        "rows": 173,
+        "kept": 160,
+        "km": 63.3
+      },
+      "m6339": {
+        "rows": 4784,
+        "kept": 4313,
+        "km": 1236.0
+      },
+      "m6340": {
+        "rows": 43116,
+        "kept": 37375,
+        "km": 5839.0
+      },
+      "m6341": {
+        "rows": 55815,
+        "kept": 44354,
+        "km": 4570.7
+      },
+      "m6342": {
+        "rows": 18414,
+        "kept": 15865,
+        "km": 4191.0
+      },
+      "m6343": {
+        "rows": 10192,
+        "kept": 9427,
+        "km": 3409.4
+      },
+      "m6439": {
+        "rows": 62,
+        "kept": 61,
+        "km": 19.0
+      },
+      "m6440": {
+        "rows": 34558,
+        "kept": 30161,
+        "km": 6004.3
+      },
+      "m6441": {
+        "rows": 311054,
+        "kept": 252006,
+        "km": 26047.0
+      },
+      "m6442": {
+        "rows": 26015,
+        "kept": 23945,
+        "km": 7457.5
+      },
+      "m6443": {
+        "rows": 68087,
+        "kept": 60361,
+        "km": 13196.8
+      },
+      "m6444": {
+        "rows": 44525,
+        "kept": 35968,
+        "km": 5809.9
+      },
+      "m6445": {
+        "rows": 5849,
+        "kept": 5206,
+        "km": 1397.3
+      },
+      "m6540": {
+        "rows": 153,
+        "kept": 116,
+        "km": 31.9
+      },
+      "m6541": {
+        "rows": 45823,
+        "kept": 40154,
+        "km": 7233.7
+      },
+      "m6542": {
+        "rows": 134112,
+        "kept": 118282,
+        "km": 16783.4
+      },
+      "m6543": {
+        "rows": 33540,
+        "kept": 29964,
+        "km": 8055.0
+      },
+      "m6544": {
+        "rows": 34209,
+        "kept": 31086,
+        "km": 9641.6
+      },
+      "m6545": {
+        "rows": 5784,
+        "kept": 5430,
+        "km": 1870.8
+      },
+      "m6546": {
+        "rows": 156,
+        "kept": 150,
+        "km": 116.0
+      },
+      "m6641": {
+        "rows": 7508,
+        "kept": 6930,
+        "km": 2219.9
+      },
+      "m6642": {
+        "rows": 28162,
+        "kept": 24910,
+        "km": 8307.6
+      },
+      "m6643": {
+        "rows": 20953,
+        "kept": 17797,
+        "km": 4240.3
+      },
+      "m6644": {
+        "rows": 5471,
+        "kept": 4907,
+        "km": 839.9
+      },
+      "m6645": {
+        "rows": 607,
+        "kept": 450,
+        "km": 216.3
+      },
+      "m6646": {
+        "rows": 93,
+        "kept": 79,
+        "km": 99.2
+      },
+      "m6741": {
+        "rows": 6736,
+        "kept": 6440,
+        "km": 2810.0
+      },
+      "m6742": {
+        "rows": 8510,
+        "kept": 7836,
+        "km": 3979.9
+      },
+      "m6747": {
+        "rows": 795,
+        "kept": 790,
+        "km": 479.8
+      },
+      "m6748": {
+        "rows": 220,
+        "kept": 219,
+        "km": 145.5
+      },
+      "m6840": {
+        "rows": 63,
+        "kept": 45,
+        "km": 16.0
+      },
+      "m6841": {
+        "rows": 6140,
+        "kept": 4694,
+        "km": 738.5
+      },
+      "m6842": {
+        "rows": 226,
+        "kept": 163,
+        "km": 86.8
+      },
+      "m6848": {
+        "rows": 25,
+        "kept": 25,
+        "km": 15.3
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "dataset": "iryo_joho_hospital",
+  "files": {
+    "y2025": {
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html",
+      "as_of": "2025年6月1日",
+      "raw_path": "data/raw/iryo_joho_hospital/y2025.zip",
+      "bytes": 752985,
+      "sha256": "bc1ee5f4614a3cd0d66b0ce1d736b857426feb511ca3163925bd7285ba8bffd1",
+      "fetched_at": "2026-12-10T05:27:21+00:00",
+      "obtained": "local_copy"
+    },
+    "y2026": {
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html",
+      "as_of": "2026年6月1日",
+      "raw_path": "data/raw/iryo_joho_hospital/y2026.zip",
+      "bytes": 761905,
+      "sha256": "b416472ec52a151455e1c91438e0dec5b471e19eafe70e3e2ee1bb22544efe87",
+      "fetched_at": "2026-12-10T05:27:21+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/iryo_joho_hospital.parquet",
+    "rows": 15302,
+    "columns": [
+      "source",
+      "iryo_id",
+      "name",
+      "code5",
+      "address",
+      "lat",
+      "lon"
+    ],
+    "converted_at": "2026-12-10T05:27:22+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "y2025": {
+        "rows": 7587,
+        "no_location": 0
+      },
+      "y2026": {
+        "rows": 7715,
+        "no_location": 0
+      }
+    }
+  }
+}

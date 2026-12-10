@@ -11,7 +11,7 @@
                                                      （--wide：値の種類を横に並べ、地域ごとに1行）
   chiiki-od profile [id ...]           地域プロファイル（指標を1枚に並べたもの）を site/profiles/ に作る
   chiiki-od small-area-map [--pref NN ...] [--gpkg D] [--png]  町丁字の地図を site/small_area/ に作る
-  chiiki-od transit-coverage [--pref NN ...]  駅・バス停の近くに住む割合を町丁字ごとに data/processed/ に作る
+  chiiki-od transit-coverage [--pref NN ...]  駅・バス停の近くに住む割合を町丁字ごと（2025年）とメッシュごと（2040年）に data/processed/ に作る
                                        （--gpkg：元の精度の GeoPackage を D に。geopandas が要る）
   chiiki-od catalog                    site/catalog.json を作る
 """
@@ -185,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
     sm.add_argument("--png", action="store_true", help="--gpkg のフォルダに確認用の画像も書く")
     sm.add_argument("--no-site", action="store_true", help="site/small_area/ を書かない（手元用だけ作る）")
     sm.set_defaults(func=_small_area_map)
-    tc = sub.add_parser("transit-coverage", help="駅800m・バス停300m の範囲に住む人の割合を、令和7年の町丁字ごとに data/processed/transit_coverage.parquet に作る")
+    tc = sub.add_parser("transit-coverage", help="駅800m・バス停300m の範囲に住む人の割合を、令和7年の町丁字ごと（transit_coverage.parquet）と500mメッシュ × 市区町村ごとの2040年（transit_coverage_2040.parquet）に data/processed/ に作る")
     tc.add_argument("--pref", nargs="*", help="都道府県コード（省略すると47都道府県。指定するとその都道府県だけ作り直す）")
     tc.set_defaults(func=_transit_coverage)
     sub.add_parser("catalog").set_defaults(

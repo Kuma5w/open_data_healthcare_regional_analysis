@@ -1,0 +1,833 @@
+{
+  "dataset": "ksj_mesh500_projection_r6",
+  "files": {
+    "p01": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_01_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p01.zip",
+      "bytes": 31541743,
+      "sha256": "655cc026c8e56ceda3daec1d1085bd1883818a26df5af50f3967446aa7d882d8",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p02": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_02_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p02.zip",
+      "bytes": 9651979,
+      "sha256": "aa7a07efdb6ee3b202e97b88abbc608dbfe8afacc2b63319d36d073e56c45d80",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p03": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_03_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p03.zip",
+      "bytes": 16406795,
+      "sha256": "2ca30e11eaf5328098c93af59a11ec2f55e73a727c3359f297a4667c628c0d59",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p04": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_04_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p04.zip",
+      "bytes": 14502520,
+      "sha256": "e46c0c41b39ce6bbce286218dc684cea47db647126febaffb1346f288fcd327e",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p05": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_05_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p05.zip",
+      "bytes": 10630662,
+      "sha256": "47bc20acb2c49eb8a7a64a0ac778ffa30aec665c74616bb9feece01ae3d45493",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p06": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_06_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p06.zip",
+      "bytes": 9379720,
+      "sha256": "0e948d8e80001a3768f4e99db8680c1e18eba7e551a45171b33dfec13e8c6a4b",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p07": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_07_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p07.zip",
+      "bytes": 18737539,
+      "sha256": "059de56e45bbc928a0835d0e112fcfa3339cfbbadc99278a2ae325e4f80b0ae0",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p08": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_08_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p08.zip",
+      "bytes": 21558745,
+      "sha256": "4e376fda268440218edfc6a7d6f2c6e731ddf4cd56ab2c24745873649509c4ff",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p09": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_09_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p09.zip",
+      "bytes": 15728957,
+      "sha256": "4868e904d02baa077e3402c68fe4d45578e9f79f4d633f03eae25574a5311b96",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p10": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_10_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p10.zip",
+      "bytes": 11254838,
+      "sha256": "663596987ba52d80363f3336ac8cf9dfc921b2765e0677b5c171b5a54b9142c4",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p11": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_11_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p11.zip",
+      "bytes": 15256255,
+      "sha256": "064e62f0779156886799e422cee857a8f42c1f20ea77e3de8641641da1730ce2",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p12": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_12_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p12.zip",
+      "bytes": 20050418,
+      "sha256": "7e959135788bcbf6beb0663166fed0f0dd330d032cac5e8ea99b69214828eb9e",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p13": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_13_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p13.zip",
+      "bytes": 8588212,
+      "sha256": "92ff9fef1efa9c669da59ff6c4ae4b0e4aa2a53c9cd711d3d253e8bbc1ebf230",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p14": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_14_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p14.zip",
+      "bytes": 9741362,
+      "sha256": "8174b5dfc877be9bbbd0124ee6a8e8624b13cdd91779d11bc5874c691b810a69",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p15": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_15_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p15.zip",
+      "bytes": 16108383,
+      "sha256": "024d06d36375e3fb30e0700f8f4b0286bc790c03b97cb439b7f2494135cb5213",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p16": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_16_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p16.zip",
+      "bytes": 7170898,
+      "sha256": "cac852f5156dc95b5d1238620889707b76f26898e0b39f8755f16dd789f27e8b",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p17": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_17_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p17.zip",
+      "bytes": 6272617,
+      "sha256": "21fb4d283fbe542db82c2b389e5198012ece6baf7f7552cc424869084c4ab308",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p18": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_18_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p18.zip",
+      "bytes": 5640980,
+      "sha256": "ffeafd16c2b902e3a55b5cef7d77efc12ebd9443b59c8d99fff94c55f499735c",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p19": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_19_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p19.zip",
+      "bytes": 5525690,
+      "sha256": "73451d9aae47df5c3e6679aea0b2f056318c589d2e66f4d0eddf789299ab2757",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p20": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_20_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p20.zip",
+      "bytes": 16374515,
+      "sha256": "eb39440fa8d6a883d3a32b885b9380c025101be4b91763f1e9da4c2d4757bd4e",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p21": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_21_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p21.zip",
+      "bytes": 12873248,
+      "sha256": "bdc9a3f105c13d9b8341455ae3f596cfc853a977e23dcb2c994936e884c4d9eb",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p22": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_22_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p22.zip",
+      "bytes": 15019974,
+      "sha256": "fc4a36da94f19c22b200840ee58a0dcb75f4ef5b8086298fd18054edcd754103",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p23": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_23_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p23.zip",
+      "bytes": 17322698,
+      "sha256": "0f5ead3e85ddeedc989ccc45fee35a8a33110b294f8a573387a126ecf79f5a7f",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p24": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_24_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p24.zip",
+      "bytes": 10600025,
+      "sha256": "279df84e99eac56b822e209c0ddd7b14aa68b433dc4b9aa7bd464616729ff594",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p25": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_25_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p25.zip",
+      "bytes": 6791603,
+      "sha256": "b41580038c9f4bb0a45764cd58683d110e1a00feecc324ef2942978a58f98c84",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p26": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_26_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p26.zip",
+      "bytes": 7449745,
+      "sha256": "cf5ab561ca97917d93578e85df1ec1d11e00ba3cdb3e588405331c2510b326d6",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p27": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_27_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p27.zip",
+      "bytes": 7904088,
+      "sha256": "639880695be24be07cd6b1715c38fcbaaf62a5f556a94a7e241feadee62bcdc5",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p28": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_28_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p28.zip",
+      "bytes": 17624333,
+      "sha256": "6e9bd70fe0e3702ecc74b5f7f790a49de9eea041fb96df7e4557355d74ad424d",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p29": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_29_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p29.zip",
+      "bytes": 5035157,
+      "sha256": "8b19ff7e93ccf8edc622aac6b916f6af270fa887cb8cc3103ddcb26974c2021b",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p30": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_30_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p30.zip",
+      "bytes": 6000178,
+      "sha256": "738080eb445fa63a402b0ef1d74eae207cb2c0d0f1cfbc99138873b74ec8d441",
+      "fetched_at": "2026-12-09T23:23:11+00:00",
+      "obtained": "local_copy"
+    },
+    "p31": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_31_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p31.zip",
+      "bytes": 4713440,
+      "sha256": "5431f973b519deba6c07259e1aaf56e582c86bc5db5c5f0b2d18efe2e74c0ff6",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p32": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_32_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p32.zip",
+      "bytes": 8960314,
+      "sha256": "8b9589e77dfbd95f95e0cafcd5356c90203050abc3ea9fe463f8f0c1447817eb",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p33": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_33_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p33.zip",
+      "bytes": 13798399,
+      "sha256": "6d098f0ad54a5070bc9cc8881da0583e12dfc740beb76672ad99fc3099c63197",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p34": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_34_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p34.zip",
+      "bytes": 14337707,
+      "sha256": "4e81c27af8c5c5908997988a05320782f54a28d96fb6fb608f8df4844a1e50c3",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p35": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_35_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p35.zip",
+      "bytes": 9593176,
+      "sha256": "143e7da45c3f0b35023cde19e61c7998dd2d5e12ed2e7edcea0ce078885f192e",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p36": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_36_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p36.zip",
+      "bytes": 5453391,
+      "sha256": "8f5347c9737c0a3b1d29432d6d66f1c74790b12fc5ee124c586da2a0ea77d387",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p37": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_37_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p37.zip",
+      "bytes": 5827053,
+      "sha256": "cde1e8ff4d88371cac27fcaf6c14845e4804e080e2addc601a274144278108fd",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p38": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_38_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p38.zip",
+      "bytes": 8200109,
+      "sha256": "0fcf01ad1fbf514926f3604c738078e70ff5aa6a532fee14c817da877eb0583b",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p39": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_39_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p39.zip",
+      "bytes": 6326269,
+      "sha256": "8479389d4f6ad1f781fbe0192d5aadf791a18d90d80b0505d53933b33d81ddc3",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p40": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_40_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p40.zip",
+      "bytes": 15417507,
+      "sha256": "20803b4a926ea15780f0832fbd2c5e247605e052204729c726680621170c5799",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p41": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_41_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p41.zip",
+      "bytes": 6648009,
+      "sha256": "9387f049eab5327df58777c7967f0a4ea25e708e2aa7e9db340f75def503858c",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p42": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_42_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p42.zip",
+      "bytes": 9753025,
+      "sha256": "cf377475853eb6ef769d71326e36630120d3e969fa1c4f19b5d70c8f1a41fa16",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p43": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_43_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p43.zip",
+      "bytes": 12932398,
+      "sha256": "b0f401df8824fca7246c6065bad40447355a8cdc76c12f3949a9b8b0f133ebf6",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p44": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_44_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p44.zip",
+      "bytes": 9593248,
+      "sha256": "ef5a17c8e23e0e543a37a3ddea3a705fdae4111cec0e78f76da6e1634322d390",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p45": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_45_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p45.zip",
+      "bytes": 9024325,
+      "sha256": "2edec9f45f3bbdd7c48ab90dfbd915a10bbf82a6b803fa521e4f4d5af78ec9f7",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p46": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_46_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p46.zip",
+      "bytes": 14637688,
+      "sha256": "ff5dbc092dc6cde5bb6d81b03043445426da0a88109ff1e8a44da9bcda641d15",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    },
+    "p47": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/m500r6/m500r6-24/500m_mesh_2024_47_GEOJSON.zip",
+      "as_of": "2020年（令和2年国勢調査）基準、2025〜2070年の5年ごと（2024年度作成）",
+      "raw_path": "data/raw/ksj_mesh500_projection_r6/p47.zip",
+      "bytes": 4417279,
+      "sha256": "7e44dd53ddf09cd7771f11f217d639b768196747365ebc251511ad6ccfb0e76a",
+      "fetched_at": "2026-12-09T23:23:12+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/ksj_mesh500_projection_r6.parquet",
+    "rows": 466792,
+    "columns": [
+      "pref_code",
+      "mesh_id",
+      "shicode",
+      "pop_2020",
+      "pop_2025",
+      "own_2025",
+      "pop65_2025",
+      "pop75_2025",
+      "hitoku_2025",
+      "gassan_2025",
+      "pop_2030",
+      "own_2030",
+      "pop65_2030",
+      "pop75_2030",
+      "hitoku_2030",
+      "gassan_2030",
+      "pop_2035",
+      "own_2035",
+      "pop65_2035",
+      "pop75_2035",
+      "hitoku_2035",
+      "gassan_2035",
+      "pop_2040",
+      "own_2040",
+      "pop65_2040",
+      "pop75_2040",
+      "hitoku_2040",
+      "gassan_2040",
+      "pop_2045",
+      "own_2045",
+      "pop65_2045",
+      "pop75_2045",
+      "hitoku_2045",
+      "gassan_2045",
+      "pop_2050",
+      "own_2050",
+      "pop65_2050",
+      "pop75_2050",
+      "hitoku_2050",
+      "gassan_2050",
+      "pop_2055",
+      "own_2055",
+      "pop65_2055",
+      "pop75_2055",
+      "hitoku_2055",
+      "gassan_2055",
+      "pop_2060",
+      "own_2060",
+      "pop65_2060",
+      "pop75_2060",
+      "hitoku_2060",
+      "gassan_2060",
+      "pop_2065",
+      "own_2065",
+      "pop65_2065",
+      "pop75_2065",
+      "hitoku_2065",
+      "gassan_2065",
+      "pop_2070",
+      "own_2070",
+      "pop65_2070",
+      "pop75_2070",
+      "hitoku_2070",
+      "gassan_2070",
+      "geometry"
+    ],
+    "converted_at": "2026-12-09T23:27:48+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "p01": {
+        "rows": 40544,
+        "pop_2020": 5224614.0,
+        "pop_2040": 4319217.0,
+        "multi_municipality": 262,
+        "hitoku_2040": 7733
+      },
+      "p02": {
+        "rows": 8432,
+        "pop_2020": 1237984.0,
+        "pop_2040": 914275.0,
+        "multi_municipality": 125,
+        "hitoku_2040": 769
+      },
+      "p03": {
+        "rows": 16684,
+        "pop_2020": 1210534.0,
+        "pop_2040": 923684.0,
+        "multi_municipality": 115,
+        "hitoku_2040": 2104
+      },
+      "p04": {
+        "rows": 12793,
+        "pop_2020": 2301996.0,
+        "pop_2040": 2014339.0,
+        "multi_municipality": 266,
+        "hitoku_2040": 1202
+      },
+      "p05": {
+        "rows": 9736,
+        "pop_2020": 959502.0,
+        "pop_2040": 686200.0,
+        "multi_municipality": 73,
+        "hitoku_2040": 891
+      },
+      "p06": {
+        "rows": 7947,
+        "pop_2020": 1068027.0,
+        "pop_2040": 827776.0,
+        "multi_municipality": 100,
+        "hitoku_2040": 646
+      },
+      "p07": {
+        "rows": 17612,
+        "pop_2020": 1833152.0,
+        "pop_2040": 1449067.0,
+        "multi_municipality": 244,
+        "hitoku_2040": 2021
+      },
+      "p08": {
+        "rows": 16500,
+        "pop_2020": 2867009.0,
+        "pop_2040": 2473182.0,
+        "multi_municipality": 507,
+        "hitoku_2040": 852
+      },
+      "p09": {
+        "rows": 12750,
+        "pop_2020": 1933146.0,
+        "pop_2040": 1658322.0,
+        "multi_municipality": 277,
+        "hitoku_2040": 871
+      },
+      "p10": {
+        "rows": 8878,
+        "pop_2020": 1939110.0,
+        "pop_2040": 1672913.0,
+        "multi_municipality": 291,
+        "hitoku_2040": 549
+      },
+      "p11": {
+        "rows": 10456,
+        "pop_2020": 7344765.0,
+        "pop_2040": 6952930.0,
+        "multi_municipality": 815,
+        "hitoku_2040": 309
+      },
+      "p12": {
+        "rows": 15078,
+        "pop_2020": 6284480.0,
+        "pop_2040": 5955795.0,
+        "multi_municipality": 761,
+        "hitoku_2040": 751
+      },
+      "p13": {
+        "rows": 5447,
+        "pop_2020": 14047594.0,
+        "pop_2040": 14507419.0,
+        "multi_municipality": 492,
+        "hitoku_2040": 123
+      },
+      "p14": {
+        "rows": 6247,
+        "pop_2020": 9237337.0,
+        "pop_2040": 8869022.0,
+        "multi_municipality": 514,
+        "hitoku_2040": 132
+      },
+      "p15": {
+        "rows": 13222,
+        "pop_2020": 2201272.0,
+        "pop_2040": 1750660.0,
+        "multi_municipality": 157,
+        "hitoku_2040": 977
+      },
+      "p16": {
+        "rows": 5475,
+        "pop_2020": 1034814.0,
+        "pop_2040": 851912.0,
+        "multi_municipality": 138,
+        "hitoku_2040": 255
+      },
+      "p17": {
+        "rows": 5506,
+        "pop_2020": 1132526.0,
+        "pop_2040": 978926.0,
+        "multi_municipality": 69,
+        "hitoku_2040": 537
+      },
+      "p18": {
+        "rows": 4379,
+        "pop_2020": 766863.0,
+        "pop_2040": 639182.0,
+        "multi_municipality": 38,
+        "hitoku_2040": 258
+      },
+      "p19": {
+        "rows": 4569,
+        "pop_2020": 809974.0,
+        "pop_2040": 681111.0,
+        "multi_municipality": 124,
+        "hitoku_2040": 347
+      },
+      "p20": {
+        "rows": 13747,
+        "pop_2020": 2048011.0,
+        "pop_2040": 1743383.0,
+        "multi_municipality": 245,
+        "hitoku_2040": 1240
+      },
+      "p21": {
+        "rows": 10577,
+        "pop_2020": 1978742.0,
+        "pop_2040": 1645767.0,
+        "multi_municipality": 277,
+        "hitoku_2040": 802
+      },
+      "p22": {
+        "rows": 11635,
+        "pop_2020": 3633202.0,
+        "pop_2040": 3115777.0,
+        "multi_municipality": 340,
+        "hitoku_2040": 781
+      },
+      "p23": {
+        "rows": 12329,
+        "pop_2020": 7542415.0,
+        "pop_2040": 7049961.0,
+        "multi_municipality": 719,
+        "hitoku_2040": 592
+      },
+      "p24": {
+        "rows": 8384,
+        "pop_2020": 1770254.0,
+        "pop_2040": 1495820.0,
+        "multi_municipality": 158,
+        "hitoku_2040": 613
+      },
+      "p25": {
+        "rows": 5008,
+        "pop_2020": 1413610.0,
+        "pop_2040": 1309383.0,
+        "multi_municipality": 110,
+        "hitoku_2040": 244
+      },
+      "p26": {
+        "rows": 6320,
+        "pop_2020": 2578087.0,
+        "pop_2040": 2267021.0,
+        "multi_municipality": 161,
+        "hitoku_2040": 613
+      },
+      "p27": {
+        "rows": 5079,
+        "pop_2020": 8837685.0,
+        "pop_2040": 7874440.0,
+        "multi_municipality": 550,
+        "hitoku_2040": 125
+      },
+      "p28": {
+        "rows": 13847,
+        "pop_2020": 5465002.0,
+        "pop_2040": 4767373.0,
+        "multi_municipality": 282,
+        "hitoku_2040": 926
+      },
+      "p29": {
+        "rows": 4326,
+        "pop_2020": 1324473.0,
+        "pop_2040": 1083005.0,
+        "multi_municipality": 198,
+        "hitoku_2040": 447
+      },
+      "p30": {
+        "rows": 5477,
+        "pop_2020": 922584.0,
+        "pop_2040": 728026.0,
+        "multi_municipality": 91,
+        "hitoku_2040": 613
+      },
+      "p31": {
+        "rows": 4083,
+        "pop_2020": 553407.0,
+        "pop_2040": 454497.0,
+        "multi_municipality": 28,
+        "hitoku_2040": 357
+      },
+      "p32": {
+        "rows": 9644,
+        "pop_2020": 671126.0,
+        "pop_2040": 553085.0,
+        "multi_municipality": 23,
+        "hitoku_2040": 1526
+      },
+      "p33": {
+        "rows": 12605,
+        "pop_2020": 1888432.0,
+        "pop_2040": 1646360.0,
+        "multi_municipality": 209,
+        "hitoku_2040": 1518
+      },
+      "p34": {
+        "rows": 13972,
+        "pop_2020": 2799702.0,
+        "pop_2040": 2427975.0,
+        "multi_municipality": 160,
+        "hitoku_2040": 1943
+      },
+      "p35": {
+        "rows": 9630,
+        "pop_2020": 1342059.0,
+        "pop_2040": 1059424.0,
+        "multi_municipality": 50,
+        "hitoku_2040": 1352
+      },
+      "p36": {
+        "rows": 5455,
+        "pop_2020": 719559.0,
+        "pop_2040": 560529.0,
+        "multi_municipality": 88,
+        "hitoku_2040": 824
+      },
+      "p37": {
+        "rows": 4673,
+        "pop_2020": 950244.0,
+        "pop_2040": 800036.0,
+        "multi_municipality": 103,
+        "hitoku_2040": 361
+      },
+      "p38": {
+        "rows": 7857,
+        "pop_2020": 1334841.0,
+        "pop_2040": 1073827.0,
+        "multi_municipality": 44,
+        "hitoku_2040": 1002
+      },
+      "p39": {
+        "rows": 6969,
+        "pop_2020": 691527.0,
+        "pop_2040": 527967.0,
+        "multi_municipality": 58,
+        "hitoku_2040": 1102
+      },
+      "p40": {
+        "rows": 11336,
+        "pop_2020": 5135214.0,
+        "pop_2040": 4762029.0,
+        "multi_municipality": 512,
+        "hitoku_2040": 616
+      },
+      "p41": {
+        "rows": 5225,
+        "pop_2020": 811442.0,
+        "pop_2040": 687798.0,
+        "multi_municipality": 93,
+        "hitoku_2040": 341
+      },
+      "p42": {
+        "rows": 8630,
+        "pop_2020": 1312317.0,
+        "pop_2040": 1012372.0,
+        "multi_municipality": 60,
+        "hitoku_2040": 899
+      },
+      "p43": {
+        "rows": 11524,
+        "pop_2020": 1738301.0,
+        "pop_2040": 1492907.0,
+        "multi_municipality": 287,
+        "hitoku_2040": 1249
+      },
+      "p44": {
+        "rows": 9774,
+        "pop_2020": 1123852.0,
+        "pop_2040": 936394.0,
+        "multi_municipality": 54,
+        "hitoku_2040": 1441
+      },
+      "p45": {
+        "rows": 8564,
+        "pop_2020": 1069576.0,
+        "pop_2040": 888718.0,
+        "multi_municipality": 117,
+        "hitoku_2040": 1014
+      },
+      "p46": {
+        "rows": 14434,
+        "pop_2020": 1588256.0,
+        "pop_2040": 1309427.0,
+        "multi_municipality": 137,
+        "hitoku_2040": 2090
+      },
+      "p47": {
+        "rows": 3433,
+        "pop_2020": 1467480.0,
+        "pop_2040": 1438171.0,
+        "multi_municipality": 114,
+        "hitoku_2040": 254
+      }
+    }
+  }
+}

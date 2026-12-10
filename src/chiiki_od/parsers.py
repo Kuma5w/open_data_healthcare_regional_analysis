@@ -105,6 +105,13 @@ def parse_census_basic_unit(ds: dict):
     return parse_basic_unit_dataset(ds)
 
 
+def parse_ksj_mesh500(ds: dict):
+    """国土数値情報 500mメッシュ別将来推計人口（都道府県ごとの GeoJSON の ZIP）。詳細は chiiki_od.transit。"""
+    from .transit import parse_mesh500_dataset
+
+    return parse_mesh500_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -120,4 +127,5 @@ PARSERS = {
     "ksj_rail": parse_ksj_rail,
     "ksj_bus": parse_ksj_bus,
     "census_basic_unit": parse_census_basic_unit,
+    "ksj_mesh500": parse_ksj_mesh500,
 }

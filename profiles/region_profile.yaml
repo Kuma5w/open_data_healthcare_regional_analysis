@@ -1,5 +1,5 @@
 id: region_profile
-version: 0.4.0
+version: 0.5.0
 status: draft
 name: 地域プロファイル（地域診断の1枚）
 short_description: >
@@ -293,13 +293,35 @@ blocks:
         unit: ％
         digits: 1
         note: 町丁字の中では、65歳以上も総数と同じ割合で範囲に住むとみなした
+      - key: near_transit_2040
+        source: near_transit_pop_share_2040
+        measure: near_transit_2040_pct
+        note: いまの駅・バス停が2040年も残るとしたときの値。2040年の人口は500mメッシュ別将来推計人口（社人研の推計に合わせたもの）。人口が減っても路線や運行本数が保たれるとは限らない
+      - key: near_transit_65plus_2040
+        label: 2040年に駅800m・バス停300m の範囲に住む人の割合（65歳以上）
+        ratio:
+          numerator: near_transit_pop_share_2040.pop65_near_transit_2040
+          denominator: near_transit_pop_share_2040.pop65_2040
+          scale: 100
+        unit: ％
+        digits: 1
+        note: メッシュの中では、65歳以上も総数と同じ割合で範囲に住むとみなした
+      - key: near_transit_75plus_2040
+        label: 2040年に駅800m・バス停300m の範囲に住む人の割合（75歳以上）
+        ratio:
+          numerator: near_transit_pop_share_2040.pop75_near_transit_2040
+          denominator: near_transit_pop_share_2040.pop75_2040
+          scale: 100
+        unit: ％
+        digits: 1
+        note: メッシュの中では、75歳以上も総数と同じ割合で範囲に住むとみなした
     planned:
       - name: 急性期の病院まで自動車で30分・60分以内に住む人口の割合（総人口・65歳以上）
-        needs: 道路網（OpenStreetMap など）と病院の位置、500mメッシュの人口（未登録）
+        needs: 道路網（OpenStreetMap など）と病院の位置（500mメッシュの人口は登録済み）
       - name: 駅・バス停の近くに住む人口の割合の、運行本数を考えた版（1日30本以上など）
         needs: GTFS-JP（バス事業者が公開する時刻表データ。全事業者ではない、未登録）
-      - name: 2040年の人口で見た、病院まで自動車で届く人と駅・バス停の近くに住む人の割合
-        needs: 国土数値情報 500mメッシュ別将来推計人口（令和6年推計、未登録）
+      - name: 2040年の人口で見た、病院まで自動車で届く人の割合
+        needs: 道路網（OpenStreetMap など）と病院の位置（500mメッシュ別将来推計人口は登録済み）
       - name: 通勤・通学に自家用車を使う人の割合（車への依存の目安）
         needs: 令和2年国勢調査（未登録。令和7年は調査していない項目）
 

@@ -46,6 +46,7 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 | `census_r2_basic_unit_boundary` | e-Stat（統計地理情報システム、境界データ。令和2年国勢調査 小地域（基本単位区）） | 市区町村ごとの `B002005212020DDSWCxxxxx-JGD2011.zip`（都道府県コードのフォルダ 01〜47 に分けて置く。[docs/datasets/transit_access.md](datasets/transit_access.md)） |
 | `ksj_rail_stations_n02_2025` | 国土数値情報 鉄道データ（ダウンロードには利用約款への同意が要る） | `N02-25_GML.zip` を展開したフォルダ（`UTF-8/N02-25_Station.geojson` を使う。形式 geojson） |
 | `ksj_bus_stops_p11_2022` | 国土数値情報 バス停留所データ | 都道府県ごとの `P11-22_NN_GML.zip`（1つのフォルダに置く） |
+| `ksj_mesh500_projection_r6` | 国土数値情報 500mメッシュ別将来推計人口データ（R6国政局推計） | 都道府県ごとの `500m_mesh_2024_NN_GEOJSON.zip`（1つのフォルダに置く。全国1ファイルは使わない。[docs/datasets/transit_access.md](datasets/transit_access.md)） |
 | `ipss_projection_r5` | 国立社会保障・人口問題研究所（地域別将来推計人口 令和5年推計） | `suikei_kekka.xlsx`（全都道府県・市区町村一括の推計結果） |
 
 ほかのデータセットは、`chiiki-od fetch <id>` で公表元から取得できます。公表元が URL を変えたときは、定義の `url` を直します。

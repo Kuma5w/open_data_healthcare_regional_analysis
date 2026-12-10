@@ -4,7 +4,7 @@
 意図・分母を選んだ理由・注意点はカードに書く。このファイルには計算だけを書く。
 
 町丁字（令和7年の地区）ごとの「範囲に住む割合」は chiiki-od transit-coverage が作る
-data/processed/transit_coverage.parquet（chiiki_od.transit の説明を参照）。ここでは、地区ごとに
+data/processed/transit_coverage.parquet（chiiki_od.transit の説明を参照。基本単位区の人口を500mメッシュの2020年の人口に合わせて使う）。ここでは、地区ごとに
 割合 × 令和7年の人口（総数・65歳以上）を範囲に住む人口として、市区町村（政令市は区）ごとに足し、
 市区町村・二次医療圏・構想区域・都道府県へまとめる（chiiki_od.areas の共通処理）。
 

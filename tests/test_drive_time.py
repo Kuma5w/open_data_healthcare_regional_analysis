@@ -10,7 +10,7 @@ gpd = pytest.importorskip("geopandas")
 shapely = pytest.importorskip("shapely")
 pytest.importorskip("scipy")
 
-from chiiki_od import drive_time, transit  # noqa: E402
+from chiiki_od import drive_time, paths, transit  # noqa: E402
 
 KX, KY = (float(v[0]) for v in drive_time._km_per_degree(np.array([32.8])))
 LON, LAT = 130.7, 32.8
@@ -236,3 +236,44 @@ def test_conditions_on_card(card_id):
     k = out["conditions"]
     assert "r5r" in k["title"] and len(k["limits"]) >= 5
     assert {"車の速さ", "道路", "人口"} <= {r["item"] for r in k["rows"]} and all(r["this"] and r["other"] for r in k["rows"])
+
+
+# ---- 病院の位置の表 -----------------------------------------------------------------------------------------
+
+def _locations_script():
+    import importlib.util
+
+    path = paths.ROOT / "scripts" / "make_hospital_locations.py"
+    spec = importlib.util.spec_from_file_location("make_hospital_locations", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_old_datum_to_jgd():
+    # 日本経緯度原点：旧測地系 35°39′17.5148″・139°44′40.5020″ → 世界測地系 35°39′29.1572″・139°44′28.8759″
+    lat, lon = _locations_script().to_jgd(35 + 39 / 60 + 17.5148 / 3600, 139 + 44 / 60 + 40.5020 / 3600)
+    assert abs(lat - (35 + 39 / 60 + 29.1572 / 3600)) < 1e-4  # 約10m
+    assert abs(lon - (139 + 44 / 60 + 28.8759 / 3600)) < 1e-4
+
+
+def test_whole_seconds():
+    m = _locations_script()
+    assert m.whole_seconds(pd.Series([36.286111, 139.8575, 36.092565])).tolist() == [True, True, False]
+
+
+def test_address_key():
+    key = _locations_script().address_key
+    assert key("北海道函館市港町１丁目１０番１号", "函館市") == key("函館市港町一丁目１０番１号", "函館市") == "港町1-10-1"
+    assert key("鳥取県米子市西町３６番地の１", "米子市") == key("米子市西町３６－１", "米子市")
+
+
+def test_location_table_uses_checked_points():
+    read = lambda name: pd.read_csv(paths.REFERENCE / name, dtype={"od_facility_code": str}).set_index("od_facility_code")  # noqa: E731
+    loc, points, moves = read("acute_hospital_locations.csv"), read("hospital_address_points.csv"), read("hospital_moves_after_202507.csv")
+    assert loc.index.is_unique and points.index.is_unique and moves.index.is_unique
+    assert set(points.index) <= set(loc.index) and set(moves.index) <= set(loc.index)
+    assert (loc.loc[points.index, ["lat", "lon"]].to_numpy() == points[["lat", "lon"]].to_numpy()).all()
+    assert set(loc.index[loc["source"] == "国土地理院の住所検索"]) == set(points.index)
+    assert loc.loc[moves.index, "note"].str.contains("位置は移る前").all()  # 移転・統合した病院は、移る前の場所
+    assert loc["lat"].between(24, 46).all() and loc["lon"].between(122, 146).all()

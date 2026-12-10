@@ -65,6 +65,10 @@ ul.c{margin:6px 0;padding-left:1.2em}ul.c li{margin:4px 0}
 .cols{max-height:420px;overflow:auto;border:1px solid var(--line)}
 .cols table{margin:0;font-size:14px}
 .note{font-size:14px;color:var(--mut)}
+/* 免責事項：上の帯（どのページにも出す短い文）と、ページの下の欄。全文は「このサイトについて」（#disclaimer） */
+.notice{margin:14px 0 0;padding:8px 14px;border-left:4px solid var(--ink);background:var(--pl);font-size:14px;line-height:1.6}
+.foot{margin-top:40px;padding-top:12px;border-top:2px solid var(--ink);font-size:13px;line-height:1.7;color:var(--mut)}
+.foot p{margin:0}.foot b{color:var(--ink);margin-right:.8em}
 td.num{white-space:nowrap}
 /* 分子と分母の表：値の種類を切り替えても列の幅を変えない（時点が長いときは折り返す） */
 @media(min-width:601px){table.terms{table-layout:fixed;width:100%}table.terms col.c-l{width:3.6em}table.terms col.c-t{width:10em}}
@@ -245,6 +249,7 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
   .mapw,.kpis{break-inside:avoid}.ch,h3,h4{break-after:avoid}.map{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .map svg{max-height:150mm}
   .intent{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .notice{display:none}.foot{margin-top:10px;padding-top:4px;border-top-width:1px;font-size:8pt;line-height:1.5;break-inside:avoid}.foot a{display:none}.wrap:has(.pfb) .foot{margin-top:4px;font-size:7pt;line-height:1.4}
   details.rd summary{min-height:0}details.cond summary::after{display:none!important}.print-only{display:block}
   a{color:inherit}
   .wrap:has(.pfb) header{display:none}.wrap:has(.pfb) .grid{margin-top:0}
@@ -279,6 +284,7 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
     <a href="#about" data-nav="about">このサイトについて</a>
   </nav>
 </header>
+<p class="notice" role="note">本サイトは、研究者が国などの公開データを独自に集計・加工したもので、公式の統計ではありません。誤りを含むことがあります。<a href="#disclaimer">免責事項</a>をご確認ください。</p>
 
 <div class="grid">
   <main id="view" aria-live="polite"><p class="note">読み込み中です…</p></main>
@@ -294,6 +300,7 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
     <div class="st" id="st">準備しています…</div>
   </aside>
 </div>
+<footer class="foot"><p><b>免責事項</b>本サイトは、研究者どうしの情報交換を目的に、厚生労働省などが公開しているデータを研究者が独自に集計・加工したものであり、国、自治体、医療機関などの公式な統計や見解ではありません。内容の正確性、完全性、最新性を保証するものではなく、誤りが含まれることがあります。本サイトの利用によって生じたいかなる損害についても、本サイトの運営者および指標の作成者は、一切の責任を負いません。<a href="#disclaimer">免責事項の全文</a></p></footer>
 </div>
 
 <dialog id="dlg">
@@ -330,6 +337,8 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
 {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// 保存した図に入れる断り書き（図だけが人に渡ることがあるため）。画面の免責事項は、上の帯・下の欄・「このサイトについて」にある
+const FIG_NOTICE = "この図は、研究者が公開データを独自に集計・加工したもので、国・自治体・医療機関などの公式な統計ではありません。誤りを含むことがあります。";
 const UNIT = { municipality: "市区町村", koso_kuiki: "構想区域", secondary_medical_area: "二次医療圏", prefecture: "都道府県", designated_city_ward: "政令市の区", facility: "医療機関", ward_unit: "病棟" };
 const STATUS = { draft: "草案", reviewed: "レビュー済み", deprecated: "廃止" };
 // 単位の並び（切り替えの選択肢・一覧の表示）。指標カードの output.units の先頭が初期表示
@@ -1028,7 +1037,7 @@ function figSources(kind) {
   const att = [...new Set((ids.some(Boolean) ? ids : ins).map((id) => CAT.datasets.find((d) => d.id === id)?.attribution).filter(Boolean))];
   if (RS.full.output.note) att.unshift(`注：${RS.full.output.note}`); // 指標カードの output.note
   if (kind === "map" && CAT.geo?.[0]?.attribution) att.push(CAT.geo[0].attribution);
-  return [...att, `計算日 ${doc.generated_at.slice(0, 10)}。地域医療構想 指標カタログ「${c.name}」（指標カード v${doc.card_version}）${CAT.pages_url || ""}#ind-${toHash(c.id)}${rsQuery()}`];
+  return [...att, FIG_NOTICE, `計算日 ${doc.generated_at.slice(0, 10)}。地域医療構想 指標カタログ「${c.name}」（指標カード v${doc.card_version}）${CAT.pages_url || ""}#ind-${toHash(c.id)}${rsQuery()}`];
 }
 function barsSvg(v, W) {
   const { items, d } = v, ref = v.barRef, refLabel = v.barRefLabel;
@@ -1722,7 +1731,7 @@ async function viewProfile(params) {
     ${unit !== "prefecture" && pref ? `<label>${esc(UNIT[unit])}<select id="pf-a"><option value="">一覧を見る</option>${inPref.map((k) => `<option value="${esc(v.codes[k])}" ${v.codes[k] === a ? "selected" : ""}>${esc(v.names[k])}</option>`).join("")}</select></label>` : ""}
   </div>`;
   const stale = meta.stale?.length ? `<p class="warn">この地域プロファイルは、指標の結果より古い可能性があります（${esc(meta.stale.join("、"))}）。</p>` : "";
-  const printNote = `<p class="note print-only pf-print">地域医療構想 オープンデータ指標カタログ「${esc(PF.name)}」v${esc(PF.version)}（${esc(STATUS[PF.status] || PF.status)}、指標はすべて草案）。全国比＝地域の値 ÷ 全国の計（線の中央が1、右端が4倍、左端が4分の1）。項目名の横の小さい数字は、値のもとの実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）。時点：人口 2026年1月1日（推計人口は社人研の2025年・2040年）、病院・診療所 2025年10月1日、病床 2025年7月1日、介護 2026年6月末。急性期拠点機能の目安はガイドラインの目安を当てはめた数で、確保すべき数ではない。急性期の病院までの時間は、「いちばん近い病院までの時間」だけを、病院の側から1回の探索でまとめて求めたもの（自動車、昼間の平均の速さ）。患者の流出入など、これから作る指標（${PF.blocks.reduce((n, b) => n + (b.planned?.length || 0), 0)}件）は未収載。意図・注意点はサイトの各指標のページに。${esc(CAT.pages_url || "")}　${esc(PF.generated_at)}</p>`;
+  const printNote = `<p class="note print-only pf-print">地域医療構想 オープンデータ指標カタログ「${esc(PF.name)}」v${esc(PF.version)}（${esc(STATUS[PF.status] || PF.status)}、指標はすべて草案）。研究者が公開データを独自に集計・加工したもので、国・自治体・医療機関などの公式な統計ではない（誤りを含むことがある）。全国比＝地域の値 ÷ 全国の計（線の中央が1、右端が4倍、左端が4分の1）。項目名の横の小さい数字は、値のもとの実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）。時点：人口 2026年1月1日（推計人口は社人研の2025年・2040年）、病院・診療所 2025年10月1日、病床 2025年7月1日、介護 2026年6月末。急性期拠点機能の目安はガイドラインの目安を当てはめた数で、確保すべき数ではない。急性期の病院までの時間は、「いちばん近い病院までの時間」だけを、病院の側から1回の探索でまとめて求めたもの（自動車、昼間の平均の速さ）。患者の流出入など、これから作る指標（${PF.blocks.reduce((n, b) => n + (b.planned?.length || 0), 0)}件）は未収載。意図・注意点はサイトの各指標のページに。${esc(CAT.pages_url || "")}　${esc(PF.generated_at)}</p>`;
   const foot = `<div class="np"><h3>読む前に</h3><ul class="c">${PF.caveats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
   <h3>値の作り方</h3><p>${esc(PF.how_values_are_made)}</p>
   <p class="note">「全国比」は、地域の値 ÷ 全国の計です。横の線の中央が1（全国並み）で、右端が4倍、左端が4分の1です（対数の目盛）。「上（95％）」などは、指標のページのファネルプロットでの位置（分母の大きさを考えた範囲の外かどうか）、「少数」は全国並みの数が小さく偶然の増減が大きい地域です。人口あたりなどの値の下の小さい数字は、その値のもとになった実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）です。人口の少ない地域では、1施設の増減で値が大きく動くので、値の大小より先に実数を見てください。「少数」の地域には、全国並みなら何施設（床・事業所）にあたるかと、実際の数との差も出しています。項目名を押すと、その指標のページ（意図・分母の理由・注意点・地図）が開きます。</p>
@@ -1809,6 +1818,13 @@ function viewAbout() {
   setNav("about");
   $("view").innerHTML = `<h2>このサイトについて</h2>
   <p>地域医療構想の分析に携わる研究者どうしで、オープンデータを使った基本的な分析の考え方と方法を共有するためのサイトです。指標ごとに作成者の意図を「指標カード」に書き残し、計算はスクリプトで誰でも再現できるようにしています。</p>
+  <h3 id="disclaimer">免責事項</h3><ul class="c">
+    <li><strong>公式の情報ではありません。</strong>本サイトは、地域医療の分析に携わる研究者どうしの情報交換を目的として、厚生労働省などの国の機関が公開しているデータを、研究者が独自に集計・加工したものです。国、自治体、医療機関などの公式な統計や見解を示すものではなく、これらの機関が内容を保証するものでもありません。</li>
+    <li><strong>内容の正確さについて。</strong>掲載する内容には注意を払っていますが、その正確性、完全性、最新性を保証するものではありません。指標はすべて検討中の草案であり、誤りが含まれることがあります。内容は、予告なく変更または削除することがあります。正確な値や最新の情報は、各データの公表元でご確認ください。</li>
+    <li><strong>利用の目的について。</strong>個々の医療機関や地域の医療の質・優劣を評価するものではありません。受診する医療機関の選択や、病気・けがの際の判断には使用しないでください。</li>
+    <li><strong>質問窓口について。</strong>質問窓口の回答は生成AIが作るため、誤りや不正確な内容が含まれることがあります。</li>
+    <li><strong>損害について。</strong>本サイトの利用、または本サイトの内容に基づく判断や行動によって生じたいかなる損害についても、本サイトの運営者および指標の作成者は、一切の責任を負いません。ご利用は、ご自身の判断と責任でお願いいたします。リンク先の外部サイトの内容についても、責任を負いません。</li>
+  </ul><p>誤りにお気づきのときは、<a href="${esc(feedbackUrl("内容の誤りについて"))}">GitHub の Issue</a> でお知らせください（Issue は公開されます）。</p>
   <h3>3つの約束</h3><ul class="c"><li>数値はスクリプトが作る。質問窓口のAIは数値を作らない。</li><li>指標には必ずカードを付ける（意図・分子と分母・なぜその分母か・注意点）。</li><li>出典と加工を明記する。</li></ul>
   <h3>結果を見る（ボタン出力）</h3><p>指標のページで地域と並べ方を選ぶと、計算スクリプトの結果を表・グラフ・地図・CSV・印刷用の1枚で出します。都道府県計・全国計・中央値、比べる相手との差と比（全国比）、ファネルプロットの範囲も、Pythonで計算してファイルに入れたものを表示しています。地図・グラフ・表は、図ごとに PNG・SVG で保存できます（出典と計算日つき）。地図の色の区切りも、結果のファイルにある全国の四分位をそのまま使います。サイトの中で新しい数値は計算しません。結果は、各自が取得した元データから <code>chiiki-od results</code> で作り、計算日時・元データのハッシュ値と一緒にリポジトリに入れています。</p>
   <p>表示の切り替えは、右の窓口に「熊本県の結果を出して」「熊本市を表示して」「値の小さい順に並べて」のように書いてもできます。依頼の言葉はサイトが決まった規則で読み取るので、AIの設定がなくても使えます。</p>
@@ -1840,6 +1856,7 @@ function route() {
   if (h === "datasets") return viewDatasets();
   if (h === "references") return viewDocs("references", ["reference/README.md"], "共通対応表", `<p class="note">市区町村コード・構想区域・二次医療圏の対応は、全員が同じ表を使います。<a href="${REPO}/tree/main/reference">表の一覧（GitHub）</a></p>`);
   if (h === "about") return viewAbout();
+  if (h === "disclaimer") { viewAbout(); return $("disclaimer").scrollIntoView(); }
   viewIndicators();
 }
 window.addEventListener("hashchange", route);
@@ -2369,7 +2386,7 @@ function saFigure() {
   s += `<svg x="${P + (bw - mw) / 2}" y="${yy}" width="${mw}" height="${mh}" viewBox="${[x, y, w, h].map((v) => v.toFixed(1)).join(" ")}" overflow="hidden" fill-rule="evenodd"><g stroke="#ffffff" stroke-width="${(0.35 / sc).toFixed(2)}" stroke-linejoin="round">${paths}</g><path d="${D.lines}" fill="none" stroke="#ffffff" stroke-width="${(3.2 / sc).toFixed(2)}" stroke-linejoin="round"/><path d="${D.lines}" fill="none" stroke="#1a1a1a" stroke-width="${(1.2 / sc).toFixed(2)}" stroke-linejoin="round"/></svg>`;
   yy += mh + 10;
   const lg = legendSvg($("sa-lg"), P, yy, bw); s += lg.svg; yy += lg.h + 6;
-  const notes = ["人口の少ない地区は割合が大きく動きます。人数はサイトの地図（地区にマウスを当てる）か値の CSV で確かめてください。薄い灰色は分母が0（人口0の工業地帯・山林など）、濃い灰色は値なし（秘匿・令和2年の境界だけ など）。", ...SA.sources.map((x) => x.attribution), `地域医療構想 指標カタログ「町丁字の地図」${CAT.pages_url || ""}${saHash({ pref: SAV.pref, m: SAV.m, muni: SAV.muni })}（${SA.generated_at.slice(0, 10)}作成）`];
+  const notes = ["人口の少ない地区は割合が大きく動きます。人数はサイトの地図（地区にマウスを当てる）か値の CSV で確かめてください。薄い灰色は分母が0（人口0の工業地帯・山林など）、濃い灰色は値なし（秘匿・令和2年の境界だけ など）。", ...SA.sources.map((x) => x.attribution), FIG_NOTICE, `地域医療構想 指標カタログ「町丁字の地図」${CAT.pages_url || ""}${saHash({ pref: SAV.pref, m: SAV.m, muni: SAV.muni })}（${SA.generated_at.slice(0, 10)}作成）`];
   for (const n of notes) for (const line of wrapText(n, 12, bw)) { s += `<text x="${P}" y="${yy + 13}" font-size="12" fill="#5d5d58">${xesc(line)}</text>`; yy += 18; }
   const H = Math.ceil(yy + P - 6);
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FIG_FONT}'><rect width="100%" height="100%" fill="#ffffff"/>${s}</svg>`, w: W, h: H };

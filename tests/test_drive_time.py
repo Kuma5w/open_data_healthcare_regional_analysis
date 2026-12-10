@@ -87,6 +87,75 @@ def test_expressway_kind():
     assert drive_time.road_kinds(roads, hw).tolist() == [1, 4, 4, 1]
 
 
+def test_prefectural_expressway_kind():
+    """県道・市区町村道で、高速道路データの線に沿い、ほかに当たる線のないものは、自動車専用道路とみなす（のと里山海道など）。"""
+    lines = [([(i, 0), (i + 1, 0)], 2, 3) for i in range(3)]  # N06 の線の上の県道 3km
+    lines += [([(1, 0.02), (1.1, 0.02)], 3, 2)]  # 沿う細い側道
+    lines += [([(0.5, -0.5), (0.5, 0.5)], 2, 3)]  # 交わる県道
+    lines += [([(10, 0), (11, 0)], 4, 4), ([(10, 0.015), (11, 0.015)], 2, 3)]  # 高速自動車国道等と、それに沿う県道
+    roads = _roads(lines)
+    hw = gpd.GeoDataFrame({"category": [3, 3]}, geometry=[shapely.LineString([_pt(-1, 0), _pt(4, 0)]), shapely.LineString([_pt(9, 0), _pt(12, 0)])], crs=transit.CRS)
+    assert drive_time.road_kinds(roads, hw).tolist() == [1, 1, 1, 6, 5, 1, 5]
+    # 表（motorway_links）にある線は、自動車専用道路とする。高速自動車国道等はそのまま
+    extra = roads.loc[[4, 5], ["xm", "ym"]]
+    assert drive_time.road_kinds(roads, hw, extra).tolist() == [1, 1, 1, 6, 1, 1, 5]
+
+
+def test_missing_highways():
+    """高速道路データにあって道路データにない区間は、両端を道路データの節点につないだ線として足す。"""
+    roads = _roads([([(i, 0), (i + 1, 0)], 4, 4) for i in range(3)] + [([(5.2, -0.2), (5.2, 1)], 3, 3), ([(8.9, 0.1), (9, 0.1)], 3, 1)])
+    kind = drive_time.road_kinds(roads, None)
+    lines = [[(0, 0), (3, 0)], [(3, 0), (5, 0)], [(5, 0), (9, 0)]]  # ある区間、ない区間（右端は 200m ほど先の道につなぐ）、右端につなぐ道のない区間
+    hw = gpd.GeoDataFrame({"category": [1, 3, 3]}, geometry=[shapely.LineString([_pt(*p) for p in v]) for v in lines], crs=transit.CRS)
+    new, k = drive_time.missing_highways(roads, kind, hw)
+    # 区間の線と、両端を道路データの節点につなぐ短い線
+    assert len(new) == 3 and k.tolist() == [1, 1, 6] and new["km"].tolist() == pytest.approx([2, 0, 0.283], abs=0.01)
+    a, b, c = (new.iloc[i] for i in range(3))
+    assert tuple(a[["x1", "y1", "x2", "y2"]]) == (*b[["x1", "y1"]], *c[["x1", "y1"]])
+    assert tuple(b[["x2", "y2"]]) == tuple(roads.loc[2, ["x2", "y2"]]) and tuple(c[["x2", "y2"]]) == tuple(roads.loc[3, ["x1", "y1"]])
+    assert (new.dtypes == roads.dtypes[new.columns]).all()
+
+
+def test_area_speed():
+    """市区町村の実測の速さ。調べた道が短い市区町村は都道府県、それもなければ全国の値。"""
+    t = pd.read_csv(drive_time.paths.REFERENCE / drive_time.AREA_SPEED_TABLE, dtype={"municipality_code": str})
+    assert t["municipality_code"].str.fullmatch(r"\d{5}").all() and t["kmh"].between(5, 90).all() and t["municipality_code"].str[:2].nunique() == 47
+    v = drive_time.area_speeds(np.array([28222, 28999, 26104]))
+    assert v.shape == (3, 3, 2) and np.isfinite(v).all() and v.max() <= drive_time.MAX_ORDINARY_KMH
+    yabu = t.set_index(["municipality_code", "road", "built_up"]).loc[("28222", "national", 0)]
+    assert v[0, 0, 0] == pytest.approx(yabu["km"] / yabu["minutes"] * 60)
+    hyogo = t[t["municipality_code"].str.startswith("28") & (t["road"] == "national") & (t["built_up"] == 0)]
+    assert v[1, 0, 0] == pytest.approx(hyogo["km"].sum() / hyogo["minutes"].sum() * 60)  # 表にない市区町村
+    assert (v[:, 2, :] == v[0, 2, :]).all()  # 市区町村道は全国の値
+    assert (v[:, :, 1] < v[:, :, 0]).all()  # 人口集中地区に当たるところのほうが遅い
+
+
+def test_link_kmh():
+    kind = np.array([1, 4, 6, 6, 6, -1], dtype="int8")
+    width, muni = np.array([4, 3, 3, 2, 3, 1], dtype="int8"), np.full(6, 28222, dtype="int32")
+    built = np.array([False, False, False, False, True, False])
+    v, a = drive_time.link_kmh(kind, width, muni, built), drive_time.area_speeds(np.array([28222]))[0]
+    # 自動車専用道路も、その市区町村の実測（なければ都道府県の値）
+    assert v[0] == drive_time.motorway_speeds(np.array([28222]))[0, 1] and 60 < v[0] < 90
+    none = drive_time.link_kmh(kind, width, np.full(6, 28999, dtype="int32"), built)
+    assert none[0] == drive_time.load_speeds().loc["28", "motorway"]
+    assert v[1] == a[0, 0] and v[2] == a[2, 0] and v[4] == a[2, 1]
+    assert v[3] == pytest.approx(a[2, 0] * drive_time.MIDDLE_WIDTH_RATIO)
+    assert v[5] == drive_time.NARROW_KMH
+
+
+def test_built_up_links():
+    roads = _roads([([(0, 0), (0.1, 0)], 3, 2), ([(5, 5), (5.1, 5)], 3, 2)])
+    code = drive_time.mesh500_code(roads["xm"].to_numpy() / drive_time.SCALE, roads["ym"].to_numpy() / drive_time.SCALE)
+    assert drive_time.built_up_links(roads, code, np.array([1000.0, 999.0])).tolist() == [True, False]
+
+
+def test_motorway_table():
+    m = pd.read_csv(drive_time.paths.REFERENCE / drive_time.MOTORWAY_TABLE, dtype={"municipality_code": str})
+    assert len(m) == len(drive_time.motorway_links()) > 1000 and not m.duplicated(["xm", "ym"]).any()
+    assert (m["xm"] / drive_time.SCALE).between(122, 154).all() and (m["ym"] / drive_time.SCALE).between(20, 46).all()
+
+
 def test_mesh_shares():
     roads = _roads([([(i * 0.1, 0), (i * 0.1 + 0.1, 0)], 3, 2) for i in range(60)])  # 6km の道
     kind = drive_time.road_kinds(roads, None)

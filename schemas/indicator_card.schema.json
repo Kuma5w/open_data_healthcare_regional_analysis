@@ -214,6 +214,10 @@
           "type": "string",
           "description": "値の単位（例：事業所／65歳以上1万人）"
         },
+        "note": {
+          "type": "string",
+          "description": "結果を読むときに必ず見てほしい注釈（値の求め方など）。「結果を見る」の値のすぐ上と、保存した図・印刷に出る"
+        },
         "columns": {
           "type": "array",
           "minItems": 1,

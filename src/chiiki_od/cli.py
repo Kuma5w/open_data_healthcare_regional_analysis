@@ -13,6 +13,7 @@
   chiiki-od small-area-map [--pref NN ...] [--gpkg D] [--png]  町丁字の地図を site/small_area/ に作る
   chiiki-od transit-coverage [--pref NN ...]  駅・バス停の近くに住む割合を町丁字ごと（2025年）とメッシュごと（2040年）に data/processed/ に作る
                                        （--gpkg：元の精度の GeoPackage を D に。geopandas が要る）
+  chiiki-od drive-time                 いちばん近い急性期の病院まで自動車でかかる時間を、500mメッシュごとに data/processed/ に作る
   chiiki-od catalog                    site/catalog.json を作る
 """
 
@@ -131,6 +132,13 @@ def _transit_coverage(args) -> int:
     return 0
 
 
+def _drive_time(_args) -> int:
+    from . import drive_time
+
+    drive_time.build()
+    return 0
+
+
 def _small_area_map(args) -> int:
     if args.png and not args.gpkg:
         raise ValueError("--png は --gpkg と一緒に使います")
@@ -188,6 +196,8 @@ def main(argv: list[str] | None = None) -> int:
     tc = sub.add_parser("transit-coverage", help="駅800m・バス停300m の範囲に住む人の割合を、令和7年の町丁字ごと（transit_coverage.parquet）と500mメッシュ × 市区町村ごとの2040年（transit_coverage_2040.parquet）に data/processed/ に作る")
     tc.add_argument("--pref", nargs="*", help="都道府県コード（省略すると47都道府県。指定するとその都道府県だけ作り直す）")
     tc.set_defaults(func=_transit_coverage)
+    sub.add_parser("drive-time", help="いちばん近い急性期の病院（A、A・Bの目安）まで自動車でかかる時間を、500mメッシュごと（drive_time.parquet）に data/processed/ に作る"
+                   ).set_defaults(func=_drive_time)
     sub.add_parser("catalog").set_defaults(
         func=lambda a: (catalog.build(), print("site/catalog.json を作りました"), 0)[2]
     )

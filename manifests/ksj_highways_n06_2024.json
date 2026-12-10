@@ -1,0 +1,41 @@
+{
+  "dataset": "ksj_highways_n06_2024",
+  "files": {
+    "sections": {
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N06-2024.html",
+      "as_of": "2024年12月31日",
+      "raw_path": "data/raw/ksj_highways_n06_2024/sections.geojson",
+      "bytes": 4951163,
+      "sha256": "eeeeb8448e29829e556cec87420de0e4f82e112c7235e9fdfe3c2d9395afb43f",
+      "fetched_at": "2026-12-10T05:27:20+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/ksj_highways_n06_2024.parquet",
+    "rows": 1275,
+    "columns": [
+      "name",
+      "category",
+      "lanes",
+      "geometry"
+    ],
+    "converted_at": "2026-12-10T05:27:21+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "sections": {
+        "rows": 1478,
+        "current": 1275,
+        "category": {
+          "1": 616,
+          "2": 160,
+          "3": 270,
+          "4": 18,
+          "5": 210,
+          "6": 1
+        }
+      }
+    }
+  }
+}

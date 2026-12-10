@@ -112,6 +112,27 @@ def parse_ksj_mesh500(ds: dict):
     return parse_mesh500_dataset(ds)
 
 
+def parse_ksj_roads(ds: dict):
+    """国土数値情報 道路データ（N13、1次メッシュごとの Shapefile の ZIP）。詳細は chiiki_od.drive_time。"""
+    from .drive_time import parse_roads_dataset
+
+    return parse_roads_dataset(ds)
+
+
+def parse_ksj_highways(ds: dict):
+    """国土数値情報 高速道路時系列データ（N06）。詳細は chiiki_od.drive_time。"""
+    from .drive_time import parse_highways_dataset
+
+    return parse_highways_dataset(ds)
+
+
+def parse_iryo_joho_hospital(ds: dict):
+    """医療情報ネットのオープンデータ 病院（施設票）。詳細は chiiki_od.drive_time。"""
+    from .drive_time import parse_hospital_dataset
+
+    return parse_hospital_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -128,4 +149,7 @@ PARSERS = {
     "ksj_bus": parse_ksj_bus,
     "census_basic_unit": parse_census_basic_unit,
     "ksj_mesh500": parse_ksj_mesh500,
+    "ksj_roads": parse_ksj_roads,
+    "ksj_highways": parse_ksj_highways,
+    "iryo_joho_hospital": parse_iryo_joho_hospital,
 }

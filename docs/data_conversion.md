@@ -47,6 +47,9 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 | `ksj_rail_stations_n02_2025` | 国土数値情報 鉄道データ（ダウンロードには利用約款への同意が要る） | `N02-25_GML.zip` を展開したフォルダ（`UTF-8/N02-25_Station.geojson` を使う。形式 geojson） |
 | `ksj_bus_stops_p11_2022` | 国土数値情報 バス停留所データ | 都道府県ごとの `P11-22_NN_GML.zip`（1つのフォルダに置く） |
 | `ksj_mesh500_projection_r6` | 国土数値情報 500mメッシュ別将来推計人口データ（R6国政局推計） | 都道府県ごとの `500m_mesh_2024_NN_GEOJSON.zip`（1つのフォルダに置く。全国1ファイルは使わない。[docs/datasets/transit_access.md](datasets/transit_access.md)） |
+| `ksj_roads_n13_2024` | 国土数値情報 道路データ（N13、2024年度版） | 1次メッシュごとの `N13-24_NNNN_SHP.zip`（全国で159。1つのフォルダに置く。約2GB。[docs/datasets/drive_time.md](datasets/drive_time.md)） |
+| `ksj_highways_n06_2024` | 国土数値情報 高速道路時系列データ（N06、2024年版） | `N06-24_GML.zip` を展開したフォルダ（`UTF-8/N06-24_HighwaySection.geojson` を使う。形式 geojson） |
+| `iryo_joho_hospital` | 厚生労働省 医療情報ネットのオープンデータ 病院（施設票） | `01-1_hospital_facility_info_20250601.zip`・`01-1_hospital_facility_info_20260601.csv.zip`（1つのフォルダに置く） |
 | `ipss_projection_r5` | 国立社会保障・人口問題研究所（地域別将来推計人口 令和5年推計） | `suikei_kekka.xlsx`（全都道府県・市区町村一括の推計結果） |
 
 ほかのデータセットは、`chiiki-od fetch <id>` で公表元から取得できます。公表元が URL を変えたときは、定義の `url` を直します。

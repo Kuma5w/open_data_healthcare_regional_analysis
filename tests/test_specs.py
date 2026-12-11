@@ -1,5 +1,7 @@
 """データセット定義と指標カードがスキーマどおりか（CIで毎回確認）。"""
 
+import shutil
+
 import yaml
 
 from chiiki_od import paths, specs
@@ -102,3 +104,18 @@ def test_card_texts_have_no_folding_spaces():
         texts += [v for v in specs._load_yaml(p).values() if isinstance(v, str)]
     bad = [t[max(0, m.start() - 10) : m.end() + 10] for t in texts for m in re.finditer(r"[、。）」] ", t)]
     assert not bad, bad
+
+
+def test_measure_kinds_are_unique_per_unit(tmp_path, monkeypatch):
+    # サイトは値の種類を kind で切り替えるので、同じ集計単位に同じ kind を2つ置けない
+    ind = tmp_path / "indicators"
+    ind.mkdir()
+    src = paths.INDICATORS / "acute_beds_per_100k.yaml"
+    card = yaml.safe_load(src.read_text(encoding="utf-8"))
+    card["output"]["measures"].append({"column": "high_acute_beds_per_100k", "kind": "rate", "numerator": "beds_high_acute",
+                                       "denominator": "pop_total", "scale": 100000})
+    (ind / src.name).write_text(yaml.safe_dump(card, allow_unicode=True), encoding="utf-8")
+    shutil.copy(paths.INDICATORS / "acute_beds_per_100k.py", ind / "acute_beds_per_100k.py")
+    monkeypatch.setattr(paths, "INDICATORS", ind)
+    res = specs.check_all()
+    assert any("kind（rate）が重複" in e for e in res.errors), res.errors

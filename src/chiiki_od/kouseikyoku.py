@@ -128,3 +128,74 @@ def parse_dataset(ds: dict):
     if bad.any():
         print(f"  注意: 医療機関番号が7桁でない行 {int(bad.sum())}")
     return df, report
+
+
+# ---- 住所から市区町村コードを読む -------------------------------------------
+# 名簿に市町村コードの列はあるが、令和8年10・11月の名簿ではどの厚生局も空だった。
+# そこで住所の先頭を、住民基本台帳の市区町村名（政令市は区まで）とつき合わせる。
+
+# 異体字・旧字（住所と市区町村名のどちらにも当てて、そろえてから比べる）
+_FOLD = str.maketrans({"惠": "恵", "竈": "釜", "檜": "桧", "鰺": "鯵", "檮": "梼", "嶋": "島", "龍": "竜",
+                       "ヶ": "ケ", "ヵ": "ケ", "ｹ": "ケ"})
+_GUN = re.compile(r"^(.+?郡)(.+[町村])$")
+INSIDE_LIMIT = 20  # 先頭で見つからないとき、建物名などのあとに市区町村名がある住所を、先頭から何文字まで探すか
+
+
+def _fold(s) -> str:
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", str(s))).translate(_FOLD)
+
+
+def municipality_names(population: pd.DataFrame) -> dict[str, list[tuple[str, str]]]:
+    """都道府県コード → [(そろえた市区町村名, 市区町村コード)]（長い名前が先）。
+
+    住民基本台帳の市区町村と政令市の区の行（人口0の北方領土の村は除く）。「石狩郡当別町」は「当別町」でも引けるようにする
+    （同じ都道府県に同じ名前の町村が2つあるときは、郡のない名前では引かない）。
+    """
+    from .codes import PREFECTURES
+
+    p = population
+    if "sex" in p.columns:
+        p = p[p["sex"] == "total"]
+    p = p[p["level"].isin(["municipality", "ward"])]
+    if "pop_total" in p.columns:
+        p = p[pd.to_numeric(p["pop_total"]).fillna(0) > 0]
+    pref_names = {_fold(v) for v in PREFECTURES.values()}
+    out: dict[str, list[tuple[str, str]]] = {}
+    for code, name in zip(p["municipality_code"].astype(str).str.zfill(5), p["municipality_name"], strict=True):
+        if _fold(name) in pref_names:
+            continue
+        out.setdefault(code[:2], []).append((_fold(name), code))
+    for items in out.values():
+        short: dict[str, list[str]] = {}
+        for name, code in items:
+            if (m := _GUN.match(name)):
+                short.setdefault(m[2], []).append(code)
+        have = {n for n, _ in items}
+        items += [(n, c[0]) for n, c in short.items() if len(c) == 1 and n not in have]
+        items.sort(key=lambda x: -len(x[0]))
+    return out
+
+
+def municipality_from_address(pref_code: str, address, names: dict[str, list[tuple[str, str]]]) -> tuple[str | None, str]:
+    """住所から市区町村コード（政令市は区のコード）と、読み方（prefix・inside・none）を返す。
+
+    住所の頭の都道府県名と「〇〇郡」は付いていてもいなくてもよい。先頭で見つからないときは、
+    先頭から INSIDE_LIMIT 文字以内に市区町村名があるか探す（「三宅島三宅村」「〇〇ビル内 長野市」など）。
+    """
+    from .codes import PREFECTURES
+
+    items = names.get(str(pref_code).zfill(2), [])
+    a = _fold(address or "")
+    pn = _fold(PREFECTURES.get(str(pref_code).zfill(2), ""))
+    if pn and a.startswith(pn):
+        a = a[len(pn):]
+    for cand in dict.fromkeys((a, re.sub(r"^.+?郡", "", a, count=1))):
+        for name, code in items:
+            if cand.startswith(name):
+                return code, "prefix"
+    best = None
+    for name, code in items:
+        i = a.find(name)
+        if 0 <= i <= INSIDE_LIMIT and (best is None or i < best[0]):
+            best = (i, code)
+    return (best[1], "inside") if best else (None, "none")

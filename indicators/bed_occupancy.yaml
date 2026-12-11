@@ -1,0 +1,116 @@
+id: bed_occupancy
+version: 0.1.0
+status: draft
+name: 病床稼働率（高度急性期・急性期。機能区分別の値も）
+short_description: 病棟ごとの在棟患者延べ数と許可病床数から、高度急性期・急性期・回復期・慢性期の病床がどれくらい使われているかを、構想区域・二次医療圏・市区町村・都道府県・医療機関ごとに比べる
+unit_of_analysis: koso_kuiki
+unit_note: >
+  構想区域・二次医療圏・市区町村・都道府県・医療機関を切り替えて見られる（初期表示は構想区域）。
+  病棟票の構想区域コード・二次医療圏コード（医療機関が報告したもの）、市区町村は医療機関の所在地（政令市は市にまとめる）で集計する。
+  地図・グラフは高度急性期・急性期の稼働率。高度急性期だけ・急性期だけ・回復期・慢性期の稼働率は、表と CSV の列にある。
+
+numerator:
+  description: >
+    在棟患者延べ数（令和6年4月1日〜令和7年3月31日の1年間、病棟票 w111）の合計。医療機能（2025年7月1日時点）ごとに足す
+  dataset: bed_function_report_r7_ward
+  as_of: 令和6年4月〜令和7年3月
+denominator:
+  description: >
+    同じ病棟の許可病床数（一般病床 w019 ＋ 療養病床 w023、2025年7月1日）× 365日の合計
+  dataset: bed_function_report_r7_ward
+  as_of: 2025年7月1日（病床数）
+formula: 在棟患者延べ数 ÷（許可病床数 × 365日）× 100（％）
+
+intent: >
+  地域医療構想策定ガイドラインは、協議の基本となるデータに「医療機関別又は機能区分別の病床稼働率」を挙げ、現在の病床の利用状況が適切か、
+  急性期病床の運用効率や包括期・慢性期病床の活用状況を確かめるよう求めている（別添４）。
+  病床の整備を考えるときも、病床数の過不足を形式的に比べるのではなく、病床稼働率なども踏まえ、既存の病床を有効に使えないかを検討するとしている（Ⅱ-４（２）③）。
+  この指標は、病床機能報告の在棟患者延べ数と許可病床数から、機能ごとの病床稼働率を地域ごと・医療機関ごとに出す。
+  人口あたりの病床数（acute_beds_per_100k、chronic_beds_per_100k_75plus）と並べて、病床の量と使われ方を一緒に見る。
+
+why_this_denominator: >
+  許可病床数を分母にした。必須項目で欠損がなく、地域ごとに足し上げられるため。実際に使っている病床で見たいときは最大使用病床数を使う方法もあるが、
+  病床をどれだけ使い切れているかを見るには、許可を受けている病床全体に対する割合のほうが協議に合う。
+  日数は在棟患者延べ数の期間（令和6年4月1日〜令和7年3月31日）の365日。
+
+interpretation: >
+  値が大きいほど、その機能の病床が1年を通してよく使われている。全国では、高度急性期・急性期 77.3％（高度急性期 79.9％、急性期 76.4％）、回復期 81.6％、慢性期 82.6％。
+  高度急性期・急性期は、都道府県では高知県 66.6％から熊本県 83.1％、構想区域では中央値77.0％（最も高いのは長門 95.5％）。
+  病床の少ない構想区域では、1つの病棟の事情で大きく動く（最も低い木曽 7.0％は、急性期の病棟が1つで、その1年間の延べ数が病床数に比べてとても少ないことによる。報告の誤りの可能性もある）。
+  医療機関の単位では、高度急性期・急性期の病床のある3,941病院の中央値が77.3％。
+  ガイドラインは、必要病床数の算出に、いまの病床利用率の低い外れ値を除いた中央値をもとにした値（高度急性期 78％、急性期 83％、包括期 87％、慢性期 92％）を使うとしているが、
+  これは必要病床数を出すための値で、医療機関が目指すべき数値ではないとしている。
+
+policy_questions:
+  - 人口に対して高度急性期・急性期の病床が多い区域で、稼働率は低くないか
+  - 回復期・慢性期の病床が不足すると見込まれる区域で、いまある病床はどれくらい使われているか（増床をせずに既存の病床で受け入れられないか）
+  - 区域の中で、稼働率の低い病院・病棟はどこか
+
+caveats:
+  - 在棟患者延べ数は令和6年4月〜令和7年3月の1年間、許可病床数と医療機能は2025年7月1日時点（令和7年度病床機能報告）。そのあいだに病床数や機能を変えた病棟では、値がずれる。
+  - 次の病棟は除いた：休棟中の病棟、在棟患者延べ数が0か欠損の病棟（264病棟、許可病床 8,648床。年度の途中に開いた病棟など）、病棟の稼働率が150％を超える病棟（79病棟、許可病床 2,705床。病床を減らした病棟や報告の誤りとみられるもの）。除いた病棟の数は列 wards_excluded にある。150％は、明らかに合わないものだけを除くための線で、100〜150％の病棟（病床数の変更などで高めに出ているものを含む）は残している。
+  - 年度の途中に開いた病棟、閉じた病棟、病床数を変えた病棟は、1年分の延べ数と7月1日の病床数が合わず、低めや高めに出る。月別の延べ数は報告していない病棟が多いので、稼働した月だけで割る方法はとっていない。
+  - 医療機能は、定性的な基準を参考に各医療機関が病棟ごとに1つ選んで報告したもの。実際の病棟には様々な病期の患者が入院している。
+  - 病院の病棟票だけで、有床診療所は含めない。
+  - 地域の値は、病棟の延べ数と病床日数をそれぞれ足してから割ったもの（病院ごとの稼働率の平均ではない）。病床の多い病院の影響が大きい。
+  - ファネルプロット（偶然の増減で起こりうる範囲）は作らない。延べ数は患者の数ではなく、偶然の増減のばらつきを表す範囲にならないため。
+  - 必要病床数の算出に使う病床稼働率（ガイドライン）や、病院報告の病床利用率とは、元のデータと計算のしかたが違う。
+  - 都道府県が個別に報告内容を更新している場合があり、都道府県の公表値と一致しないことがある。
+
+alternatives:
+  - id: acute_beds_per_100k
+    reason: 人口10万人あたりの高度急性期・急性期の病床数（量）
+  - id: bed_occupancy_max_used
+    reason: 許可病床数の代わりに最大使用病床数を分母にし、実際に使っている病床に対する割合で見る（未作成）
+
+authors:
+  - name: H.I.
+
+script: indicators/bed_occupancy.py
+
+output:
+  units: [koso_kuiki, secondary_medical_area, municipality, prefecture, facility]
+  area_code: area_code
+  area_name: area_name
+  value: occupancy_acute_all_pct
+  numerator: patient_days_acute_all
+  denominator: bed_days_acute_all
+  scale: 100
+  digits: 1
+  unit: ％
+  measures:
+    - {column: occupancy_acute_all_pct, kind: rate, label: 高度急性期・急性期, funnel: false}
+  columns:
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
+    - {name: patient_days_acute_all, label: 在棟患者延べ数（高度急性期・急性期）, unit: 人日}
+    - {name: bed_days_acute_all, label: 許可病床数 × 365日（高度急性期・急性期）, unit: 床日}
+    - {name: occupancy_acute_all_pct, label: 病床稼働率（高度急性期・急性期）, unit: ％}
+    - {name: patient_days_high_acute, label: 在棟患者延べ数（高度急性期）, unit: 人日}
+    - {name: bed_days_high_acute, label: 許可病床数 × 365日（高度急性期）, unit: 床日}
+    - {name: occupancy_high_acute_pct, label: 病床稼働率（高度急性期）, unit: ％}
+    - {name: patient_days_acute, label: 在棟患者延べ数（急性期）, unit: 人日}
+    - {name: bed_days_acute, label: 許可病床数 × 365日（急性期）, unit: 床日}
+    - {name: occupancy_acute_pct, label: 病床稼働率（急性期）, unit: ％}
+    - {name: patient_days_recovery, label: 在棟患者延べ数（回復期）, unit: 人日}
+    - {name: bed_days_recovery, label: 許可病床数 × 365日（回復期）, unit: 床日}
+    - {name: occupancy_recovery_pct, label: 病床稼働率（回復期）, unit: ％}
+    - {name: patient_days_chronic, label: 在棟患者延べ数（慢性期）, unit: 人日}
+    - {name: bed_days_chronic, label: 許可病床数 × 365日（慢性期）, unit: 床日}
+    - {name: occupancy_chronic_pct, label: 病床稼働率（慢性期）, unit: ％}
+    - {name: wards_excluded, label: 除いた病棟の数（延べ数が0か欠損、稼働率150％超）, unit: 病棟}
+  unit_columns:
+    facility:
+      - {name: od_facility_code, label: オープンデータ医療機関コード}
+      - {name: medical_code_ika, label: 医療機関コード（医科）}
+      - {name: secondary_area_name, label: 二次医療圏}
+      - {name: koso_kuiki_name, label: 構想区域}
+      - {name: municipality_name, label: 市区町村}
+
+references:
+  - title: 令和7年度病床機能報告公表データ（厚生労働省）
+    url: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/open_data_00020.html
+  - title: 地域医療構想策定ガイドライン（2026）Ⅰ-４（必要病床数の算出に用いる病床稼働率）、Ⅱ-４（２）③ 病床に関する取組、別添４ 協議にあたって基本となるデータ②
+
+created: "2026-12-11"
+updated: "2026-12-11"

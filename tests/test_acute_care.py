@@ -99,3 +99,24 @@ def test_unit_skip_columns_must_be_empty(inputs):
     results.make_view(card, "facility", f.drop(columns=["pop_total"]), notes, {}, False)   # 返さなくてもよい
     with pytest.raises(ValueError, match="値があります"):
         results.make_view(card, "facility", f.assign(pop_total=1), notes, {}, False)
+
+
+def test_emergency_surgeries(inputs):
+    """緊急手術の件数の目安＝手術の休日・時間外・深夜加算の合計。様式2 のない病院は欠損（地域では0として足す）。"""
+    h = inputs["hospitals"].set_index("od_facility_code")
+    assert h.loc["100001", "emergency_surgeries"] == 60 + 120 + 90
+    assert h.loc["100006", "emergency_surgeries"] is pd_na()
+    mod = runner.load_module("emergency_surgeries_per_100k")
+    k, notes = mod.compute(**inputs, unit="koso_kuiki")
+    d = k.set_index("area_code")
+    # 熊本・上益城：270＋40＋60＋2＝372（休日85・時間外167・深夜120）、手術総数 6,300
+    assert d.loc["4312", ["emergency_surgeries", "surgery_holiday", "surgery_overtime", "surgery_night"]].tolist() == [372, 85, 167, 120]
+    assert d.loc["4312", "emergency_surgeries_per_100k"] == round(372 / 11000 * 100000, 1)
+    assert d.loc["4312", "emergency_share_pct"] == round(372 / 6300 * 100, 1)
+    # 最多の病院 270 ÷ 372＝72.6％、多い順に 270＋60 で8割に届く
+    assert d.loc["4312", "top_share_pct"] == 72.6 and d.loc["4312", "hospitals_80pct"] == 2
+    assert any("加算の件数が分からない病院 2" in n for n in notes)
+    f, _ = mod.compute(**inputs, unit="facility")
+    g = f.set_index("od_facility_code")
+    assert g.loc["100001", "koso_rank"] == 1 and g.loc["100001", "koso_share_pct"] == 72.6
+    assert g.loc["100006", "emergency_surgeries"] is pd_na()

@@ -371,6 +371,49 @@ def beds_by_koso_function(wards: pd.DataFrame, function_col: str = "w016") -> tu
 FACILITY_COLUMNS = ["od_facility_code", "medical_code_ika", "secondary_area_name", "koso_kuiki_name", "municipality_name"]
 
 
+def _ward_areas(w: pd.DataFrame, unit: str) -> tuple[pd.DataFrame, object, list[str]]:
+    """病棟に集計単位の地域コード（列 area_code）を付ける。地域名を引く関数と注記も返す（医療機関の単位は除く）。
+
+    municipality            医療機関の所在地の市区町村（政令市は市にまとめる）
+    secondary_medical_area  病棟票の二次医療圏コード（医療機関が報告したもの）
+    koso_kuiki              病棟票の構想区域コード（医療機関が報告したもの）
+    prefecture              都道府県
+    """
+    from . import areas, codes
+
+    notes: list[str] = []
+    if unit == "municipality":
+        code5 = w["municipality_code"].map(areas.safe_code5)
+        if (n := int(code5.isna().sum())):
+            notes.append(f"市区町村コードが読めない病棟 {n} 件は除外")
+        w = w.assign(area_code=code5.map(lambda c: codes.ward_to_city(c) if c else None)).dropna(subset=["area_code"])
+        cities = codes.designated_cities()
+        names = w.drop_duplicates("area_code").set_index("area_code")["municipality_name"].to_dict()
+        name_of = lambda c: cities.get(c) or names.get(c)  # noqa: E731
+    elif unit == "secondary_medical_area":
+        w = w.assign(area_code=w["secondary_area_code"])
+        name_of = w.drop_duplicates("area_code").set_index("area_code")["secondary_area_name"].to_dict().get
+    elif unit == "koso_kuiki":
+        w = w.assign(area_code=w["koso_kuiki_code"])
+        name_of = w.drop_duplicates("area_code").set_index("area_code")["koso_kuiki_name"].to_dict().get
+    elif unit == "prefecture":
+        w = w.assign(area_code=w["pref_code"])
+        name_of = codes.PREFECTURES.get
+    else:
+        raise ValueError(f"集計単位 {unit!r} には対応していません")
+    return w, name_of, notes
+
+
+def _facility_lead(w: pd.DataFrame, t: pd.DataFrame) -> pd.DataFrame:
+    """医療機関ごとの表 t（列 od_facility_code）に、area_code・area_name と所在地の列を付ける。"""
+    info = (w.drop_duplicates("od_facility_code")
+            .set_index("od_facility_code")[["pref_code", "facility_name", *FACILITY_COLUMNS[1:]]])
+    t = t.merge(info, left_on="od_facility_code", right_index=True, how="left")
+    t["area_code"] = t["pref_code"] + "-" + t["od_facility_code"].astype(str)
+    t["area_name"] = t["facility_name"]
+    return t
+
+
 def beds_by_function(
     wards: pd.DataFrame, unit: str, function_col: str = "w016"
 ) -> tuple[pd.DataFrame, list[str]]:
@@ -385,38 +428,13 @@ def beds_by_function(
       prefecture              都道府県
     病棟のない地域は行がない（人口あたりの値にするときは、人口の表と結合して0にする）。
     """
-    from . import areas, codes
-
     w, notes = _classify(wards, function_col)
     if unit == "facility":
-        info = (w.drop_duplicates("od_facility_code")
-                .set_index("od_facility_code")[["pref_code", "facility_name", *FACILITY_COLUMNS[1:]]])
-        t = _pivot(w, ["od_facility_code"]).merge(info, left_on="od_facility_code", right_index=True, how="left")
-        t["area_code"] = t["pref_code"] + "-" + t["od_facility_code"].astype(str)
-        t["area_name"] = t["facility_name"]
+        t = _facility_lead(w, _pivot(w, ["od_facility_code"]))
         lead = ["area_code", "area_name", *FACILITY_COLUMNS]
     else:
-        if unit == "municipality":
-            code5 = w["municipality_code"].map(areas.safe_code5)
-            if (n := int(code5.isna().sum())):
-                notes.append(f"市区町村コードが読めない病棟 {n} 件は除外")
-            w = w.assign(area_code=code5.map(lambda c: codes.ward_to_city(c) if c else None)).dropna(subset=["area_code"])
-            cities = codes.designated_cities()
-            names = w.drop_duplicates("area_code").set_index("area_code")["municipality_name"].to_dict()
-            name_of = lambda c: cities.get(c) or names.get(c)  # noqa: E731
-        elif unit == "secondary_medical_area":
-            w = w.assign(area_code=w["secondary_area_code"])
-            names = w.drop_duplicates("area_code").set_index("area_code")["secondary_area_name"].to_dict()
-            name_of = names.get
-        elif unit == "koso_kuiki":
-            w = w.assign(area_code=w["koso_kuiki_code"])
-            names = w.drop_duplicates("area_code").set_index("area_code")["koso_kuiki_name"].to_dict()
-            name_of = names.get
-        elif unit == "prefecture":
-            w = w.assign(area_code=w["pref_code"])
-            name_of = codes.PREFECTURES.get
-        else:
-            raise ValueError(f"集計単位 {unit!r} には対応していません")
+        w, name_of, more = _ward_areas(w, unit)
+        notes += more
         t = _pivot(w, ["area_code"])
         t.insert(1, "area_name", t["area_code"].map(name_of))
         lead = ["area_code", "area_name"]
@@ -425,3 +443,89 @@ def beds_by_function(
     for c in [*cols, "beds_active", "beds_closed"]:
         t[c] = t[c].astype("Int64")
     return t.sort_values("area_code").reset_index(drop=True), notes
+
+
+# 病床稼働率：在棟患者延べ数（w111、令和6年4月1日〜令和7年3月31日の1年間）÷（許可病床数 × 日数）
+PATIENT_DAYS = "w111"
+PERIOD_DAYS = 365  # 令和6年4月1日〜令和7年3月31日
+WARD_RATE_MAX = 150  # 病棟の稼働率（％）がこれを超える病棟は、病床数と延べ数の時点がずれているか誤りとみなして除く
+OCCUPANCY_GROUPS = {"acute_all": ["high_acute", "acute"], **{f: [f] for f in FUNCTIONS.values()}}
+
+
+def occupancy_by_function(wards: pd.DataFrame, unit: str, function_col: str = "w016") -> tuple[pd.DataFrame, list[str]]:
+    """病棟票から、集計単位ごと・医療機能ごとの病床稼働率（％）を出す。
+
+    列：patient_days_{g}（在棟患者延べ数の合計）、bed_days_{g}（許可病床数 × 365 の合計）、occupancy_{g}_pct、
+    wards_excluded（除いた病棟の数）。g は acute_all（高度急性期＋急性期）・high_acute・acute・recovery・chronic。
+    休棟中の病棟のほか、次の病棟を除く：在棟患者延べ数が0か欠損（1年間に入院患者のいない病棟。年度の途中に開いた病棟など）、
+    病棟の稼働率が WARD_RATE_MAX ％を超える病棟（許可病床数は2025年7月1日、延べ数はその前の1年間で、
+    そのあいだに病床を減らした病棟や、報告の誤りとみられるもの）。医療機能も2025年7月1日時点のもの。
+    """
+    w, notes = _classify(wards, function_col)
+    w = w[w["fn"] != "closed"].copy()
+    days = pd.to_numeric(w[PATIENT_DAYS], errors="coerce").astype(float)
+    beds = w["beds"].astype(float)
+    empty = days.isna() | (days <= 0)
+    over = ~empty & ((beds <= 0) | (days / (beds * PERIOD_DAYS) * 100 > WARD_RATE_MAX))
+    if empty.any():
+        notes.append(f"在棟患者延べ数が0か欠損の病棟 {int(empty.sum())} 件（許可病床 {int(beds[empty].sum()):,} 床）は除外")
+    if over.any():
+        notes.append(f"病棟の稼働率が{WARD_RATE_MAX}％を超える病棟 {int(over.sum())} 件（許可病床 {int(beds[over].sum()):,} 床）は除外")
+    w = w.assign(pdays=days, bdays=beds * PERIOD_DAYS, excluded=(empty | over).astype(int))
+    if unit == "facility":
+        keys, lead = ["od_facility_code"], ["area_code", "area_name", *FACILITY_COLUMNS]
+    else:
+        w, name_of, more = _ward_areas(w, unit)
+        notes += more
+        keys, lead = ["area_code"], ["area_code", "area_name"]
+    t = w.groupby(keys)["excluded"].sum().rename("wards_excluded").reset_index()
+    t["wards_excluded"] = t["wards_excluded"].astype("Int64")
+    kept = w[w["excluded"] == 0]
+    for g, fns in OCCUPANCY_GROUPS.items():
+        s = kept[kept["fn"].isin(fns)].groupby(keys)[["pdays", "bdays"]].sum()
+        s.columns = [f"patient_days_{g}", f"bed_days_{g}"]
+        t = t.merge(s, left_on=keys, right_index=True, how="left")
+        for c in s.columns:
+            t[c] = t[c].fillna(0).round().astype("Int64")
+        b = t[f"bed_days_{g}"].astype("Float64")
+        t[f"occupancy_{g}_pct"] = (t[f"patient_days_{g}"] / b.where(b > 0) * 100).round(1)
+    if unit == "facility":
+        t = _facility_lead(w, t)
+    else:
+        t.insert(1, "area_name", t["area_code"].map(name_of))
+    cols = [c for g in OCCUPANCY_GROUPS for c in (f"patient_days_{g}", f"bed_days_{g}", f"occupancy_{g}_pct")]
+    return t[[*lead, *cols, "wards_excluded"]].sort_values("area_code").reset_index(drop=True), notes
+
+
+def with_population(
+    beds: pd.DataFrame, population: pd.DataFrame, bed_cols: list[str], pop_col: str, unit: str
+) -> tuple[pd.DataFrame, list[str]]:
+    """beds_by_function の表（地域の単位）に人口を付ける。人口の表にあって病棟のない地域は病床0として残す。
+
+    人口のまとめ方は chiiki_od.areas（市区町村は政令市を市にまとめる。二次医療圏・構想区域は reference/koso_kuiki.csv）。
+    """
+    from . import areas
+
+    if unit == "municipality":
+        pop, pop_notes = areas.municipality_population(population, pop_col)
+        pop = pop.rename(columns={"code5": "area_code", "municipality_name": "area_name"})
+    else:
+        pop, pop_notes = areas.to_unit(areas.population_units(population), [pop_col], unit)
+    notes = [f"人口：{n}" for n in pop_notes]
+    word = areas.UNIT_WORDS[unit]
+    res = pop[["area_code", "area_name", pop_col]].merge(
+        beds[["area_code", "area_name", *bed_cols]], on="area_code", how="outer", suffixes=("", "_beds"))
+    if (n := int(res[pop_col].isna().sum())):
+        notes.append(f"人口が対応しない{word} {n} 件（{', '.join(res.loc[res[pop_col].isna(), 'area_code'].head(5))}）")
+    if (n := int(res[bed_cols[0]].isna().sum())):
+        notes.append(f"病棟票に病棟がない{word} {n} 件は病床0とした")
+    res["area_name"] = res["area_name"].fillna(res["area_name_beds"])
+    for c in bed_cols:
+        res[c] = res[c].fillna(0).astype("Int64")
+    return res.drop(columns="area_name_beds").sort_values("area_code").reset_index(drop=True), notes
+
+
+def per(num: pd.Series, den: pd.Series, scale: float, digits: int) -> pd.Series:
+    """num ÷ den × scale（分母が0か欠損なら欠損）。"""
+    d = den.astype("Float64")
+    return (num.astype("Float64") / d.where(d > 0) * scale).round(digits)

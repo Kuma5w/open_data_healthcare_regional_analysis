@@ -1,0 +1,131 @@
+id: emergency_surgeries_per_100k
+version: 0.1.0
+status: draft
+name: 緊急手術の件数の目安（手術の休日・時間外・深夜加算、人口10万人あたり、病院）
+short_description: 病院が緊急のために休日・時間外・深夜に行った手術の件数（加算の算定件数）を、人口10万人あたりと実数で、構想区域・二次医療圏・市区町村・都道府県・医療機関ごとに比べる。区域の中でどの病院に集まっているか、手術総数に占める割合も出す
+unit_of_analysis: koso_kuiki
+unit_note: >
+  構想区域・二次医療圏・市区町村・都道府県・医療機関を切り替えて見られる（初期表示は構想区域）。
+  地域の値は、病院の所在地の市区町村を reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）でまとめ、人口の分母と同じ対応にそろえる。市区町村の単位では政令指定都市を市にまとめる。
+  医療機関の単位では、病床機能報告の公表データにある医療機関名をそのまま出し、医療機関が報告した構想区域の中での割合と順位を付ける。医療機関の単位には人口あたりの値はない（値の種類は実数だけ）。
+
+numerator:
+  description: >
+    病院の手術の休日加算1及び2・時間外加算1及び2・深夜加算1及び2の算定件数の合計（令和6年4月〜令和7年3月の1年間。病床機能報告 様式2 m158・m159・m160 の年間合計を病院ごとに足したもの）。
+    緊急のために休日・診療時間外・深夜に行った手術に算定する加算で、全身麻酔の手術に限らない
+  dataset: bed_function_report_r7_form2_annual
+  as_of: 令和6年4月〜令和7年3月
+denominator:
+  description: 人口（住民基本台帳に基づく人口、令和7年1月1日。外国人住民を含む）
+  dataset: population_jumin_r7
+  as_of: 2025年1月1日
+datasets:
+  - bed_function_report_r7_facility
+  - bed_function_report_r7_ward
+datasets_note: 病院の所在地・救急の告示・認定（施設票）と医療機関名（病棟票）に
+formula: （手術の休日加算 ＋ 時間外加算 ＋ 深夜加算の算定件数）÷ 人口 × 100,000
+
+intent: >
+  地域医療構想策定ガイドラインは、急性期拠点機能を担う医療機関の協議で、各医療機関の全身麻酔手術件数・緊急手術件数や救急搬送受入件数などの診療実績を確認するとし、
+  区域の急性期拠点機能の数を考えるときも、区域全体の全身麻酔手術件数や緊急手術件数を他の地域や全国と比べるよう求めている（Ⅱ-４（２）① ア）。
+  協議の基本となるデータ（別添４）でも、手術件数の確認するデータに「緊急手術件数等」を挙げている。
+  令和8年度からの医療機関機能報告では、緊急手術・処置の件数を診療科別の時間外加算・休日加算・深夜加算の算定件数で報告することになっている（別添２）。
+  この指標は、それに先立って、病床機能報告（令和7年度）の手術の休日・時間外・深夜加算の算定件数を緊急手術の件数の目安として使い、
+  地域ごとに人口あたりで比べ、区域の中でどの病院に集まっているか（最も多い病院の割合、8割に届く病院の数）を出す。
+  地域プロファイルでは「急性期と病院」のブロックに、全身麻酔の手術件数と並べる。
+
+why_this_denominator: >
+  地域に住む人の数（住民基本台帳）を分母にし、人口の規模が違う地域を比べられるようにした。実績の期間（令和6年4月〜令和7年3月）のなかほどに近い令和7年1月1日の人口を使った。
+  救急車の受入件数・全身麻酔の手術件数の指標と同じ分母にそろえている。件数は病院の所在地で数えるので、患者の流出入の影響を受ける。
+
+interpretation: >
+  値が大きいほど、地域の病院が人口に比べて多くの手術を緊急のために休日・時間外・深夜に行っている。全国では人口10万人あたり233.4件（年間 290,203件。うち休日 74,979件、時間外 126,720件、深夜 88,504件）。
+  都道府県では埼玉県 177.4件から高知県 344.7件、構想区域では南檜山 5.2件から安房 617.4件まで開きがあり、構想区域の中央値は212.0件。
+  手術総数に占める割合は全国で4.4％、構想区域の中央値は4.3％。
+  件数が最も多い病院の割合は構想区域の中央値で57.2％、8割に届く病院の数の中央値は2病院で、1つの病院だけで8割に届く構想区域が94ある。救急車の受け入れより、少数の病院に集まりやすい。
+
+policy_questions:
+  - 人口あたりの緊急手術の件数の目安が、人口規模の近いほかの構想区域と比べて多い・少ない区域はどこか
+  - 緊急手術は、区域の中の少数の病院に集まっているか。休日・夜間の手術を担う病院はどこか
+  - 救急車の受入件数が多い病院と、緊急手術の件数が多い病院は同じか
+
+caveats:
+  - 加算の算定件数で、緊急手術そのものの件数ではない。加算は、緊急のために休日・保険医療機関の表示する診療時間以外の時間・深夜に行った手術に算定するもので、平日の診療時間内に行った緊急手術は入らない。
+  - 加算1は施設基準の届出が要る（休日・夜間の手術に対応する体制、急性期医療の実績、勤務医の負担の軽減など）。加算1と加算2では算定できる患者や条件が違うので、届出の有無で、同じような緊急手術でも数えられ方が違うことがある。算定の条件は診療報酬点数表（第10部手術の通則12）で確かめる。
+  - 全身麻酔の手術に限らない。小さな処置に近い手術も含まれる。
+  - 病床機能報告 様式2（病棟ごとの算定件数）の年間合計。外来で手術をして入院しなかった患者の分がどこまで入るかは確かめていない（報告マニュアルで要確認）。病棟ごとの値を病院ごとに足した。
+  - 病院だけを数え、有床診療所は含めない。様式2 に行のない病院（24病院）は件数が分からないので、地域の値では0として足した。
+  - 実績は令和6年4月〜令和7年3月の1年間（令和7年度病床機能報告）。様式2 の年間の値には秘匿がない。報告の誤りを個別には確かめていない。
+  - 地域の値は医療機関の所在地で数える。患者の住所ではないので、ほかの区域から来る患者が多い区域では人口あたりの値が大きく、流出の多い区域では小さく出る。
+  - 分母は住民基本台帳（令和7年1月1日、外国人住民を含む）。病院の所在地の市区町村と構想区域・二次医療圏の対応は reference/koso_kuiki.csv。医療機関の単位の割合と順位は、医療機関が報告した構想区域で比べる。
+  - 集まり方の列：「件数が最も多い病院の割合」は区域の件数のうち1番目の病院の割合、「8割に届く病院の数」は件数の多い順に足して区域の件数の8割に届くまでの病院の数。
+  - ガイドラインは、診療実績の相対順位だけで急性期拠点機能を担う医療機関を機械的に決めることは適切でないとしている（Ⅱ-４（２）①）。協議の材料の1つとして使う。
+
+alternatives:
+  - id: ga_surgeries_per_100k
+    reason: 全身麻酔の手術件数（人口10万人あたり）。予定手術を含む手術の規模と並べて見る
+  - id: ambulance_per_100k
+    reason: 救急車の受入件数（人口10万人あたり）。救急の受け入れと緊急手術を並べて見る
+  - id: emergency_surgeries_by_department
+    reason: 医療機関機能報告（令和8年度から）の診療科別の時間外・休日・深夜加算の算定件数で、診療科ごとに見る
+
+authors:
+  - name: H.I.
+
+script: indicators/emergency_surgeries_per_100k.py
+
+output:
+  units: [koso_kuiki, secondary_medical_area, municipality, prefecture, facility]
+  area_code: area_code
+  area_name: area_name
+  value: emergency_surgeries_per_100k
+  numerator: emergency_surgeries
+  denominator: pop_total
+  scale: 100000
+  digits: 1
+  unit: 件
+  measures:
+    - {column: emergency_surgeries_per_100k, kind: rate, units: [koso_kuiki, secondary_medical_area, municipality, prefecture]}
+    - column: emergency_surgeries
+      kind: count
+      formula: "手術の休日加算 ＋ 時間外加算 ＋ 深夜加算の算定件数（実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "人口でそろえず、緊急のために休日・時間外・深夜に行った手術の件数そのものを見る。医療機関の単位では、構想区域の中での順位と割合も並べる。"
+      interpretation: "値が大きいほど、休日・時間外・深夜の緊急手術を多く行っている。地域の値は人口の大きい地域ほど大きく出るので、地域どうしは人口あたりで比べる。医療機関の単位では、同じ構想区域の病院と比べる。"
+  columns:
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
+    - {name: emergency_surgeries, label: 緊急手術の件数の目安（休日・時間外・深夜加算の算定件数、年間）, unit: 件}
+    - {name: surgery_holiday, label: うち手術の休日加算, unit: 件}
+    - {name: surgery_overtime, label: うち手術の時間外加算, unit: 件}
+    - {name: surgery_night, label: うち手術の深夜加算, unit: 件}
+    - {name: surgeries, label: 手術総数（年間）, unit: 件}
+    - {name: ga_surgeries, label: 全身麻酔の手術件数（年間）, unit: 件}
+    - {name: emergency_share_pct, label: 手術総数に占める割合, unit: ％}
+    - {name: pop_total, label: 人口, unit: 人}
+    - {name: emergency_surgeries_per_100k, label: 人口10万人あたり緊急手術の件数の目安, unit: 件}
+  unit_columns:
+    koso_kuiki: &region
+      - {name: hospitals_with, label: 加算を算定した病院の数, unit: 施設}
+      - {name: top_share_pct, label: 件数が最も多い病院の割合（集まり方）, unit: ％}
+      - {name: hospitals_80pct, label: 多い順に足して8割に届く病院の数（集まり方）, unit: 施設}
+    secondary_medical_area: *region
+    municipality: *region
+    prefecture: *region
+    facility:
+      - {name: od_facility_code, label: オープンデータ医療機関コード}
+      - {name: medical_code_ika, label: 医療機関コード（医科）}
+      - {name: secondary_area_name, label: 二次医療圏}
+      - {name: koso_kuiki_name, label: 構想区域}
+      - {name: municipality_name, label: 市区町村}
+      - {name: designation, label: 救急の告示・認定（三次救急・二次救急・救急告示）}
+      - {name: koso_rank, label: 構想区域の中の順位（件数の多い順）, unit: 位}
+      - {name: koso_share_pct, label: 構想区域の件数に占める割合, unit: ％}
+
+references:
+  - title: 令和7年度病床機能報告公表データ（厚生労働省）
+    url: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/open_data_00020.html
+  - title: 地域医療構想策定ガイドライン（2026）Ⅱ-１（１）別添２（緊急手術・処置の件数）、Ⅱ-４（２）① 急性期拠点機能、別添４ 協議にあたって基本となるデータ②
+
+created: "2026-12-11"
+updated: "2026-12-11"

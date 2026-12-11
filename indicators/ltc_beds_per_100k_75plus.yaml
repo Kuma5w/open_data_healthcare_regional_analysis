@@ -1,0 +1,93 @@
+id: ltc_beds_per_100k_75plus
+version: 0.1.0
+status: draft
+name: 75歳以上人口10万人あたり療養病床数
+short_description: 病院と一般診療所の療養病床の量を、75歳以上人口に対して構想区域・二次医療圏・市区町村・都道府県ごとに比べる（医療施設調査）
+unit_of_analysis: koso_kuiki
+unit_note: >
+  構想区域・二次医療圏・市区町村・都道府県を切り替えて見られる（初期表示は構想区域）。
+  市区町村の単位では、政令指定都市は市単位にまとめる。二次医療圏・構想区域・都道府県の値は、区単位の病床数と人口を reference/koso_kuiki.csv（令和7年度病床機能報告の構想区域マスタ）でまとめたもの。
+
+numerator:
+  description: 療養病床数（病院の療養病床 ＋ 一般診療所の療養病床。医療施設調査の市区町村別の表）
+  dataset: medical_facility_survey_r7
+  as_of: 令和7年10月1日
+denominator:
+  description: 75歳以上人口（総計＝日本人住民＋外国人住民）。市区町村と政令市の区の行を集計単位ごとに合計
+  dataset: population_jumin_r8
+  as_of: 2026年1月1日
+formula: 療養病床数（病院＋一般診療所）÷ 75歳以上人口 × 100,000
+
+intent: >
+  地域医療構想策定ガイドラインは、慢性期の医療需要に対する体制を、療養病床・在宅医療・介護保険施設を組み合わせて一体的に検討するとし、
+  まず療養病床数、在宅医療を提供する医療機関数、介護老人保健施設・介護医療院・特別養護老人ホームなどの定員数・人口当たりの定員数を確認するよう求めている（Ⅱ-７（２）①）。
+  この指標は、そのうち療養病床の量を75歳以上人口あたりで比べる。病床機能報告で慢性期と報告された病床（chronic_beds_per_100k_75plus）と並べて見る。
+
+why_this_denominator: >
+  療養病床の入院患者は高齢者、とくに75歳以上が中心なので、慢性期・回復期の病床の指標と同じく75歳以上人口を分母にした。
+  医療施設調査の時点（2025年10月1日）に近い令和8年1月1日の人口を使った（医療施設調査を使うほかの指標と同じ）。
+
+interpretation: >
+  値が大きいほど、75歳以上人口に対して療養病床が多い。全国では75歳以上人口10万人あたり1,270.7床（268,209床。うち病院 264,656床、一般診療所 3,553床）。
+  都道府県では岐阜県 691.8床から高知県 2,947.8床まで4倍以上の開きがあり、構想区域の中央値は1,187.3床、最も多いのは北空知 4,664.1床。療養病床のない構想区域が3、市区町村では1,741のうち707ある。
+  療養病床でも回復期（地域包括ケア病棟など）と報告された病棟があるので、慢性期と報告された病床（chronic_beds_per_100k_75plus）とは一致しない。
+
+policy_questions:
+  - 75歳以上人口に対して療養病床が少ない構想区域で、介護保険施設の定員や在宅医療の資源はどれくらいあるか
+  - 療養病床と、慢性期と報告された病床の数が大きく違う区域はどこか
+
+caveats:
+  - 医療法の病床の種別としての療養病床で、医療療養・回復期リハビリテーション病棟・地域包括ケア病棟などの使い方は区別しない。慢性期の医療を提供しているかどうかは、病床機能報告の慢性期（chronic_beds_per_100k_75plus）と合わせて見る。
+  - 介護医療院や介護老人保健施設・特別養護老人ホームの定員は含まない。
+  - 所在地で数えるので、市区町村の値は住民のための病床の量ではない。患者の構想区域間の流出入も反映しない。
+  - 分子（2025年10月1日）と分母（2026年1月1日）の時点がずれている。
+  - 二次医療圏・構想区域は令和7年度病床機能報告の構想区域マスタによる（二次医療圏330、構想区域339）。両者が違うのは秋田県と三重県だけで、ほかの都道府県では同じ値になる。
+  - 人口の少ない町村では、1つの病院の有無で値が大きく変わる。
+
+alternatives:
+  - id: chronic_beds_per_100k_75plus
+    reason: 病床機能報告で慢性期と報告された病床（同じ分母）
+  - id: ltc_facility_capacity_per_75plus
+    reason: 介護老人保健施設・介護医療院・特別養護老人ホームの定員（未作成）
+
+authors:
+  - name: H.I.
+
+script: indicators/ltc_beds_per_100k_75plus.py
+
+output:
+  units: [koso_kuiki, secondary_medical_area, municipality, prefecture]
+  area_code: area_code
+  area_name: area_name
+  value: ltc_beds_per_100k_75plus
+  numerator: ltc_beds
+  denominator: pop_75plus
+  scale: 100000
+  digits: 1
+  unit: 床／75歳以上人口10万人
+  measures:
+    - {column: ltc_beds_per_100k_75plus, kind: rate}
+    - column: ltc_beds
+      kind: count
+      formula: "療養病床数（病院＋一般診療所、実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "75歳以上人口でそろえず、区域にある療養病床の数そのものを見る。"
+      interpretation: "値が大きいほど、区域に療養病床が多い。人口の大きい地域ほど大きく出るので、地域どうしの多い少ないは人口あたりで比べる。"
+  columns:
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
+    - {name: ltc_beds, label: 療養病床数（病院＋一般診療所）, unit: 床}
+    - {name: ltc_beds_hospital, label: うち病院, unit: 床}
+    - {name: ltc_beds_clinic, label: うち一般診療所, unit: 床}
+    - {name: pop_75plus, label: 75歳以上人口, unit: 人}
+    - {name: ltc_beds_per_100k_75plus, label: 75歳以上人口10万人あたり療養病床数, unit: 床／75歳以上人口10万人}
+
+references:
+  - title: 医療施設調査（厚生労働省、e-Stat）
+    url: https://www.e-stat.go.jp/stat-search/files?toukei=00450021
+  - title: 住民基本台帳に基づく人口、人口動態及び世帯数（総務省）
+    url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
+  - title: 地域医療構想策定ガイドライン（2026）Ⅱ-７（２）① 慢性期の医療提供体制の一体的な確保
+
+created: "2026-12-11"
+updated: "2026-12-11"

@@ -6,6 +6,7 @@
   年間の値には秘匿がない（月別の値には秘匿がある）。夜間・時間外は休日を除く（報告マニュアル）ので、2つを足せる
 - 全身麻酔の手術件数・手術総数：様式2 病棟票の年間合計（m101・m088。秘匿なし）を病院ごとに足す。
   様式2 に行のない病院は欠損（0 にしない）
+- 緊急手術の件数の目安：様式2 の手術の休日加算1及び2・時間外加算1及び2・深夜加算1及び2（m158〜m160）の算定件数の合計（emergency_surgeries）
 - 救急の告示・認定：施設票の三次救急医療施設・二次救急医療施設・救急告示病院の有無（f100〜f102）
 - 急性期病院A・B基準（実績）の目安：令和8年度診療報酬改定の急性期病院A・B一般入院料の実績要件のうち、
   救急搬送件数と全身麻酔の手術件数の基準を、病床機能報告の救急車の受入件数と全身麻酔の手術件数に当てはめたもの（届出ではない）
@@ -30,7 +31,10 @@ SAMPLE = "acute_care_hospital_sample.csv"
 # 施設票・様式2 の列 → この処理での名前
 FACILITY_VALUES = {"f155": "ambulance", "f129": "night_visits", "f103": "holiday_visits",
                    "f142": "night_admitted", "f116": "holiday_admitted"}
-FORM2_VALUES = {"m101": "ga_surgeries", "m088": "surgeries"}
+FORM2_VALUES = {"m101": "ga_surgeries", "m088": "surgeries",
+                "m158": "surgery_holiday", "m159": "surgery_overtime", "m160": "surgery_night"}
+# 緊急手術の件数の目安：手術の休日加算・時間外加算・深夜加算（それぞれ1及び2）の算定件数の合計
+EMERGENCY_PARTS = ["surgery_holiday", "surgery_overtime", "surgery_night"]
 DESIGNATIONS = {"f100": "三次", "f101": "二次", "f102": "告示"}
 
 # 急性期病院A・B一般入院料の実績要件（令和8年度診療報酬改定）。救急搬送件数・全身麻酔の手術件数は年間
@@ -58,7 +62,7 @@ def load_hospitals(sample: bool = False) -> pd.DataFrame:
 
     列：od_facility_code・facility_name・pref_code・code5（所在地の市区町村、政令市は区。古いコードは読み替え済み）・
     municipality_name・secondary_area_name・koso_kuiki_code・koso_kuiki_name（医療機関が報告したもの）・medical_code_ika・
-    designation（三次・二次・告示）・FACILITY_VALUES と FORM2_VALUES の値
+    designation（三次・二次・告示）・FACILITY_VALUES と FORM2_VALUES の値・emergency_surgeries（緊急手術の件数の目安）
     """
     if sample:
         h = pd.read_csv(paths.FIXTURES / SAMPLE, dtype={"od_facility_code": str, "pref_code": str, "code5": str,
@@ -66,6 +70,7 @@ def load_hospitals(sample: bool = False) -> pd.DataFrame:
         h["designation"] = h["designation"].fillna("")
         for c in [*FACILITY_VALUES.values(), *FORM2_VALUES.values()]:
             h[c] = h[c].astype("Float64")
+        h["emergency_surgeries"] = h[EMERGENCY_PARTS].sum(axis=1, min_count=1).astype("Float64")
         return h
     info = ["od_facility_code", "pref_code", "secondary_area_code", "secondary_area_name", "koso_kuiki_code",
             "koso_kuiki_name", "municipality_code", "municipality_name", "medical_code_ika"]
@@ -89,9 +94,10 @@ def load_hospitals(sample: bool = False) -> pd.DataFrame:
     h["code5"], _ = areas.to_current(code5)
     for c in [*FACILITY_VALUES.values(), *FORM2_VALUES.values()]:
         h[c] = pd.to_numeric(h[c]).astype("Float64")
+    h["emergency_surgeries"] = h[EMERGENCY_PARTS].sum(axis=1, min_count=1).astype("Float64")
     keep = ["od_facility_code", "facility_name", "pref_code", "code5", "municipality_name", "secondary_area_name",
             "koso_kuiki_code", "koso_kuiki_name", "medical_code_ika", "designation",
-            *FACILITY_VALUES.values(), *FORM2_VALUES.values()]
+            *FACILITY_VALUES.values(), *FORM2_VALUES.values(), "emergency_surgeries"]
     return h[keep].sort_values("od_facility_code").reset_index(drop=True)
 
 

@@ -7,6 +7,7 @@
   F005 人吉療養病院（人吉市、球磨）：慢性期40   F006 八代総合病院（八代市）：回復期30・急性期70
 """
 
+import pandas as pd
 import pytest
 
 from chiiki_od import runner
@@ -131,3 +132,68 @@ def test_recovery_beds_per_75plus_trend_matches_snapshot_in_2025():
     for unit in ("secondary_medical_area", "municipality", "prefecture"):
         u, _ = _run("recovery_beds_per_100k_75plus_trend", unit=unit)
         assert sorted(u["report_year"].unique()) == ["2021年", "2022年", "2023年", "2024年", "2025年"]
+
+
+# 在棟患者延べ数（tests/fixtures/bfr_ward_sample.csv の w111）：
+#   F001 高度急性期50床 14,600（80％）・急性期100床 27,375（75％）・回復期50床 16,425（90％）
+#   F002 慢性期60床 19,710（90％）、休棟30床 0   F003 急性期80床 0（1年間に入院患者なし）
+#   F004 回復期24床 7,008（80％）   F005 慢性期40床 13,140（90％）   F006 回復期30床 9,855（90％）・急性期70床 17,885（70％）
+
+
+def test_acute_beds_per_100k():
+    d, notes = _run("acute_beds_per_100k")
+    assert d.loc["0104", ["beds_acute_all", "beds_high_acute", "beds_acute", "pop_total"]].tolist() == [150, 50, 100, 35000]
+    assert d.loc["0104", "acute_beds_per_100k"] == pytest.approx(428.6)
+    assert d.loc["4312", "acute_beds_per_100k"] == pytest.approx(round(80 / 11000 * 100000, 1))
+    assert d.loc["4310", "acute_beds_per_100k"] == pytest.approx(0.0)  # 急性期の病床のない区域も残る
+    muni, _ = _run("acute_beds_per_100k", unit="municipality")
+    assert muni.loc["01100", ["beds_acute_all", "pop_total"]].tolist() == [150, 50000]  # 札幌市は市の合計行
+    assert any(n.startswith("全国") for n in notes)
+
+
+def test_bed_occupancy():
+    d, notes = _run("bed_occupancy")
+    s = d.loc["0104"]
+    assert s["occupancy_acute_all_pct"] == pytest.approx(round((14600 + 27375) / (150 * 365) * 100, 1))
+    assert s["occupancy_high_acute_pct"] == pytest.approx(80.0) and s["occupancy_acute_pct"] == pytest.approx(75.0)
+    assert s["occupancy_recovery_pct"] == pytest.approx(90.0) and s["occupancy_chronic_pct"] == pytest.approx(90.0)
+    assert s["wards_excluded"] == 0  # 休棟中の病棟は除外の数に入れない
+    # 熊本・上益城の急性期は延べ数0の1病棟だけ → 除いて値なし
+    assert d.loc["4312", "wards_excluded"] == 1 and pd.isna(d.loc["4312", "occupancy_acute_all_pct"])
+    assert d.loc["4312", "occupancy_recovery_pct"] == pytest.approx(80.0)
+    assert any("在棟患者延べ数が0か欠損の病棟 1 件" in n for n in notes)
+    f, _ = _run("bed_occupancy", unit="facility")
+    assert f.loc["43-F006", ["occupancy_acute_pct", "occupancy_recovery_pct"]].tolist() == [70.0, 90.0]
+
+
+def test_bed_occupancy_drops_implausible_wards():
+    """病棟の稼働率が150％を超える病棟（病床数と延べ数の時点のずれや誤り）は除く。"""
+    mod = runner.load_module("bed_occupancy")
+    wards = mod.load_inputs(sample=True)["wards"].copy()
+    wards.loc[wards["od_ward_code"] == "W08", "w111"] = 40 * 365 * 2  # 200％
+    t, notes = mod.compute(wards=wards)
+    d = t.set_index("area_code")
+    assert pd.isna(d.loc["4310", "occupancy_chronic_pct"]) and d.loc["4310", "wards_excluded"] == 1
+    assert any("150％を超える病棟 1 件" in n for n in notes)
+
+
+def test_chronic_beds_per_75plus():
+    d, notes = _run("chronic_beds_per_100k_75plus")
+    assert d.loc["0104", ["beds_chronic", "pop_75plus"]].tolist() == [60, 4000]
+    assert d.loc["0104", "chronic_beds_per_100k_75plus"] == pytest.approx(1500.0)
+    assert d.loc["4310", "chronic_beds_per_100k_75plus"] == pytest.approx(round(40 / 600 * 100000, 1))
+    assert d.loc["4312", "chronic_beds_per_100k_75plus"] == pytest.approx(0.0)  # 慢性期の病床のない区域も残る
+    assert any(n.startswith("全国") for n in notes)
+
+
+def test_ltc_beds_per_75plus():
+    mod = runner.load_module("ltc_beds_per_100k_75plus")
+    inputs = mod.load_inputs(sample=True)
+    fac = inputs["facilities"].copy()
+    fac.loc[fac["municipality_code"] == "43203", ["beds_ltc", "clinic_ltc_beds"]] = [40, 5]  # 人吉市の療養病床 45
+    res, notes = mod.compute(facilities=fac, population=inputs["population"])
+    d = res.set_index("area_code")
+    assert d.loc["4310", ["ltc_beds", "ltc_beds_hospital", "ltc_beds_clinic", "pop_75plus"]].tolist() == [45, 40, 5, 600]
+    assert d.loc["4310", "ltc_beds_per_100k_75plus"] == pytest.approx(7500.0)
+    assert d.loc["0104", "ltc_beds"] == 0
+    assert any("療養病床が0の構想区域" in n for n in notes)

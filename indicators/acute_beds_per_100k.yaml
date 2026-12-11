@@ -1,0 +1,101 @@
+id: acute_beds_per_100k
+version: 0.1.0
+status: draft
+name: 人口10万人あたり高度急性期・急性期の病床数
+short_description: 高度急性期・急性期と報告された病床の量を、人口に対して構想区域・二次医療圏・市区町村・都道府県ごとに比べる
+unit_of_analysis: koso_kuiki
+unit_note: >
+  構想区域・二次医療圏・市区町村・都道府県を切り替えて見られる（初期表示は構想区域）。
+  病床は病棟票の構想区域コード・二次医療圏コード（医療機関が報告したもの）、市区町村は医療機関の所在地（政令市は市にまとめる）で集計する。
+  人口は reference/koso_kuiki.csv で市区町村（政令市は区）からまとめる。
+
+numerator:
+  description: 2025年7月1日時点の医療機能を「高度急性期」または「急性期」と報告した病棟の許可病床数（一般病床 w019 ＋ 療養病床 w023）
+  dataset: bed_function_report_r7_ward
+  as_of: 2025年7月1日
+denominator:
+  description: 人口（住民基本台帳に基づく人口、総計＝日本人住民＋外国人住民）。市区町村と政令市の区の行を集計単位ごとに合計
+  dataset: population_jumin_r7
+  as_of: 2025年1月1日
+formula: 高度急性期・急性期の許可病床数 ÷ 人口 × 100,000
+
+intent: >
+  地域医療構想策定ガイドラインは、高度急性期と急性期を報告では分けたまま、地域での協議では一体として扱い、病床数も合計した数値で検討するよう求めている（Ⅰ-４、Ⅱ-４（２）③ ア）。
+  地域プロファイルにはこれまで高度急性期・急性期の病床の実数を載せていたが、人口の規模が違う地域どうしでは比べられない。
+  この指標は、高度急性期・急性期の病床の量を人口あたりで比べ、病床稼働率（bed_occupancy）と並べて、区域の病床の多さと使われ方を見る入口にする。
+
+why_this_denominator: >
+  急性期の入院は年齢を問わず起こり、救急車の受入件数・手術件数の指標も総人口を分母にしているので、それにそろえた。
+  病床機能報告の時点（2025年7月1日）に近い令和7年1月1日の人口を使った。高齢化の進んだ地域では急性期の入院の需要も多いので、高齢者の多い地域ほど値が大きく出やすい。
+
+interpretation: >
+  値が大きいほど、人口に対して高度急性期・急性期と報告された病床が多い。全国では人口10万人あたり502.3床（624,500床）。
+  都道府県では埼玉県 398.2床から高知県 743.2床、構想区域では宇城 205.7床から区中央部（東京都）1,194.8床まで開きがあり、構想区域の中央値は486.3床。
+  高度急性期だけでは構想区域の中央値が41.1床で、高度急性期の病床のない構想区域が69ある。
+  患者の流出入は反映しないので、大学病院などのある区域では大きく、隣の区域に入院する患者の多い区域では小さく出る。病床が使われているかは病床稼働率（bed_occupancy）と合わせて見る。
+
+policy_questions:
+  - 人口に対して高度急性期・急性期の病床が多い構想区域で、病床稼働率は低くないか
+  - 高度急性期・急性期の病床数を、必要病床数（2040年）と比べるとどうか（必要病床数との差には算出方法の違いが含まれる）
+
+caveats:
+  - 医療機能は、定性的な基準を参考に各医療機関が病棟ごとに1つ選んで報告したもの。実際の病棟には様々な病期の患者が入院している。高度急性期と急性期の区別は都道府県・医療機関によって違いがあると指摘されており、ガイドラインも協議では合わせて扱うとしている。
+  - 必要病床数は医療資源投入量から推計した地域全体の需要で、病棟ごとに1つの機能を選ぶ病床機能報告の病床数とは算出方法が違う。差があることだけで過不足とは言えない（ガイドライン Ⅰ-４、Ⅱ-４（２）③ イ）。
+  - 許可病床数で数えており、実際に稼働している病床数とは違う。休棟中の病棟は含めない。
+  - 有床診療所の病床は含まない（診療所票は医療機能を診療所単位で報告しており、病棟票と単位が違う）。
+  - 構想区域・二次医療圏は、病床機能報告に医療機関が報告したコードによる（令和7年度の構想区域マスタ）。人口は reference/koso_kuiki.csv で市区町村からまとめる。
+  - 市区町村の単位では、病院のない市区町村は0になる。病院の所在地で数えるため、市区町村の値は住民のための病床の量ではない。
+  - 分子（2025年7月1日）と分母（2025年1月1日）の時点が半年ずれている。
+  - 都道府県が個別に報告内容を更新している場合があり、都道府県の公表値と一致しないことがある。
+
+alternatives:
+  - id: bed_occupancy
+    reason: 高度急性期・急性期の病床が実際にどれくらい使われているか（病床稼働率）
+  - id: recovery_bed_share
+    reason: 区域の病床全体のうち、機能ごとの病床の構成（高度急性期・急性期の病床数も列にある）
+  - id: acute_beds_per_100k_adjusted
+    reason: 年齢調整や2040年の需要あたりで見る（患者調査・社人研の推計人口を使う。未作成）
+
+authors:
+  - name: H.I.
+
+script: indicators/acute_beds_per_100k.py
+
+output:
+  units: [koso_kuiki, secondary_medical_area, municipality, prefecture]
+  area_code: area_code
+  area_name: area_name
+  value: acute_beds_per_100k
+  numerator: beds_acute_all
+  denominator: pop_total
+  scale: 100000
+  digits: 1
+  unit: 床／人口10万人
+  measures:
+    - {column: acute_beds_per_100k, kind: rate}
+    - column: beds_acute_all
+      kind: count
+      formula: "高度急性期・急性期の許可病床数（実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "人口でそろえず、区域にある高度急性期・急性期の病床の数そのものを見る。必要病床数と比べるときの出発点になる。"
+      interpretation: "値が大きいほど、区域に高度急性期・急性期の病床が多い。人口の大きい地域ほど大きく出るので、地域どうしの多い少ないは人口あたりで比べる。"
+  columns:
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
+    - {name: beds_acute_all, label: 高度急性期・急性期の許可病床数, unit: 床}
+    - {name: beds_high_acute, label: うち高度急性期, unit: 床}
+    - {name: beds_acute, label: うち急性期, unit: 床}
+    - {name: pop_total, label: 人口, unit: 人}
+    - {name: acute_beds_per_100k, label: 人口10万人あたり高度急性期・急性期の病床数, unit: 床／10万人}
+    - {name: high_acute_beds_per_100k, label: 人口10万人あたり高度急性期の病床数, unit: 床／10万人}
+    - {name: acute_only_beds_per_100k, label: 人口10万人あたり急性期の病床数, unit: 床／10万人}
+
+references:
+  - title: 令和7年度病床機能報告公表データ（厚生労働省）
+    url: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/open_data_00020.html
+  - title: 住民基本台帳に基づく人口、人口動態及び世帯数（総務省）
+    url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
+  - title: 地域医療構想策定ガイドライン（2026）Ⅰ-４ 必要病床数と病床機能報告、Ⅱ-４（２）③ 病床に関する取組
+
+created: "2026-12-11"
+updated: "2026-12-11"

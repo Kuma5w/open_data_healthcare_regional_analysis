@@ -1,0 +1,106 @@
+id: homecare_area_data_r6
+title: 在宅医療にかかる地域別データ集（令和6年度分の更新。令和6年・令和5年のシート、市区町村別）
+publisher: 厚生労働省（医政局）
+source_page: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000061944.html
+license:
+  terms_url: https://www.mhlw.go.jp/chosakuken/index.html
+  attribution: 出典：厚生労働省「在宅医療にかかる地域別データ集」（令和6年度分データ更新版）を加工して作成
+  notes: 厚生労働省のホームページの利用規約による。データ集のもとの統計（医療施設調査の特別集計、薬局機能情報提供制度など）の出典は、コードブックの label と docs/datasets/homecare_area_data.md に書く。
+update_frequency: 年1回（データ集の更新）
+verified: true
+verified_note: >-
+  2026-12-11に 001681907.xlsx（ページの注記「令和６年度分データを更新しました」）で確認。令和6年・令和5年のシートとも1,741市区町村（政令市は市、特別区23）。
+  割合（自宅死・老人ホーム死の割合）を除くどの項目も、市区町村の合計が全国計の行と一致する。記号は令和6年のシートの「‐」2セルだけ（欠損にした）。
+parser: homecare
+files:
+- key: main
+  url: https://www.mhlw.go.jp/content/10800000/001681907.xlsx
+  as_of: 令和6年のシート（2024年1月〜12月の時点）・令和5年のシート（2023年）
+  format: xlsx
+columns:
+- {source: シート名（R6年・R５年）, name: year, type: str, description: r6（令和6年のシート）・r5（令和5年のシート）}
+- {source: 都道府県コード, name: pref_code, type: str, description: 2桁}
+- {source: 二次医療圏コード, name: secondary_area_code, type: str, description: 4桁（データ集の時点の二次医療圏。川崎市など複数の圏域にまたがる市は空）。指標では使わず reference/koso_kuiki.csv を使う}
+- {source: 市区町村コード, name: municipality_code, type: str, description: 5桁（検査数字なし）。政令市は市のコード（区の行はない）。東京都の特別区は区のコード}
+- {source: 県, name: pref_name, type: str}
+- {source: 市区町村, name: municipality_name, type: str}
+- {source: 区分, name: kubun, type: str, description: 市・町・村・区（特別区）}
+- {source: 項目番号 1, name: i01, type: float, description: 人口（人）。令和6年のシートは 2024-01-01、令和5年のシートは 2023-01-01}
+- {source: 項目番号 2, name: i02, type: float, description: 人口 うち65歳以上（人）。令和6年のシートは 2024-01-01、令和5年のシートは 2023-01-01}
+- {source: 項目番号 3, name: i03, type: float, description: 病院総数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 4, name: i04, type: float, description: 一般診療所総数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 5, name: i05, type: float, description: 在宅療養支援病院（施設）。令和6年のシートは 2024-03-31、令和5年のシートは 2023-03-31}
+- {source: 項目番号 6, name: i06, type: float, description: 在宅療養支援病院 うち 機能強化型(単独)（施設）。令和6年のシートは 2024-03-31、令和5年のシートは 2023-03-31}
+- {source: 項目番号 7, name: i07, type: float, description: 在宅療養支援病院 うち機能強化型(連携)（施設）。令和6年のシートは 2024-03-31、令和5年のシートは 2023-03-31}
+- {source: 項目番号 8, name: i08, type: float, description: 在宅療養支援病院 うち従来型（施設）。令和6年のシートは 2024-03-31、令和5年のシートは 2023-03-31}
+- {source: 項目番号 9, name: i09, type: float, description: 在宅療養支援診療所（施設）。令和6年のシートは 2024-03-31、令和5年のシートは 2023-03-31}
+- {source: 項目番号 10, name: i10, type: float, description: 在宅療養支援診療所 うち機能強化型(単独)（施設）。令和6年のシートは 2024-03-31、令和5年のシートは 2023-03-31}
+- {source: 項目番号 11, name: i11, type: float, description: 在宅療養支援診療所 うち機能強化型(連携)（施設）。令和6年のシートは 2024-03-31、令和5年のシートは 2023-03-31}
+- {source: 項目番号 12, name: i12, type: float, description: 在宅療養支援診療所 うち従来型（施設）。令和6年のシートは 2024-03-31、令和5年のシートは 2023-03-31}
+- {source: 項目番号 13, name: i13, type: float, description: 訪問診療 病院 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 14, name: i14, type: float, description: 訪問診療 病院 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 15, name: i15, type: float, description: 訪問診療 病院 うち、在宅療養支援病院 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 16, name: i16, type: float, description: 訪問診療 病院 うち、在宅療養支援病院 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 17, name: i17, type: float, description: 訪問診療 病院 うち、在宅療養支援病院以外 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 18, name: i18, type: float, description: 訪問診療 病院 うち、在宅療養支援病院以外 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 19, name: i19, type: float, description: 訪問診療 診療所 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 20, name: i20, type: float, description: 訪問診療 診療所 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 21, name: i21, type: float, description: 訪問診療 診療所 うち、在宅療養支援診療所 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 22, name: i22, type: float, description: 訪問診療 診療所 うち、在宅療養支援診療所 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 23, name: i23, type: float, description: 訪問診療 診療所 うち、在宅療養支援診療所以外 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 24, name: i24, type: float, description: 訪問診療 診療所 うち、在宅療養支援診療所以外 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 25, name: i25, type: float, description: 往診 病院 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 26, name: i26, type: float, description: 往診 病院 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 27, name: i27, type: float, description: 往診 病院 うち、在宅療養支援病院 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 28, name: i28, type: float, description: 往診 病院 うち、在宅療養支援病院 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 29, name: i29, type: float, description: 往診 病院 うち、在宅療養支援病院以外 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 30, name: i30, type: float, description: 往診 病院 うち、在宅療養支援病院以外 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 31, name: i31, type: float, description: 往診 診療所 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 32, name: i32, type: float, description: 往診 診療所 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 33, name: i33, type: float, description: 往診 診療所 うち、在宅療養支援診療所 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 34, name: i34, type: float, description: 往診 診療所 うち、在宅療養支援診療所 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 35, name: i35, type: float, description: 往診 診療所 うち、在宅療養支援診療所以外 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 36, name: i36, type: float, description: 往診 診療所 うち、在宅療養支援診療所以外 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 37, name: i37, type: float, description: 看取り 病院 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 38, name: i38, type: float, description: 看取り 病院 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 39, name: i39, type: float, description: 看取り 病院 うち、在宅療養支援病院 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 40, name: i40, type: float, description: 看取り 病院 うち、在宅療養支援病院 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 41, name: i41, type: float, description: 看取り 病院 うち、在宅療養支援病院以外 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 42, name: i42, type: float, description: 看取り 病院 うち、在宅療養支援病院以外 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 43, name: i43, type: float, description: 看取り 診療所 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 44, name: i44, type: float, description: 看取り 診療所 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 45, name: i45, type: float, description: 看取り 診療所 うち、在宅療養支援診療所 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 46, name: i46, type: float, description: 看取り 診療所 うち、在宅療養支援診療所 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 47, name: i47, type: float, description: 看取り 診療所 うち、在宅療養支援診療所以外 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 48, name: i48, type: float, description: 看取り 診療所 うち、在宅療養支援診療所以外 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 49, name: i49, type: float, description: 歯科診療所総数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 50, name: i50, type: float, description: 歯科訪問診療(診療所) 居宅 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 51, name: i51, type: float, description: 歯科訪問診療(診療所) 居宅 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 52, name: i52, type: float, description: 歯科訪問診療(診療所) 施設 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 53, name: i53, type: float, description: 歯科訪問診療(診療所) 施設 実施件数（件）。令和5年のシートは R5.9月間}
+- {source: 項目番号 54, name: i54, type: float, description: 在宅患者訪問看護・指導 病院 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 55, name: i55, type: float, description: 在宅患者訪問看護・指導 診療所 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 56, name: i56, type: float, description: 訪問看護(介護予防サービスを含む) 病院 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 57, name: i57, type: float, description: 訪問看護(介護予防サービスを含む) 診療所 施設数（施設）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 58, name: i58, type: float, description: 訪問看護ステーション（施設）。令和6年のシートは 2024-10-01、令和5年のシートは 2023-10-01}
+- {source: 項目番号 59, name: i59, type: float, description: 訪問看護ステーションの看護職員数(常勤換算)（人）。令和6年のシートは 2024-10-01、令和5年のシートは 2023-10-01}
+- {source: 項目番号 60, name: i60, type: float, description: 訪問看護ステーションの看護職員数(常勤換算) うち24時間対応のステーションの職員数(常勤換算)（人）。令和6年のシートは 2024-10-01、令和5年のシートは 2023-10-01}
+- {source: 項目番号 61, name: i61, type: float, description: 介護療養型医療施設病床数（床）。令和5年のシートは 2023-10-01}
+- {source: 項目番号 62, name: i62, type: float, description: 介護老人保健施設定員（人）。令和6年のシートは 2024-10-01、令和5年のシートは 2023-10-01}
+- {source: 項目番号 63, name: i63, type: float, description: 介護老人福祉施設定員（人）。令和6年のシートは 2024-10-01、令和5年のシートは 2023-10-01}
+- {source: 項目番号 64, name: i64, type: float, description: 小規模多機能型居宅介護事業所（施設）。令和6年のシートは 2024-10-01、令和5年のシートは 2023-10-01}
+- {source: 項目番号 65, name: i65, type: float, description: 複合型サービス事業所（施設）。令和6年のシートは 2024-10-01、令和5年のシートは 2023-10-01}
+- {source: 項目番号 66, name: i66, type: float, description: 自宅死の割合（％）。令和6年のシートは R6.1～R6.12、令和5年のシートは R5.1～R5.12}
+- {source: 項目番号 67, name: i67, type: float, description: 老人ホーム死の割合（％）。令和6年のシートは R6.1～R6.12、令和5年のシートは R5.1～R5.12}
+- {source: 項目番号 68, name: i68, type: float, description: 介護医療院定員（人）。令和6年のシートは 2024-10-01}
+- {source: 項目番号 69, name: i69, type: float, description: 薬局（施設）。令和6年のシートは 2024-12-01}
+- {source: 項目番号 70, name: i70, type: float, description: 開局時間外の対応(24時間対応)（施設）。令和6年のシートは 2024-12-01}
+- {source: 項目番号 71, name: i71, type: float, description: 開局時間外の対応(地域輪番制に参加)（施設）。令和6年のシートは 2024-12-01}
+- {source: 項目番号 72, name: i72, type: float, description: 医療を受ける者の居宅等において行う調剤業務を実施可能な薬局（施設）。令和6年のシートは 2024-12-01}
+- {source: 項目番号 73, name: i73, type: float, description: 地域連携薬局（施設）。令和6年のシートは 2024-09-30}
+output: homecare_area_data_r6
+notes:
+- 1行1市区町村×年（year）。政令市は市の合計だけで、区の行はない。
+- 列 i01〜i73 はデータ集の項目番号（「（出典情報）」のシートの整理番号）。項目の名前・時点・単位・全国計はコードブック（codebooks/homecare_area_data_r6.csv）。
+- 件数は医療機関の所在地の市区町村で数えたもの。令和5年のシートは那珂川市を旧コード 40305 で載せている（指標では reference/municipality_mergers.csv で読み替え）。
+- 詳しくは docs/datasets/homecare_area_data.md。

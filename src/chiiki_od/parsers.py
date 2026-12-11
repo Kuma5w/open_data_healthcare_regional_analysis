@@ -133,6 +133,13 @@ def parse_iryo_joho_hospital(ds: dict):
     return parse_hospital_dataset(ds)
 
 
+def parse_dpc(ds: dict):
+    """DPC「退院患者調査」の結果報告（施設概要表と医療機関別の表）。詳細は chiiki_od.dpc。"""
+    from .dpc import parse_dataset
+
+    return parse_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -152,4 +159,5 @@ PARSERS = {
     "ksj_roads": parse_ksj_roads,
     "ksj_highways": parse_ksj_highways,
     "iryo_joho_hospital": parse_iryo_joho_hospital,
+    "dpc": parse_dpc,
 }

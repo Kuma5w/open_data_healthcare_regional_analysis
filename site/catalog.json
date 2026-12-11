@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T05:20:45+00:00",
+  "generated_at": "2026-12-11T06:40:54+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -2070,6 +2070,471 @@
       ],
       "created": "2026-11-26",
       "updated": "2026-11-26"
+    },
+    {
+      "id": "dpc_discharges_per_100k",
+      "version": "0.1.0",
+      "status": "draft",
+      "name": "DPC退院患者数（分析対象、年換算、人口10万人あたり）と病院ごとの MDC別の件数",
+      "short_description": "DPCデータを出した病院の一般病棟の退院患者（DPC「退院患者調査」の分析対象）の数を、人口10万人あたりと実数で、構想区域・二次医療圏・市区町村・都道府県・医療機関ごとに比べる。MDC（主要診断群）別・手術ありなどの件数、区域の中の集まり方、令和5年度からの増減も出す",
+      "unit_of_analysis": "koso_kuiki",
+      "unit_note": "構想区域・二次医療圏・市区町村・都道府県・医療機関を切り替えて見られる（初期表示は構想区域）。地域の値は、病院の所在地（施設概要表の市町村番号）の市区町村を reference/koso_kuiki.csv でまとめ、人口の分母と同じ対応にそろえる。市区町村の単位では政令指定都市を市にまとめる。医療機関の単位の番号は「都道府県コード-告示番号（令和6年度）」。施設概要表の施設名をそのまま出し、所在地の構想区域の中での割合と順位を付ける。医療機関の単位には人口あたりの値はない（値の種類は実数だけ）。\n",
+      "numerator": {
+        "description": "DPC「退院患者調査」（令和6年度）の分析対象の退院患者の数（病院ごとの「分析対象数」）。提出月数が12に満たない病院は件数×12÷提出月数で年換算し、合併した病院は合併の前後の行を合算するだけで年換算しない\n",
+        "dataset": "dpc_discharge_r6",
+        "as_of": "令和6年6月〜令和7年5月"
+      },
+      "denominator": {
+        "description": "人口（住民基本台帳に基づく人口、令和7年1月1日。外国人住民を含む）",
+        "dataset": "population_jumin_r7",
+        "as_of": "2025年1月1日"
+      },
+      "datasets": [
+        "dpc_discharge_r5"
+      ],
+      "datasets_note": "令和5年度の施設概要表を、令和6年度の病院とのつなぎ（通番＝令和5年度の告示番号）と令和5年度の提出月数に使う",
+      "formula": "DPC退院患者数（分析対象、年換算）÷ 人口 × 100,000",
+      "intent": "地域医療構想策定ガイドラインは、協議の基本となるデータ（別添４）で、手術件数を確かめるデータの出典に DPC の評価・検証等に係る調査「退院患者調査」の結果報告を挙げ、地域単位の件数を他の地域や全国と比べること、件数がどの医療機関に集まっているかを見ることを求めている。また、各医療機関の診療実績を、他地域・全国と比べたうえで、2040年に向けて地域全体でどの程度の実績が必要かを検討するよう求めている（Ⅱ-２（４））。この指標は、退院患者調査の医療機関別の公表表（施設概要表・分析対象数・施設別MDC比率・手術などの件数）を1つの表にまとめ、地域ごとの急性期の入院の量（人口あたり）と、どの病院がどの領域（MDC）の患者を受けているかを、病院ごとに並べて見られるようにする。地域プロファイルでは「急性期と病院」のブロックに、病床機能報告の手術・救急の件数と並べる。\n",
+      "why_this_denominator": "地域に住む人の数（住民基本台帳）を分母にし、人口の規模が違う地域を比べられるようにした。実績の期間（令和6年6月〜令和7年5月）のなかほどに近い令和7年1月1日の人口を使った。救急車の受入件数・手術件数の指標と同じ分母にそろえている。件数は病院の所在地で数えるので、患者の流出入の影響を受ける。\n",
+      "interpretation": "値が大きいほど、地域の病院（DPCデータを出した病院）の一般病棟が、人口に比べて多くの入院を受けている。全国では人口10万人あたり9,457.5件（年間 11,758,564件、年換算。報告どおりは 11,755,787件）。都道府県では埼玉県 7,095.9件から北海道 12,317.3件、構想区域では東三河北部（愛知県）1,953.7件から区中央部（東京都）26,660.4件まで開きがあり、構想区域の中央値は8,403.8件。手術ありの割合は全国で47.0％（都道府県では鹿児島県 39.9％から東京都 50.2％）、構想区域の中央値は44.0％。件数が最も多い病院の割合は構想区域の中央値で46.1％、8割に届く病院の数の中央値は3病院で、1つの病院だけで8割に届く構想区域が46ある。同じ病院どうしで比べた令和5年度からの増減は、全国で＋3.1％（4,670病院。令和5年度 11,321,311件 → 令和6年度 11,677,515件、どちらも年換算）、都道府県では佐賀県 −1.4％から長崎県 ＋4.9％。構想区域では隠岐（島根県）−22.6％から富岡（群馬県）＋23.3％まで開くが、病院の少ない区域では1つの病院の変化がそのまま出る。\n",
+      "policy_questions": [
+        "人口あたりの急性期の入院の量（DPC退院患者数）が、人口規模の近いほかの構想区域と比べて多い・少ない区域はどこか",
+        "区域の中で、どの病院がどの MDC（主要診断群）の患者を多く受けているか。患者は少数の病院に集まっているか、分散しているか",
+        "令和5年度から令和6年度にかけて、同じ病院どうしで件数が増えた・減った区域はどこか"
+      ],
+      "caveats": [
+        "DPCデータを出した病院（DPC対象病院・DPC準備病院・出来高算定病院。令和6年度は6,372病院）だけを数える。DPCデータを出していない病院と有床診療所の入院は入らない。分析対象の退院患者が0の病院（1,731）は、一般病棟の入院がない病院などで、秘匿ではない。",
+        "分析対象は一般病棟だけの入院。在院1日以下・24時間以内の死亡・生後7日以内の死亡・一般病棟以外の病棟（回復期リハビリテーション病棟・地域包括ケア病棟など）との移動があった入院・移植手術・自費のみ・DPC該当せず（自然分娩など）などは除かれている（参考資料１）。地域包括ケア病棟などへ転棟する患者の多い病院では少なく出る。",
+        "期間は令和6年6月〜令和7年5月（令和6年度から、1年度は6月から翌年5月）。病床機能報告（令和6年4月〜令和7年3月）とは2か月ずれる。",
+        "年換算：提出月数が12に満たない病院（合併・分割に当たらないもの）は、件数×12÷提出月数（例：2か月なら6倍）。途中からデータを出し始めた病院が年間を通して同じ件数だったと仮定した推計で、月数が短いほど不確かになる。報告どおりの件数も列に残す。MDC別・手術などの件数にも同じ倍率を掛けるので、丸めで MDC別の合計と総数が1〜2件違うことがある。",
+        "合併・分割：施設概要表の「合併分割医療機関の取扱い」による。合併では、合併の前の病院は合併の前の月だけ、合併後の病院は合併の後の月だけを出しているので、それぞれを年換算して足すと同じ月を二重に数えて膨らむ。そこで合併の前後の行を合算するだけにし、年換算しない（令和6年度は大阪警察病院・カレス記念病院・新潟県立新発田病院）。分割は行をそのまま使い（分割前の病院は12か月分を出している）、印だけ付ける。合併分割の表の通番の誤り（新潟県立リウマチセンター）は施設概要表に合わせて直した。",
+        "MDC別の件数は、公表の施設別MDC比率（比率）に件数（全体）を掛けて整数にしたもの（どの病院でも整数になる）。医療機関の単位では、公表の MDC別・医療機関別件数の表の公表条件（10症例未満は非表示）にそろえて、年換算の前の件数が10件未満の MDC を「10未満」と表示した（CSV では空欄）。地域の値は空欄にせず正確に足している。",
+        "手術ありは、輸血関連の手技（K920・K920-2・K923）だけの手術を除いた件数。救急車搬送ありは、救急車で搬送され入院経路が家庭・他院・介護施設等のもの。分析対象に限るので、病床機能報告の手術件数・救急車の受入件数とは数え方が違う。",
+        "令和5年度からの増減：令和6年度の通番（令和5年度結果報告の告示番号）で令和5年度の施設概要表につなぎ、令和5年度の件数は令和6年度の結果報告の在院日数の表の「令和5年度」の列（厚生労働省がこの年度の行につないだ値）を使う。令和5年度の提出月数で年換算した。期間は令和5年4月〜令和6年3月で、令和6年度とは2か月ずれ、分析対象の条件も年度で少し違うことがある。比べるのは両年度に行がある病院だけで、どちらかの年度に合併・分割がある病院、令和6年度から参加した病院、令和5年度の提出月数が0の病院は外した。",
+        "地域の値は医療機関の所在地（施設概要表の市町村番号）で数える。患者の住所ではないので、ほかの区域から来る患者が多い区域では人口あたりの値が大きく、流出の多い区域では小さく出る。",
+        "分母は住民基本台帳（令和7年1月1日、外国人住民を含む）。病院の所在地の市区町村と構想区域・二次医療圏の対応は reference/koso_kuiki.csv。",
+        "集まり方の列：「件数が最も多い病院の割合」は区域の件数のうち1番目の病院の割合、「8割に届く病院の数」は件数の多い順に足して区域の件数の8割に届くまでの病院の数。",
+        "ガイドラインは、診療実績の相対順位だけで急性期拠点機能を担う医療機関を機械的に決めることは適切でないとしている（Ⅱ-４（２）①）。協議の材料の1つとして使う。"
+      ],
+      "alternatives": [
+        {
+          "id": "ga_surgeries_per_100k",
+          "reason": "全身麻酔の手術件数（病床機能報告、人口10万人あたり）。DPC の分析対象に限らない手術の件数と並べて見る"
+        },
+        {
+          "id": "ambulance_per_100k",
+          "reason": "救急車の受入件数（病床機能報告、人口10万人あたり）"
+        },
+        {
+          "id": "dpc_disease_counts",
+          "reason": "疾患別（診断群分類の上6桁：大腿骨近位部骨折・脳梗塞・心不全など）の件数。病院ごとに10件未満が秘匿されているので、別のカードにする（未作成）"
+        }
+      ],
+      "authors": [
+        {
+          "name": "H.I."
+        }
+      ],
+      "script": "indicators/dpc_discharges_per_100k.py",
+      "output": {
+        "units": [
+          "koso_kuiki",
+          "secondary_medical_area",
+          "municipality",
+          "prefecture",
+          "facility"
+        ],
+        "area_code": "area_code",
+        "area_name": "area_name",
+        "value": "dpc_discharges_per_100k",
+        "numerator": "dpc_discharges",
+        "denominator": "pop_total",
+        "scale": 100000,
+        "digits": 1,
+        "unit": "件",
+        "measures": [
+          {
+            "column": "dpc_discharges_per_100k",
+            "kind": "rate",
+            "units": [
+              "koso_kuiki",
+              "secondary_medical_area",
+              "municipality",
+              "prefecture"
+            ]
+          },
+          {
+            "column": "dpc_discharges",
+            "kind": "count",
+            "formula": "DPC退院患者数（分析対象、年換算。実数）",
+            "denominator_description": "なし（実数）",
+            "why_this_denominator": "人口でそろえず、病院が受けた入院の件数そのものを見る。医療機関の単位では、構想区域の中での順位と割合も並べる。",
+            "interpretation": "値が大きいほど、DPCデータを出した病院の一般病棟の入院が多い。地域の値は人口の大きい地域ほど大きく出るので、地域どうしは人口あたりで比べる。医療機関の単位では、同じ構想区域の病院と比べる。"
+          }
+        ],
+        "columns": [
+          {
+            "name": "area_code",
+            "label": "地域コード"
+          },
+          {
+            "name": "area_name",
+            "label": "地域名"
+          },
+          {
+            "name": "dpc_discharges",
+            "label": "DPC退院患者数（分析対象、年換算）",
+            "unit": "件"
+          },
+          {
+            "name": "discharges_reported",
+            "label": "DPC退院患者数（報告どおり、年換算の前）",
+            "unit": "件"
+          },
+          {
+            "name": "mdc01",
+            "label": "MDC01 神経系疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc02",
+            "label": "MDC02 眼科系疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc03",
+            "label": "MDC03 耳鼻咽喉科系疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc04",
+            "label": "MDC04 呼吸器系疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc05",
+            "label": "MDC05 循環器系疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc06",
+            "label": "MDC06 消化器系疾患、肝臓・胆道・膵臓疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc07",
+            "label": "MDC07 筋骨格系疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc08",
+            "label": "MDC08 皮膚・皮下組織の疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc09",
+            "label": "MDC09 乳房の疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc10",
+            "label": "MDC10 内分泌・栄養・代謝に関する疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc11",
+            "label": "MDC11 腎・尿路系疾患及び男性生殖器系疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc12",
+            "label": "MDC12 女性生殖器系疾患及び産褥期疾患・異常妊娠分娩",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc13",
+            "label": "MDC13 血液・造血器・免疫臓器の疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc14",
+            "label": "MDC14 新生児疾患、先天性奇形",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc15",
+            "label": "MDC15 小児疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc16",
+            "label": "MDC16 外傷・熱傷・中毒",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc17",
+            "label": "MDC17 精神疾患",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "mdc18",
+            "label": "MDC18 その他",
+            "unit": "件",
+            "na_label": "10未満"
+          },
+          {
+            "name": "surgery",
+            "label": "うち手術あり",
+            "unit": "件"
+          },
+          {
+            "name": "general_anesthesia",
+            "label": "うち全身麻酔あり",
+            "unit": "件"
+          },
+          {
+            "name": "chemotherapy",
+            "label": "うち化学療法あり",
+            "unit": "件"
+          },
+          {
+            "name": "radiotherapy",
+            "label": "うち放射線療法あり",
+            "unit": "件"
+          },
+          {
+            "name": "ambulance",
+            "label": "うち救急車搬送あり",
+            "unit": "件"
+          },
+          {
+            "name": "surgery_share_pct",
+            "label": "手術ありの割合",
+            "unit": "％"
+          },
+          {
+            "name": "r5_panel",
+            "label": "令和5年度の件数（増減を比べる病院、年換算）",
+            "unit": "件"
+          },
+          {
+            "name": "r6_panel",
+            "label": "令和6年度の件数（増減を比べる病院、年換算）",
+            "unit": "件"
+          },
+          {
+            "name": "change_pct",
+            "label": "令和5年度からの増減（同じ病院どうし）",
+            "unit": "％"
+          },
+          {
+            "name": "pop_total",
+            "label": "人口",
+            "unit": "人"
+          },
+          {
+            "name": "dpc_discharges_per_100k",
+            "label": "人口10万人あたりDPC退院患者数（年換算）",
+            "unit": "件"
+          }
+        ],
+        "unit_columns": {
+          "koso_kuiki": [
+            {
+              "name": "hospitals_with",
+              "label": "件数のある病院の数",
+              "unit": "施設"
+            },
+            {
+              "name": "top_share_pct",
+              "label": "件数が最も多い病院の割合（集まり方）",
+              "unit": "％"
+            },
+            {
+              "name": "hospitals_80pct",
+              "label": "多い順に足して8割に届く病院の数（集まり方）",
+              "unit": "施設"
+            },
+            {
+              "name": "hospitals_annualized",
+              "label": "年換算した病院の数",
+              "unit": "施設"
+            },
+            {
+              "name": "panel_hospitals",
+              "label": "増減を比べる病院の数",
+              "unit": "施設"
+            }
+          ],
+          "secondary_medical_area": [
+            {
+              "name": "hospitals_with",
+              "label": "件数のある病院の数",
+              "unit": "施設"
+            },
+            {
+              "name": "top_share_pct",
+              "label": "件数が最も多い病院の割合（集まり方）",
+              "unit": "％"
+            },
+            {
+              "name": "hospitals_80pct",
+              "label": "多い順に足して8割に届く病院の数（集まり方）",
+              "unit": "施設"
+            },
+            {
+              "name": "hospitals_annualized",
+              "label": "年換算した病院の数",
+              "unit": "施設"
+            },
+            {
+              "name": "panel_hospitals",
+              "label": "増減を比べる病院の数",
+              "unit": "施設"
+            }
+          ],
+          "municipality": [
+            {
+              "name": "hospitals_with",
+              "label": "件数のある病院の数",
+              "unit": "施設"
+            },
+            {
+              "name": "top_share_pct",
+              "label": "件数が最も多い病院の割合（集まり方）",
+              "unit": "％"
+            },
+            {
+              "name": "hospitals_80pct",
+              "label": "多い順に足して8割に届く病院の数（集まり方）",
+              "unit": "施設"
+            },
+            {
+              "name": "hospitals_annualized",
+              "label": "年換算した病院の数",
+              "unit": "施設"
+            },
+            {
+              "name": "panel_hospitals",
+              "label": "増減を比べる病院の数",
+              "unit": "施設"
+            }
+          ],
+          "prefecture": [
+            {
+              "name": "hospitals_with",
+              "label": "件数のある病院の数",
+              "unit": "施設"
+            },
+            {
+              "name": "top_share_pct",
+              "label": "件数が最も多い病院の割合（集まり方）",
+              "unit": "％"
+            },
+            {
+              "name": "hospitals_80pct",
+              "label": "多い順に足して8割に届く病院の数（集まり方）",
+              "unit": "施設"
+            },
+            {
+              "name": "hospitals_annualized",
+              "label": "年換算した病院の数",
+              "unit": "施設"
+            },
+            {
+              "name": "panel_hospitals",
+              "label": "増減を比べる病院の数",
+              "unit": "施設"
+            }
+          ],
+          "facility": [
+            {
+              "name": "kokuji",
+              "label": "告示番号（令和6年度）"
+            },
+            {
+              "name": "tsuban",
+              "label": "通番（令和5年度の告示番号）"
+            },
+            {
+              "name": "hospital_type",
+              "label": "病院類型"
+            },
+            {
+              "name": "secondary_area_name",
+              "label": "二次医療圏"
+            },
+            {
+              "name": "koso_kuiki_name",
+              "label": "構想区域"
+            },
+            {
+              "name": "municipality_name",
+              "label": "市区町村"
+            },
+            {
+              "name": "koso_rank",
+              "label": "構想区域の中の順位（件数の多い順）",
+              "unit": "位"
+            },
+            {
+              "name": "koso_share_pct",
+              "label": "構想区域の件数に占める割合",
+              "unit": "％"
+            },
+            {
+              "name": "months",
+              "label": "提出月数（令和6年度）",
+              "unit": "か月"
+            },
+            {
+              "name": "per_month",
+              "label": "1か月あたりの件数（報告どおりの件数÷提出月数）",
+              "unit": "件"
+            },
+            {
+              "name": "remarks",
+              "label": "年換算・合併・分割の印"
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "title": "令和６年度DPCの評価・検証等に係る調査「退院患者調査」の結果報告について（厚生労働省）",
+          "url": "https://www.mhlw.go.jp/stf/shingi2/newpage_00203.html"
+        },
+        {
+          "title": "令和５年度DPC導入の影響評価に係る調査「退院患者調査」の結果報告について（厚生労働省）",
+          "url": "https://www.mhlw.go.jp/stf/shingi2/newpage_00137.html"
+        },
+        {
+          "title": "住民基本台帳に基づく人口、人口動態及び世帯数（総務省）",
+          "url": "https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html"
+        },
+        {
+          "title": "地域医療構想策定ガイドライン（2026）Ⅱ-２（４）基本となるデータ、Ⅱ-４（２）① 急性期拠点機能、別添４ 協議にあたって基本となるデータ②"
+        }
+      ],
+      "created": "2026-12-11",
+      "updated": "2026-12-11"
     },
     {
       "id": "drive_30min_acute_ab_pop_share",
@@ -9230,6 +9695,259 @@
       "codebook": null
     },
     {
+      "id": "dpc_discharge_r5",
+      "title": "DPC導入の影響評価に係る調査「退院患者調査」の結果報告 令和5年度（施設概要表）",
+      "publisher": "厚生労働省（中央社会保険医療協議会 診療報酬調査専門組織 入院・外来医療等の調査・評価分科会）",
+      "source_page": "https://www.mhlw.go.jp/stf/shingi2/newpage_00137.html",
+      "attribution": "出典：厚生労働省「令和５年度DPC導入の影響評価に係る調査『退院患者調査』の結果報告について」（施設概要表）を加工して作成",
+      "update_frequency": "年1回",
+      "verified": true,
+      "columns": [
+        {
+          "name": "kokuji",
+          "type": "str",
+          "description": "令和5年度の告示番号（5桁）。令和6年度の施設概要表の通番と同じ番号"
+        },
+        {
+          "name": "tsuban",
+          "type": "str",
+          "description": "令和4年度結果報告の告示番号（令和5年度から参加した病院と合併後の病院は「-」）"
+        },
+        {
+          "name": "municipality_code",
+          "type": "str",
+          "description": "5桁（令和5年度時点。浜松市は旧7区のコード）"
+        },
+        {
+          "name": "pref_name",
+          "type": "str"
+        },
+        {
+          "name": "facility_name",
+          "type": "str"
+        },
+        {
+          "name": "hospital_type",
+          "type": "str"
+        },
+        {
+          "name": "dpc_beds",
+          "type": "float"
+        },
+        {
+          "name": "total_beds",
+          "type": "float"
+        },
+        {
+          "name": "months",
+          "type": "int",
+          "description": "令和5年4月〜令和6年3月のうち様式1を出した月の数（0〜12）"
+        }
+      ],
+      "notes": [
+        "令和6年度の行と年度をまたいでつなぐためと、令和5年度の提出月数で年換算するために使う。件数そのものは、令和6年度の在院日数の表の「令和5年度」の列（dpc_discharge_r6 の discharges_r5）を使う。",
+        "合併・分割の表は data/processed/ の dpc_discharge_r5__mergers.parquet（令和5年度は医誠会国際総合病院と済生会新潟県央基幹病院の2件の合併）。",
+        "期間は令和5年4月〜令和6年3月。令和6年度（6月〜翌年5月）とは2か月ずれる。"
+      ],
+      "related": [
+        "dpc_discharge_r6"
+      ],
+      "codebook": null
+    },
+    {
+      "id": "dpc_discharge_r6",
+      "title": "DPCの評価・検証等に係る調査「退院患者調査」の結果報告 令和6年度（医療機関別：施設概要表・分析対象数・施設別MDC比率・手術など・在院日数の件数）",
+      "publisher": "厚生労働省（中央社会保険医療協議会 診療報酬調査専門組織 入院・外来医療等の調査・評価分科会）",
+      "source_page": "https://www.mhlw.go.jp/stf/shingi2/newpage_00203.html",
+      "attribution": "出典：厚生労働省「令和６年度DPCの評価・検証等に係る調査『退院患者調査』の結果報告について」（令和6年6月〜令和7年5月の退院患者）を加工して作成",
+      "update_frequency": "年1回",
+      "verified": true,
+      "columns": [
+        {
+          "name": "kokuji",
+          "type": "str",
+          "description": "令和6年度の告示番号（5桁）。DPC準備病院は「9」、出来高算定病院は「0」で始まる調査参加年度ごとの番号。合併の前後で同じ番号の行が2つあることがある"
+        },
+        {
+          "name": "tsuban",
+          "type": "str",
+          "description": "令和5年度結果報告の告示番号（令和6年度から参加した病院と合併後の病院は「-」）。告示番号と通番の組で1行が決まる"
+        },
+        {
+          "name": "municipality_code",
+          "type": "str",
+          "description": "5桁（検査数字なし）。政令市は区のコード"
+        },
+        {
+          "name": "pref_name",
+          "type": "str"
+        },
+        {
+          "name": "facility_name",
+          "type": "str"
+        },
+        {
+          "name": "hospital_type",
+          "type": "str",
+          "description": "「平成15年度DPC参加病院」「令和6年度出来高算定病院」など（参加した年度と種類）"
+        },
+        {
+          "name": "dpc_beds",
+          "type": "float"
+        },
+        {
+          "name": "total_beds",
+          "type": "float",
+          "description": "医療保険の対象の病床に限る"
+        },
+        {
+          "name": "months",
+          "type": "int",
+          "description": "令和6年6月〜令和7年5月のうち様式1を出した月の数（0〜12）"
+        },
+        {
+          "name": "discharges",
+          "type": "int",
+          "description": "分析の対象とした退院患者の数（一般病棟だけの入院。在院1日以下・24時間以内の死亡・一般病棟以外の病棟との移動などを除く）。件数のない病院は0"
+        },
+        {
+          "name": "mdc01",
+          "type": "int",
+          "description": "神経系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc02",
+          "type": "int",
+          "description": "眼科系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc03",
+          "type": "int",
+          "description": "耳鼻咽喉科系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc04",
+          "type": "int",
+          "description": "呼吸器系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc05",
+          "type": "int",
+          "description": "循環器系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc06",
+          "type": "int",
+          "description": "消化器系疾患、肝臓・胆道・膵臓疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc07",
+          "type": "int",
+          "description": "筋骨格系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc08",
+          "type": "int",
+          "description": "皮膚・皮下組織の疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc09",
+          "type": "int",
+          "description": "乳房の疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc10",
+          "type": "int",
+          "description": "内分泌・栄養・代謝に関する疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc11",
+          "type": "int",
+          "description": "腎・尿路系疾患及び男性生殖器系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc12",
+          "type": "int",
+          "description": "女性生殖器系疾患及び産褥期疾患・異常妊娠分娩の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc13",
+          "type": "int",
+          "description": "血液・造血器・免疫臓器の疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc14",
+          "type": "int",
+          "description": "新生児疾患、先天性奇形の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc15",
+          "type": "int",
+          "description": "小児疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc16",
+          "type": "int",
+          "description": "外傷・熱傷・中毒の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc17",
+          "type": "int",
+          "description": "精神疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "mdc18",
+          "type": "int",
+          "description": "その他の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）"
+        },
+        {
+          "name": "surgery",
+          "type": "int",
+          "description": "手術ありの件数（輸血関連の手技だけの手術は除く）"
+        },
+        {
+          "name": "chemotherapy",
+          "type": "int"
+        },
+        {
+          "name": "radiotherapy",
+          "type": "int"
+        },
+        {
+          "name": "ambulance",
+          "type": "int",
+          "description": "救急車で搬送され、入院経路が家庭・他院・介護施設等のもの"
+        },
+        {
+          "name": "any_of_four",
+          "type": "int",
+          "description": "手術・化学療法・放射線療法・救急車搬送のいずれかがある件数"
+        },
+        {
+          "name": "general_anesthesia",
+          "type": "int",
+          "description": "L007・L008 の麻酔を行った件数"
+        },
+        {
+          "name": "discharges_r5",
+          "type": "int",
+          "description": "同じ病院（この表の行）の令和5年度（令和5年4月〜令和6年3月）の件数。厚生労働省がこの年度の行につないだもの。件数のない病院は空欄"
+        }
+      ],
+      "notes": [
+        "1行1病院（告示番号と通番の組）。合併の前後で同じ告示番号の行が2つある病院がある（令和6年度は大阪警察病院・カレス記念病院）。",
+        "施設概要表の別シート「合併分割医療機関の取扱い」は data/processed/ の dpc_discharge_r6__mergers.parquet（1行1病院、合併・分割の前か後か）。表の通番が施設概要表と合わない行は、同じ告示番号で病院名が同じ施設概要表の行の通番に直し、元の値を tsuban_in_sheet に残す（令和6年度は新潟県立リウマチセンターの 02096 → 02098）。",
+        "公表の MDC別・医療機関別件数の表（10症例未満は「-」）は使わず、秘匿のない施設別MDC比率から件数を求めた。指標で医療機関ごとに出すときは、10件未満を出さない（chiiki_od.dpc.MASK_BELOW）。",
+        "期間は令和6年6月〜令和7年5月（令和6年度から、1年度は6月から翌年5月）。提出月数が12に満たない病院がある。",
+        "詳しくは docs/datasets/dpc_discharge.md。"
+      ],
+      "related": [
+        "dpc_discharge_r5",
+        "population_jumin_r7"
+      ],
+      "codebook": null
+    },
+    {
       "id": "ipss_projection_r5",
       "title": "日本の地域別将来推計人口（令和5年推計） 男女・5歳階級別の推計人口（全都道府県・市区町村一括）",
       "publisher": "国立社会保障・人口問題研究所",
@@ -11955,6 +12673,33 @@
       "card_version": "0.1.0",
       "stale": []
     },
+    "dpc_discharges_per_100k": {
+      "path": "results/dpc_discharges_per_100k.json",
+      "units": [
+        "koso_kuiki",
+        "secondary_medical_area",
+        "municipality",
+        "prefecture",
+        "facility"
+      ],
+      "csv": {
+        "koso_kuiki": "results/dpc_discharges_per_100k.csv",
+        "secondary_medical_area": "results/dpc_discharges_per_100k.secondary_medical_area.csv",
+        "municipality": "results/dpc_discharges_per_100k.municipality.csv",
+        "prefecture": "results/dpc_discharges_per_100k.prefecture.csv",
+        "facility": "results/dpc_discharges_per_100k.facility.csv"
+      },
+      "rows": {
+        "koso_kuiki": 339,
+        "secondary_medical_area": 330,
+        "municipality": 1741,
+        "prefecture": 47,
+        "facility": 4636
+      },
+      "generated_at": "2026-12-11T06:31:34+00:00",
+      "card_version": "0.1.0",
+      "stale": []
+    },
     "drive_30min_acute_ab_pop_share": {
       "path": "results/drive_30min_acute_ab_pop_share.json",
       "units": [
@@ -12742,7 +13487,7 @@
     {
       "id": "region_profile",
       "name": "地域プロファイル（地域診断の1枚）",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "status": "draft",
       "path": "profiles/region_profile.json",
       "units": [
@@ -12757,7 +13502,7 @@
         "municipality": "profiles/region_profile.municipality.csv",
         "prefecture": "profiles/region_profile.prefecture.csv"
       },
-      "generated_at": "2026-12-11T05:20:39+00:00",
+      "generated_at": "2026-12-11T06:39:05+00:00",
       "stale": []
     }
   ],

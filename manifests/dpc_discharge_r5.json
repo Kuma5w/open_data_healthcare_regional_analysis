@@ -1,0 +1,55 @@
+{
+  "dataset": "dpc_discharge_r5",
+  "files": {
+    "overview": {
+      "url": "https://www.mhlw.go.jp/content/12404000/001468611.xlsx",
+      "as_of": "令和5年度（令和5年4月〜令和6年3月）",
+      "raw_path": "data/raw/dpc_discharge_r5/overview.xlsx",
+      "bytes": 563251,
+      "sha256": "956935e03f1c014164f82016504f8403036b7e56a5348f354f6c9afb76384412",
+      "fetched_at": "2026-12-11T06:22:22+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/dpc_discharge_r5.parquet",
+    "rows": 6304,
+    "columns": [
+      "kokuji",
+      "tsuban",
+      "municipality_code",
+      "pref_name",
+      "facility_name",
+      "hospital_type",
+      "dpc_beds",
+      "total_beds",
+      "months"
+    ],
+    "converted_at": "2026-12-11T06:22:22+00:00",
+    "converter_version": "0.1.0",
+    "extras": {
+      "mergers": "data/processed/dpc_discharge_r5__mergers.parquet"
+    },
+    "report": {
+      "rows": 6304,
+      "kokuji_duplicated": 2,
+      "months": {
+        "0": 14,
+        "1": 11,
+        "2": 9,
+        "3": 128,
+        "4": 10,
+        "5": 7,
+        "6": 138,
+        "7": 4,
+        "8": 11,
+        "9": 72,
+        "10": 15,
+        "11": 44,
+        "12": 5841
+      },
+      "merger_events": 2,
+      "merger_tsuban_corrected": []
+    }
+  }
+}

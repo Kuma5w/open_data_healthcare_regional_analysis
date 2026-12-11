@@ -161,3 +161,17 @@ def test_items_can_be_limited_to_units(built):
     bad = copy.deepcopy(spec)
     bad["blocks"][1]["items"][-1]["units"] = ["koso_kuiki", "no_such_unit"]
     assert any("units" in e for e in profile.errors(bad, "p"))
+
+
+def test_items_can_be_left_out_of_print(built):
+    """print: false の項目は、画面と CSV には出し、印刷しない印（ブロックの items の print）を付ける。"""
+    doc, tables = built
+    acute = next(b for b in doc["blocks"] if b["id"] == "acute")
+    flags = {it["key"]: it.get("print", True) for it in acute["items"]}
+    assert flags["dpc_discharges"] is False and flags["dpc_surgery_share"] is False
+    assert flags["ga_surgeries"] is True
+    assert "dpc_discharges" in tables["koso_kuiki"].columns
+    spec = profile.load("region_profile")
+    bad = copy.deepcopy(spec)
+    bad["blocks"][2]["items"][0]["print"] = True
+    assert any("print" in e for e in profile.errors(bad, "p"))

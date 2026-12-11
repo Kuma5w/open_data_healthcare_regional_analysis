@@ -105,6 +105,8 @@ def errors(spec: dict, where: str, card_ids: set[str] | None = None) -> list[str
                 errs.append(f"{where}: {key} の parts は、measure の項目に both（分子 ÷ 分母）か numerator（分子だけ）で書きます")
             if "units" in it and (not it["units"] or set(it["units"]) - set(spec["units"])):
                 errs.append(f"{where}: {key} の units は、定義の units（{', '.join(spec['units'])}）の中から選びます")
+            if "print" in it and it["print"] is not False:
+                errs.append(f"{where}: {key} の print は、印刷に出さないときだけ false と書きます")
             if k != "measure" and not it.get("label"):
                 errs.append(f"{where}: {key} に label がありません")
             if k == "ratio" and any("." not in str(it["ratio"].get(p, "")) for p in ("numerator", "denominator")):
@@ -317,7 +319,8 @@ def build(profile_id: str, results_from: Path | None = None) -> tuple[dict, dict
                 "title": b["title"],
                 "guideline": b.get("guideline"),
                 "question": b["question"],
-                "items": [{k: v for k, v in (("key", it.get("same_as", it["key"])), ("label", it.get("label") if "same_as" in it else None), ("note", it.get("note") if "same_as" in it else None)) if v} for it in b.get("items", [])],
+                "items": [{k: v for k, v in (("key", it.get("same_as", it["key"])), ("label", it.get("label") if "same_as" in it else None), ("note", it.get("note") if "same_as" in it else None)) if v}
+                          | ({"print": False} if it.get("print") is False else {}) for it in b.get("items", [])],
                 "planned": b.get("planned", []),
             }
             for b in spec["blocks"]

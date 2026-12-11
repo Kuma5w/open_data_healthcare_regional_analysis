@@ -1,0 +1,106 @@
+id: internal_medicine_physicians_per_100k
+version: 0.1.0
+status: draft
+name: 内科系の医療施設従事医師数（人口10万人あたり、令和6年12月31日）
+short_description: 主たる診療科が内科・呼吸器内科・循環器内科・消化器内科・腎臓内科・脳神経内科・糖尿病内科・血液内科・感染症内科・アレルギー科・リウマチ科の医療施設従事医師の数を、総人口10万人あたりと実数で、構想区域・二次医療圏・市区町村・都道府県ごとに比べる。医療施設従事医師数に占める割合も出す
+unit_of_analysis: koso_kuiki
+unit_note: >
+  構想区域・二次医療圏・市区町村・都道府県を切り替えて見られる（初期表示は構想区域）。
+  医師統計は市区町村（政令市は区）ごとの値なので、reference/koso_kuiki.csv で区・市町村を構想区域・二次医療圏にまとめる。市区町村の単位では政令指定都市を市にまとめる。
+
+numerator:
+  description: >
+    主たる診療科が内科・呼吸器内科・循環器内科・消化器内科・腎臓内科・脳神経内科・糖尿病内科・血液内科・感染症内科・アレルギー科・リウマチ科の医療施設従事医師の数（医師・歯科医師・薬剤師統計 第25表）。主たる従業地の市区町村（政令市は区）で数えたもの
+  dataset: doctor_survey_r6
+  as_of: 2024年12月31日
+denominator:
+  description: 総人口（住民基本台帳に基づく人口、令和7年1月1日。外国人住民を含む）
+  dataset: population_jumin_r7
+  as_of: 2025年1月1日
+formula: 内科系の医療施設従事医師数 ÷ 総人口 × 100,000
+
+intent: >
+  地域医療構想策定ガイドラインは、協議の基本となるデータ（別添４）に「医療従事者」を挙げ、医師を含めた医療従事者数と診療科別医師数を、地域で医療提供体制を維持できる人材が確保されているかを見るデータとしている（出典は医師・歯科医師・薬剤師統計など）。
+  医師確保計画策定ガイドライン（第8次）も、診療科間の医師偏在への対応に、医師・歯科医師・薬剤師統計の診療科別医師数を参考にすることを挙げている。
+  内科系は、高齢者の慢性疾患や高齢者救急の入院を担う中心の診療科。外来・在宅・入院を支える医師の量を、人口あたりで比べる。
+  内科系の医師の数と、医療施設従事医師数に占める割合を並べる。
+
+why_this_denominator: >
+  内科系の医師の担う医療の需要は年齢によって違うが、医療施設従事医師数（physicians_per_100k）と同じく総人口を分母にして、診療科の間で同じ尺度で比べられるようにした。
+  高齢者の多い地域では需要に比べて小さく出やすい。年齢による需要の違いの調整はしていない。
+
+interpretation: >
+  値が大きいほど、人口に対して内科系の医師が多い。全国では人口10万人あたり99.0人（123,089人。医療施設従事医師の37.2％）。
+  都道府県では埼玉県 67.7、茨城県 71.5から、和歌山県 131.2、徳島県 138.9まで2.1倍の開きがあり、構想区域の中央値は85.1（鹿行 41.8から区中央部 402.8まで）。
+  内科系の医師のいない市区町村が1,741のうち60ある。
+
+policy_questions:
+  - 総人口あたりの内科系の医師が少ない構想区域・市区町村はどこか
+  - 内科系の医師が1人もいない市区町村・構想区域はどこか
+  - 内科系の医師が特定の病院のある地域に集まっていないか
+
+caveats:
+  - 医師の主たる従業地（主に勤務する施設の所在地）の市区町村で数えた医師数で、住んでいる人の数でも、地域の患者を診ている医師の数でもない。大学病院や大きな病院のある地域では大きく出る。
+  - 従たる従業地（兼業先）での勤務は入らない。大学病院などから週に何日か派遣される医師の多い地域では、実際に診療している医師より小さく出る（医師確保計画の医師偏在指標は、従たる従事先を0.2人などとして数えている）。
+  - 医師の性・年齢による労働時間の違いや、患者の流出入は調整していない。医師偏在指標とは別物で、値は比べられない。
+  - 医師・歯科医師・薬剤師統計は医師法による届出（2年ごと、12月31日現在）をまとめたもので、届け出ていない医師は入らない。
+  - 分母は住民基本台帳の人口（2025年1月1日、外国人住民を含む）。厚生労働省の公表する「人口10万対医師数」は総務省の推計人口（10月1日）を使うので、値は少し違う。
+  - 政令市は区ごとの値なので、区のまま構想区域・二次医療圏にまとめた（区が2つの構想区域に分かれる川崎市も、区で川崎北部・川崎南部に分かれる）。
+  - 人口の少ない地域では、医師が1人増減するだけで値が大きく動く。実数と合わせて見る。
+
+alternatives:
+  - id: physicians_per_100k
+    reason: 医療施設従事医師数（すべての診療科。全45区分の人数も列にある）
+
+authors:
+  - name: H.I.
+
+script: indicators/internal_medicine_physicians_per_100k.py
+
+output:
+  units: [koso_kuiki, secondary_medical_area, municipality, prefecture]
+  area_code: area_code
+  area_name: area_name
+  value: internal_medicine_per_100k
+  numerator: internal_medicine
+  denominator: pop_total
+  scale: 100000
+  digits: 1
+  unit: 人
+  measures:
+    - {column: internal_medicine_per_100k, kind: rate}
+    - column: internal_medicine
+      kind: count
+      formula: "内科系の医師（2024年12月31日、主たる従業地、実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "人口でそろえず、地域の医療施設で主に働く医師の数そのものを見る。"
+      interpretation: "値が大きいほど、地域の医療施設で主に働く内科系の医師が多い。人口の大きい地域ほど大きく出るので、地域どうしは人口あたりで比べる。"
+  columns:
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
+    - {name: internal_medicine, label: 内科系の医療施設従事医師数, unit: 人}
+    - {name: dept_internal, label: うち内科, unit: 人}
+    - {name: dept_respiratory, label: うち呼吸器内科, unit: 人}
+    - {name: dept_cardiology, label: うち循環器内科, unit: 人}
+    - {name: dept_gastroenterology, label: うち消化器内科(胃腸内科), unit: 人}
+    - {name: dept_nephrology, label: うち腎臓内科, unit: 人}
+    - {name: dept_neurology, label: うち脳神経内科, unit: 人}
+    - {name: dept_diabetes, label: うち糖尿病内科(代謝内科), unit: 人}
+    - {name: dept_hematology, label: うち血液内科, unit: 人}
+    - {name: dept_infectious, label: うち感染症内科, unit: 人}
+    - {name: dept_allergy, label: うちアレルギー科, unit: 人}
+    - {name: dept_rheumatology, label: うちリウマチ科, unit: 人}
+    - {name: med, label: 医療施設従事医師数（すべての診療科）, unit: 人}
+    - {name: pop_total, label: 総人口（2025年1月1日）, unit: 人}
+    - {name: internal_medicine_per_100k, label: 総人口10万人あたり内科系の医師数, unit: 人}
+    - {name: internal_medicine_share_pct, label: 医療施設従事医師数に占める内科系の割合, unit: ％}
+
+references:
+  - title: 令和6年医師・歯科医師・薬剤師統計（厚生労働省、e-Stat）
+    url: https://www.e-stat.go.jp/stat-search/files?toukei=00450026&tstat=000001135683&tclass1=000001236302&tclass2=000001236305
+  - title: 住民基本台帳に基づく人口、人口動態及び世帯数（総務省）
+    url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
+  - title: 地域医療構想策定ガイドライン（2026）別添４ 協議にあたって基本となるデータ①（医療従事者：診療科別医師数）
+
+created: "2026-12-11"
+updated: "2026-12-11"

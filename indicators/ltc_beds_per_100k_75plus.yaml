@@ -47,8 +47,8 @@ caveats:
 alternatives:
   - id: chronic_beds_per_100k_75plus
     reason: 病床機能報告で慢性期と報告された病床（同じ分母）
-  - id: ltc_facility_capacity_per_75plus
-    reason: 介護老人保健施設・介護医療院・特別養護老人ホームの定員（未作成）
+  - id: ltc_facility_capacity_per_100k_75plus
+    reason: 介護老人保健施設・介護老人福祉施設・介護医療院の定員（在宅医療にかかる地域別データ集、2024年10月1日、同じ分母）
 
 authors:
   - name: H.I.

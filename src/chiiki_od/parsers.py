@@ -154,6 +154,13 @@ def parse_commute(ds: dict):
     return parse_dataset(ds)
 
 
+def parse_doctor_survey(ds: dict):
+    """医師・歯科医師・薬剤師統計（医師）第22表・第25表（二次医療圏・市区町村別）。詳細は chiiki_od.doctor。"""
+    from .doctor import parse_dataset
+
+    return parse_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -176,4 +183,5 @@ PARSERS = {
     "dpc": parse_dpc,
     "homecare": parse_homecare,
     "commute": parse_commute,
+    "doctor_survey": parse_doctor_survey,
 }

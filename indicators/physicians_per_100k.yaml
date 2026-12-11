@@ -1,0 +1,159 @@
+id: physicians_per_100k
+version: 0.1.0
+status: draft
+name: 医療施設従事医師数（人口10万人あたり、令和6年12月31日）
+short_description: 病院・診療所で主に働く医師の数を、人口10万人あたりと実数で、構想区域・二次医療圏・市区町村・都道府県ごとに比べる。病院・診療所の内訳、介護保険施設や行政などで働く医師、主たる診療科（全45区分）の人数も出す
+unit_of_analysis: koso_kuiki
+unit_note: >
+  構想区域・二次医療圏・市区町村・都道府県を切り替えて見られる（初期表示は構想区域）。
+  医師統計は市区町村（政令市は区）ごとの値なので、reference/koso_kuiki.csv で区・市町村を構想区域・二次医療圏にまとめる。市区町村の単位では政令指定都市を市にまとめる。
+
+numerator:
+  description: >
+    医療施設（病院・診療所）の従事者の医師数（医師・歯科医師・薬剤師統計 第22表。第25表の総数と同じ）。主たる従業地の市区町村（政令市は区）で数えたもの
+  dataset: doctor_survey_r6
+  as_of: 2024年12月31日
+denominator:
+  description: 総人口（住民基本台帳に基づく人口、令和7年1月1日。外国人住民を含む）
+  dataset: population_jumin_r7
+  as_of: 2025年1月1日
+formula: 医療施設従事医師数 ÷ 総人口 × 100,000
+
+intent: >
+  地域医療構想策定ガイドラインは、協議の基本となるデータ（別添４）に「医療従事者」を挙げ、医師を含めた医療従事者数と診療科別医師数を、地域で医療提供体制を維持できる人材が確保されているかを見るデータとしている（出典は医師・歯科医師・薬剤師統計など）。
+  医師確保計画策定ガイドライン（第8次）も、診療科間の医師偏在への対応に、医師・歯科医師・薬剤師統計の診療科別医師数を参考にすることを挙げている。
+  この指標は、病院・診療所で主に働く医師の数を人口あたりで比べる入口の指標。病院・診療所の内訳と、主たる診療科（全45区分）の人数を表と CSV に並べ、
+  診療科ごとの地図は内科系・外科系・小児科・産婦人科系・救急科・麻酔科の6つのカードで見る。地域プロファイルでは「急性期」のブロックに並べる。
+
+why_this_denominator: >
+  地域の住民全体に対する医療の担い手の量を見るので、総人口を分母にした。医師確保計画の医師偏在指標は、人口を性・年齢別の受療率で調整し、医師を性・年齢別の労働時間で重み付けしているが、ここではしていない。
+  医師の時点（2024年12月31日）の翌日の人口を使った。
+
+interpretation: >
+  値が大きいほど、人口に対して病院・診療所で主に働く医師が多い。全国では人口10万人あたり266.3人（331,092人。病院 219,393人、診療所 111,699人で、病院が66.3％）。
+  都道府県では埼玉県 188.0、茨城県 195.1から、徳島県 337.8、京都府 339.6まで1.8倍の開きがあり、構想区域の中央値は210.7（鹿行 94.2、根室 97.4から、安房 575.5、区中央部 1,151.6まで）。
+  大学病院や大きな病院のある構想区域は、まわりの地域の患者も診るので大きく出る。医療施設従事医師が1人もいない市区町村が1,741のうち38ある。
+
+policy_questions:
+  - 人口あたりの医療施設従事医師数が少ない構想区域・市区町村はどこか。病院と診療所のどちらが少ないか
+  - 大学病院などの大きな病院に医師が集まっている地域と、周りの地域の差はどれくらいか
+  - 診療科の内訳から、地域に少ない診療科はどれか
+
+caveats:
+  - 医療施設の従事者は、病院（医育機関附属の病院を含む）と診療所で主に働く医師。介護老人保健施設・介護医療院・行政・研究などで主に働く医師は列に分けて出し、値には入れない。
+  - 主たる診療科の列は、1人を1つの科に数えたもの（複数の科に従事する医師は主として従事する科）。臨床研修医は1つの区分として数えられている。
+  - 医師の主たる従業地（主に勤務する施設の所在地）の市区町村で数えた医師数で、住んでいる人の数でも、地域の患者を診ている医師の数でもない。大学病院や大きな病院のある地域では大きく出る。
+  - 従たる従業地（兼業先）での勤務は入らない。大学病院などから週に何日か派遣される医師の多い地域では、実際に診療している医師より小さく出る（医師確保計画の医師偏在指標は、従たる従事先を0.2人などとして数えている）。
+  - 医師の性・年齢による労働時間の違いや、患者の流出入は調整していない。医師偏在指標とは別物で、値は比べられない。
+  - 医師・歯科医師・薬剤師統計は医師法による届出（2年ごと、12月31日現在）をまとめたもので、届け出ていない医師は入らない。
+  - 分母は住民基本台帳の人口（2025年1月1日、外国人住民を含む）。厚生労働省の公表する「人口10万対医師数」は総務省の推計人口（10月1日）を使うので、値は少し違う。
+  - 政令市は区ごとの値なので、区のまま構想区域・二次医療圏にまとめた（区が2つの構想区域に分かれる川崎市も、区で川崎北部・川崎南部に分かれる）。
+  - 人口の少ない地域では、医師が1人増減するだけで値が大きく動く。実数と合わせて見る。
+
+alternatives:
+  - id: internal_medicine_physicians_per_100k
+    reason: 内科系の医師数（地図で見る診療科のカード）
+  - id: surgical_physicians_per_100k
+    reason: 外科系の医師数
+  - id: pediatricians_per_100k_under15
+    reason: 小児科の医師数（15歳未満人口あたり）
+  - id: obgyn_physicians_per_100k_women15_49
+    reason: 産婦人科・産科・婦人科の医師数（15〜49歳女性人口あたり）
+  - id: emergency_physicians_per_100k
+    reason: 救急科の医師数
+  - id: anesthesiologists_per_100k
+    reason: 麻酔科の医師数
+
+authors:
+  - name: H.I.
+
+script: indicators/physicians_per_100k.py
+
+output:
+  units: [koso_kuiki, secondary_medical_area, municipality, prefecture]
+  area_code: area_code
+  area_name: area_name
+  value: physicians_per_100k
+  numerator: med
+  denominator: pop_total
+  scale: 100000
+  digits: 1
+  unit: 人
+  measures:
+    - {column: physicians_per_100k, kind: rate}
+    - column: med
+      kind: count
+      formula: "医療施設従事医師数（2024年12月31日、主たる従業地、実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "人口でそろえず、地域の医療施設で主に働く医師の数そのものを見る。"
+      interpretation: "値が大きいほど、地域の医療施設で主に働く医療施設従事医師数が多い。人口の大きい地域ほど大きく出るので、地域どうしは人口あたりで比べる。"
+  columns:
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
+    - {name: med, label: 医療施設従事医師数, unit: 人}
+    - {name: hosp, label: うち病院, unit: 人}
+    - {name: clinic, label: うち診療所, unit: 人}
+    - {name: doctors, label: 医師数（すべての業務）, unit: 人}
+    - {name: roken, label: 介護老人保健施設の従事者, unit: 人}
+    - {name: iryoin, label: 介護医療院の従事者, unit: 人}
+    - {name: public_health, label: 行政機関・産業医・保健衛生業務の従事者, unit: 人}
+    - {name: research, label: 医育機関の臨床系以外・教育研究機関の勤務者, unit: 人}
+    - {name: dept_internal, label: 主たる診療科：内科, unit: 人}
+    - {name: dept_respiratory, label: 主たる診療科：呼吸器内科, unit: 人}
+    - {name: dept_cardiology, label: 主たる診療科：循環器内科, unit: 人}
+    - {name: dept_gastroenterology, label: 主たる診療科：消化器内科(胃腸内科), unit: 人}
+    - {name: dept_nephrology, label: 主たる診療科：腎臓内科, unit: 人}
+    - {name: dept_neurology, label: 主たる診療科：脳神経内科, unit: 人}
+    - {name: dept_diabetes, label: 主たる診療科：糖尿病内科(代謝内科), unit: 人}
+    - {name: dept_hematology, label: 主たる診療科：血液内科, unit: 人}
+    - {name: dept_dermatology, label: 主たる診療科：皮膚科, unit: 人}
+    - {name: dept_allergy, label: 主たる診療科：アレルギー科, unit: 人}
+    - {name: dept_rheumatology, label: 主たる診療科：リウマチ科, unit: 人}
+    - {name: dept_infectious, label: 主たる診療科：感染症内科, unit: 人}
+    - {name: dept_pediatrics, label: 主たる診療科：小児科, unit: 人}
+    - {name: dept_psychiatry, label: 主たる診療科：精神科, unit: 人}
+    - {name: dept_psychosomatic, label: 主たる診療科：心療内科, unit: 人}
+    - {name: dept_surgery, label: 主たる診療科：外科, unit: 人}
+    - {name: dept_thoracic_surgery, label: 主たる診療科：呼吸器外科, unit: 人}
+    - {name: dept_cardiovascular_surgery, label: 主たる診療科：心臓血管外科, unit: 人}
+    - {name: dept_breast_surgery, label: 主たる診療科：乳腺外科, unit: 人}
+    - {name: dept_tracheoesophageal_surgery, label: 主たる診療科：気管食道外科, unit: 人}
+    - {name: dept_gi_surgery, label: 主たる診療科：消化器外科(胃腸外科), unit: 人}
+    - {name: dept_urology, label: 主たる診療科：泌尿器科, unit: 人}
+    - {name: dept_anal_surgery, label: 主たる診療科：肛門外科, unit: 人}
+    - {name: dept_neurosurgery, label: 主たる診療科：脳神経外科, unit: 人}
+    - {name: dept_orthopedics, label: 主たる診療科：整形外科, unit: 人}
+    - {name: dept_plastic_surgery, label: 主たる診療科：形成外科, unit: 人}
+    - {name: dept_cosmetic_surgery, label: 主たる診療科：美容外科, unit: 人}
+    - {name: dept_ophthalmology, label: 主たる診療科：眼科, unit: 人}
+    - {name: dept_otolaryngology, label: 主たる診療科：耳鼻いんこう科, unit: 人}
+    - {name: dept_pediatric_surgery, label: 主たる診療科：小児外科, unit: 人}
+    - {name: dept_obgyn, label: 主たる診療科：産婦人科, unit: 人}
+    - {name: dept_obstetrics, label: 主たる診療科：産科, unit: 人}
+    - {name: dept_gynecology, label: 主たる診療科：婦人科, unit: 人}
+    - {name: dept_rehabilitation, label: 主たる診療科：リハビリテーション科, unit: 人}
+    - {name: dept_radiology, label: 主たる診療科：放射線科, unit: 人}
+    - {name: dept_anesthesiology, label: 主たる診療科：麻酔科, unit: 人}
+    - {name: dept_pathology, label: 主たる診療科：病理診断科, unit: 人}
+    - {name: dept_laboratory, label: 主たる診療科：臨床検査科, unit: 人}
+    - {name: dept_emergency, label: 主たる診療科：救急科, unit: 人}
+    - {name: dept_intensive_care, label: 主たる診療科：集中治療科, unit: 人}
+    - {name: dept_resident, label: 主たる診療科：臨床研修医, unit: 人}
+    - {name: dept_all_departments, label: 主たる診療科：全科, unit: 人}
+    - {name: dept_other, label: 主たる診療科：その他, unit: 人}
+    - {name: dept_unknown, label: 主たる診療科：不詳, unit: 人}
+    - {name: pop_total, label: 総人口（2025年1月1日）, unit: 人}
+    - {name: physicians_per_100k, label: 人口10万人あたり医療施設従事医師数, unit: 人}
+    - {name: hosp_per_100k, label: 人口10万人あたり病院の従事医師数, unit: 人}
+    - {name: clinic_per_100k, label: 人口10万人あたり診療所の従事医師数, unit: 人}
+
+references:
+  - title: 令和6年医師・歯科医師・薬剤師統計（厚生労働省、e-Stat）
+    url: https://www.e-stat.go.jp/stat-search/files?toukei=00450026&tstat=000001135683&tclass1=000001236302&tclass2=000001236305
+  - title: 住民基本台帳に基づく人口、人口動態及び世帯数（総務省）
+    url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
+  - title: 地域医療構想策定ガイドライン（2026）別添４ 協議にあたって基本となるデータ①（医療従事者：診療科別医師数）
+  - title: 医師確保計画策定ガイドライン（第8次）診療科間の医師偏在、評価指標の例（二次医療圏別の医師数）
+
+created: "2026-12-11"
+updated: "2026-12-11"

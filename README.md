@@ -6,7 +6,7 @@
 
 サイト：https://kuma5w.github.io/open_data_healthcare_regional_analysis/
 
-> 状態（2026年12月）：データセット52、指標58（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
+> 状態（2026年12月）：データセット53、指標65（構想区域版を単位の切り替えにまとめた。2026-11-30）。指標はすべて草案（`status: draft`）で、意見をもらいながら直していく段階です。サイトの「結果を見る」から地域を選んで、表・グラフ・地図・CSV・印刷用の1枚を出せます。表示の切り替えは、質問窓口に「熊本県の結果を出して」と書いてもできます。
 
 ## はじめての方へ
 
@@ -42,6 +42,7 @@
 | 在宅医療 | 75歳以上人口10万人あたりの[訪問診療](indicators/home_visits_per_100k_75plus.yaml)・[往診](indicators/house_calls_per_100k_75plus.yaml)・[在宅での看取り](indicators/home_end_of_life_care_per_100k_75plus.yaml)・[歯科訪問診療](indicators/home_dental_visits_per_100k_75plus.yaml)の件数（2023年9月の1か月。医療機関の所在地で数えたもの。病院・診療所、在宅療養支援病院・診療所とそれ以外、居宅・施設の内訳と、実施した施設の数も） | 構想区域・二次医療圏・市区町村・都道府県 | 在宅医療にかかる地域別データ集（令和5年のシート。医療施設調査の特別集計）、住民基本台帳人口（令和6年） |
 | 在宅医療 | 訪問診療・往診・在宅での看取り・歯科訪問診療の件数の推移（[訪問診療](indicators/home_visits_per_100k_75plus_trend.yaml)・[往診](indicators/house_calls_per_100k_75plus_trend.yaml)・[看取り](indicators/home_end_of_life_care_per_100k_75plus_trend.yaml)・[歯科](indicators/home_dental_visits_per_100k_75plus_trend.yaml)。2014・2017・2020・2023年の各9月の1か月、75歳以上人口10万人あたり。分子・分母・値の3本線） | 構想区域・二次医療圏・市区町村・都道府県 | 在宅医療にかかる地域別データ集（平成26・29年、令和2・5年のシート）、住民基本台帳人口（平成27・30年、令和3・6年） |
 | 在宅医療 | [居宅等で調剤できる薬局の数](indicators/home_pharmacies_per_100k_75plus.yaml)（75歳以上人口10万人あたり。薬局の総数、24時間対応・地域輪番制、地域連携薬局の数も） | 構想区域・二次医療圏・市区町村・都道府県 | 在宅医療にかかる地域別データ集（令和6年のシート、2024年12月）、住民基本台帳人口（令和7年） |
+| 医師 | [医療施設従事医師数](indicators/physicians_per_100k.yaml)（人口10万人あたり。病院・診療所の内訳と、主たる診療科45区分の人数も）、主な診療科：[内科系](indicators/internal_medicine_physicians_per_100k.yaml)・[外科系](indicators/surgical_physicians_per_100k.yaml)・[救急科](indicators/emergency_physicians_per_100k.yaml)・[麻酔科](indicators/anesthesiologists_per_100k.yaml)（人口10万人あたり）、[小児科](indicators/pediatricians_per_100k_under15.yaml)（15歳未満人口10万人あたり）、[産婦人科・産科・婦人科](indicators/obgyn_physicians_per_100k_women15_49.yaml)（15〜49歳女性人口10万人あたり） | 構想区域・二次医療圏・市区町村・都道府県 | 令和6年医師・歯科医師・薬剤師統計（主たる従業地、2024年12月31日）、住民基本台帳人口（令和7年） |
 | 医療施設 | 人口10万人あたりの[病院数](indicators/hospitals_per_100k.yaml)・[一般診療所数](indicators/general_clinics_per_100k.yaml)・[歯科診療所数](indicators/dental_clinics_per_100k.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 医療施設調査（令和7年）、住民基本台帳人口 |
 | 介護サービス | 65歳以上人口1万人あたり事業所数：[訪問介護](indicators/homecare_offices_per_65plus.yaml)・[訪問看護](indicators/visiting_nursing_offices_per_65plus.yaml)・[訪問リハビリテーション](indicators/visiting_rehab_offices_per_65plus.yaml)・[通所介護](indicators/day_service_offices_per_65plus.yaml)・[通所リハビリテーション](indicators/day_rehab_offices_per_65plus.yaml)・[短期入所生活介護](indicators/short_stay_offices_per_65plus.yaml) | 市区町村・二次医療圏・構想区域・都道府県 | 介護サービス情報公表システム、住民基本台帳人口 |
 | 介護保険施設 | [介護保険施設の定員](indicators/ltc_facility_capacity_per_100k_75plus.yaml)（75歳以上人口10万人あたり。介護老人保健施設・介護老人福祉施設・介護医療院の内訳も。地域密着型介護老人福祉施設は入らない） | 構想区域・二次医療圏・市区町村・都道府県 | 在宅医療にかかる地域別データ集（令和6年のシート。介護サービス施設・事業所調査、2024年10月1日）、住民基本台帳人口（令和7年） |

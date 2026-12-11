@@ -53,6 +53,7 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 | `iryo_joho_hospital` | 厚生労働省 医療情報ネットのオープンデータ 病院（施設票） | `01-1_hospital_facility_info_20250601.zip`・`01-1_hospital_facility_info_20260601.csv.zip`（1つのフォルダに置く） |
 | `ipss_projection_r5` | 国立社会保障・人口問題研究所（地域別将来推計人口 令和5年推計） | `suikei_kekka.xlsx`（全都道府県・市区町村一括の推計結果） |
 | `census_r2_commute_mode` | e-Stat（令和2年国勢調査 従業地・通学地による人口・就業状態等集計 第18表） | `e18.xlsx`（[docs/datasets/census_commute.md](datasets/census_commute.md)） |
+| `doctor_survey_r6` | e-Stat（令和6年医師・歯科医師・薬剤師統計 医師 第22表・第25表） | `mr_isi0022.csv`・`mr_isi0025.csv`（[docs/datasets/doctor_survey.md](datasets/doctor_survey.md)） |
 
 ほかのデータセットは、`chiiki-od fetch <id>` で公表元から取得できます。公表元が URL を変えたときは、定義の `url` を直します。
 
@@ -131,6 +132,7 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 - [DPC「退院患者調査」の結果報告](datasets/dpc_discharge.md)
 - [介護サービス事業所](datasets/kaigo_jigyosho.md)
 - [医療施設調査](datasets/medical_facility_survey.md)
+- [医師・歯科医師・薬剤師統計（医師、二次医療圏・市区町村別）](datasets/doctor_survey.md)
 - [精神保健福祉資料（630調査）](datasets/mental_health_630.md)
 - [住民基本台帳人口](datasets/population_jumin.md)
 - [国勢調査 従業地・通学地集計（利用交通手段）](datasets/census_commute.md)

@@ -1,0 +1,160 @@
+{
+  "dataset": "homecare_area_data_r6",
+  "files": {
+    "main": {
+      "url": "https://www.mhlw.go.jp/content/10800000/001681907.xlsx",
+      "as_of": "令和6年のシート（2024年1月〜12月の時点）・令和5年のシート（2023年）",
+      "raw_path": "data/raw/homecare_area_data_r6/main.xlsx",
+      "bytes": 5580674,
+      "sha256": "eb503bf1722aab5e49ff3c8da92bda5992445783479fa6015f36c1ce5c09354b",
+      "fetched_at": "2026-12-11T08:01:40+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/homecare_area_data_r6.parquet",
+    "rows": 8705,
+    "columns": [
+      "year",
+      "pref_code",
+      "secondary_area_code",
+      "municipality_code",
+      "pref_name",
+      "municipality_name",
+      "kubun",
+      "i01",
+      "i02",
+      "i03",
+      "i04",
+      "i05",
+      "i06",
+      "i07",
+      "i08",
+      "i09",
+      "i10",
+      "i11",
+      "i12",
+      "i13",
+      "i14",
+      "i15",
+      "i16",
+      "i17",
+      "i18",
+      "i19",
+      "i20",
+      "i21",
+      "i22",
+      "i23",
+      "i24",
+      "i25",
+      "i26",
+      "i27",
+      "i28",
+      "i29",
+      "i30",
+      "i31",
+      "i32",
+      "i33",
+      "i34",
+      "i35",
+      "i36",
+      "i37",
+      "i38",
+      "i39",
+      "i40",
+      "i41",
+      "i42",
+      "i43",
+      "i44",
+      "i45",
+      "i46",
+      "i47",
+      "i48",
+      "i49",
+      "i50",
+      "i51",
+      "i52",
+      "i53",
+      "i54",
+      "i55",
+      "i56",
+      "i57",
+      "i58",
+      "i59",
+      "i60",
+      "i61",
+      "i62",
+      "i63",
+      "i64",
+      "i65",
+      "i66",
+      "i67",
+      "i68",
+      "i69",
+      "i70",
+      "i71",
+      "i72",
+      "i73"
+    ],
+    "converted_at": "2026-12-11T08:30:14+00:00",
+    "converter_version": "0.1.0",
+    "extras": {
+      "codebook": "codebooks/homecare_area_data_r6.csv"
+    },
+    "report": {
+      "rows": {
+        "r6": 1741,
+        "r5": 1741,
+        "r2": 1741,
+        "h29": 1741,
+        "h26": 1741
+      },
+      "items": {
+        "r6": 25,
+        "r5": 67,
+        "r2": 67,
+        "h29": 67,
+        "h26": 67
+      },
+      "sum_mismatch": [
+        {
+          "year": "r2",
+          "column": "i59",
+          "national_total": 65892.0,
+          "sum_of_rows": 65871.0
+        },
+        {
+          "year": "r2",
+          "column": "i60",
+          "national_total": 60778.0,
+          "sum_of_rows": 60725.0
+        },
+        {
+          "year": "h29",
+          "column": "i59",
+          "national_total": 45885.0,
+          "sum_of_rows": 46031.0
+        },
+        {
+          "year": "h29",
+          "column": "i60",
+          "national_total": 41827.0,
+          "sum_of_rows": 42007.0
+        },
+        {
+          "year": "h26",
+          "column": "i59",
+          "national_total": 32791.0,
+          "sum_of_rows": 32927.0
+        },
+        {
+          "year": "h26",
+          "column": "i60",
+          "national_total": 29650.0,
+          "sum_of_rows": 29831.0
+        }
+      ],
+      "symbols_as_missing": 125523
+    }
+  }
+}

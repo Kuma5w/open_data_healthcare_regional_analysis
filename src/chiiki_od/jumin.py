@@ -8,6 +8,9 @@
           政令市の合計と区、郡の合計、東京都の「島しょ」の合計を含む
   末尾  : 注記（外国人住民の内訳の非公表など）
 
+令和2年以前の .xls（令和2年で確認）は、2行目が「団体コード、都道府県名、市区町村名、性別、総数、0～4歳、5～9、…」の
+1行だけの見出しで、全国の行は団体コードが空・都道府県名が「合計」、名前の末尾に「*」が付く行がある。どちらの形も読む。
+
 集計行（郡・島しょ・政令市の合計・都道府県・全国）と市区町村の行が同じ表にあるため、
 level 列で区別する。市区町村単位で合計するときは level が municipality と ward の行だけを使う。
 """
@@ -30,7 +33,7 @@ def _age_col(label: str) -> str:
     t = re.sub(r"\s+", "", str(label))
     if t == "総数":
         return "pop_total"
-    if m := re.fullmatch(r"(\d+)歳～(\d+)歳", t):
+    if m := re.fullmatch(r"(\d+)歳?～(\d+)歳?", t):  # 令和2年以前は「5～9」
         return f"age_{int(m[1]):02d}_{int(m[2]):02d}"
     if m := re.fullmatch(r"(\d+)歳以上", t):
         return f"age_{int(m[1])}plus"
@@ -58,14 +61,16 @@ def parse_file(path) -> tuple[pd.DataFrame, dict]:
     title = str(rows[0][0])
     m = re.search(r"((?:令和|平成)\s*\d+年\d+月\d+日)", title)
     as_of = m[1] if m else title
-    keys = [str(v).strip() for v in rows[2][:4]]
-    if keys != EXPECTED_KEYS:
-        raise ValueError(f"{path}: 3行目の見出しが想定と違います: {keys}")
-    age_cols = [_age_col(v) for v in rows[1][4:] if str(v).strip()]
+    i_keys = next((i for i in range(min(4, len(rows))) if [str(v).strip() for v in rows[i][:4]] == EXPECTED_KEYS), None)
+    if i_keys is None:
+        raise ValueError(f"{path}: 見出しの行（{'、'.join(EXPECTED_KEYS)}）が見つかりません")
+    # 令和3年以降は年齢の見出しが団体コードの行の1つ上、令和2年以前は同じ行
+    labels = rows[i_keys][4:] if str(rows[i_keys][4]).strip() == "総数" else rows[1][4:]
+    age_cols = [_age_col(v) for v in labels if str(v).strip()]
     width = 4 + len(age_cols)
 
     records, footnotes = [], []
-    for r in rows[3:]:
+    for r in rows[i_keys + 1:]:
         r = list(r) + [""] * (width - len(r))
         sex = str(r[3]).strip()
         if sex not in SEX:
@@ -73,13 +78,14 @@ def parse_file(path) -> tuple[pd.DataFrame, dict]:
                 footnotes.append(str(r[0]).strip())
             continue
         code = str(r[0]).strip()
-        code5 = "00000" if code == "-" else codes.to_code5(code)
-        name = str(r[2]).strip()
+        pref = str(r[1]).strip().rstrip("*")
+        code5 = "00000" if code == "-" or (code == "" and pref == "合計") else codes.to_code5(code)
+        name = str(r[2]).strip().rstrip("*")
         name = "" if name == "-" else name
         rec = {
             "municipality_code": code5,
-            "pref_name": str(r[1]).strip(),
-            "municipality_name": name or str(r[1]).strip(),
+            "pref_name": pref,
+            "municipality_name": name or pref,
             "sex": SEX[sex],
             "level": _level(code5, name),
         }

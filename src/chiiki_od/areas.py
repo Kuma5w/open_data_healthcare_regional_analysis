@@ -84,6 +84,15 @@ def municipality_population(
     p["code5"] = p["municipality_code"].map(safe_code5)
     p = p.dropna(subset=["code5"])
     p = p[~p["code5"].map(codes.is_prefecture_level)]
+    # 古い年の人口の表の旧コード（市制施行前の町、浜松市の旧7区など）は、いまのコードにまとめる
+    p["code5"], cur_notes = to_current(p["code5"])
+    if cur_notes:
+        notes += cur_notes
+        p = p.groupby("code5", as_index=False, sort=False).agg(
+            municipality_code=("municipality_code", "first"), municipality_name=("municipality_name", "first"),
+            **{pop_col: (pop_col, "sum")})
+        names = current_names()
+        p["municipality_name"] = p["code5"].map(names).fillna(p["municipality_name"])
     is_ward = p["code5"].map(codes.is_designated_ward)
     is_city = p["code5"].isin(list(codes.designated_cities()))
 
@@ -216,6 +225,12 @@ def former_codes() -> dict[str, str]:
     return dict(zip(m["old_code5"], m["new_code5"], strict=True))
 
 
+def current_names() -> dict[str, str]:
+    """reference/municipality_mergers.csv の、読み替え先のいまのコード → いまの名前。"""
+    m = pd.read_csv(paths.REFERENCE / "municipality_mergers.csv", dtype=str)
+    return dict(zip(m["new_code5"], m["new_name"], strict=True))
+
+
 def to_current(codes5: pd.Series) -> tuple[pd.Series, list[str]]:
     """古い市区町村コード（浜松市の旧7区など）を、reference/municipality_mergers.csv でいまのコードに読み替える。"""
     old = former_codes()
@@ -251,6 +266,58 @@ def to_unit(
         u = m.dropna(subset=[code]).rename(columns={code: "area_code"})
     out = u.groupby("area_code", as_index=False)[value_cols].sum()
     out.insert(1, "area_name", out["area_code"].map(area_names(unit, ref)))
+    return out, notes
+
+
+def _largest_remainder(total: float, shares: pd.Series) -> list:
+    """整数 total を shares（合計1）で整数に分ける（最大剰余法。合計は total のまま）。整数でない値は比で分ける。"""
+    if pd.isna(total):
+        return [pd.NA] * len(shares)
+    raw = shares.to_numpy(dtype=float) * float(total)
+    if float(total) != round(float(total)):
+        return list(raw)
+    base = [int(x // 1) for x in raw]
+    rest = int(round(float(total))) - sum(base)
+    order = sorted(range(len(raw)), key=lambda i: (-(raw[i] - base[i]), i))
+    for i in order[:rest]:
+        base[i] += 1
+    return base
+
+
+def split_cities_to_wards(
+    counts: pd.DataFrame, population: pd.DataFrame, cols: list[str], weight_col: str, code_col: str = "code5",
+) -> tuple[pd.DataFrame, list[str]]:
+    """政令市のコードの行の値を、区の weight_col（人口）の割合で区に配る（件数は整数のまま、合計は市の値のまま）。
+
+    市の合計しか公表されていないデータ（在宅医療にかかる地域別データ集など）を、区で対応する構想区域・二次医療圏に
+    まとめるために使う。区の人口が分からない市はそのまま残す（構想区域の対応表にないので、地域の値から外れる）。
+    """
+    p = population_units(population)
+    p = p.assign(code=p["municipality_code"].map(safe_code5)).dropna(subset=["code"])
+    wards = p[p["code"].map(codes.is_designated_ward)].assign(city=lambda d: d["code"].map(codes.ward_to_city))
+    is_city = counts[code_col].isin(list(codes.designated_cities()))
+    parts, split, kept = [counts[~is_city]], [], []
+    for _, row in counts[is_city].iterrows():
+        w = wards[wards["city"] == row[code_col]]
+        weight = w[weight_col].astype(float)
+        if w.empty or weight.sum() <= 0:
+            parts.append(row.to_frame().T)
+            kept.append(row[code_col])
+            continue
+        share = weight / weight.sum()
+        new = pd.DataFrame({code_col: w["code"].to_numpy()})
+        for c in cols:
+            new[c] = _largest_remainder(row[c], share)
+        parts.append(new)
+        split.append(row[code_col])
+    out = pd.concat(parts, ignore_index=True)
+    for c in cols:
+        out[c] = pd.to_numeric(out[c])
+    notes = []
+    if split:
+        notes.append(f"政令市 {len(split)} 市の値を、区の {weight_col} の割合で区に配った")
+    if kept:
+        notes.append(f"区の人口が分からない政令市 {len(kept)} 市（{', '.join(kept)}）は区に配っていない")
     return out, notes
 
 

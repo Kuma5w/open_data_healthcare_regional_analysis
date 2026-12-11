@@ -8,6 +8,8 @@ update_frequency: 年1回（1月1日現在）
 verified: true
 parser: population_jumin_age
 related:
+- population_jumin_h27
+- population_jumin_h30
 - population_jumin_r3
 - population_jumin_r4
 - population_jumin_r5
@@ -26,7 +28,7 @@ files:
   local_name: 2104ssnen.xlsx
   manual_download: true
 notes:
-- e-Statの「住民基本台帳に基づく人口、人口動態及び世帯数」の令和3年から【総計】年齢階級別人口（市区町村別）を手動でダウンロードする。推移の指標（各年の病床と同じ年の人口）に使う。
+- e-Statの「住民基本台帳に基づく人口、人口動態及び世帯数」の令和3年から【総計】年齢階級別人口（市区町村別）を手動でダウンロードする。推移の指標（各年の病床と同じ年の人口、在宅医療の件数の推移の2020年9月の分母）に使う。
 - 【総計】は日本人住民と外国人住民の合計。
 - 1団体につき sex が total・male・female の3行。level 列で national・prefecture・designated_city（政令市の合計）・ward（政令市の区）・county（郡の合計）・islands（東京都の島しょの合計）・municipality を区別する。
 - 市区町村単位で足し上げるときは level が municipality と ward の行だけを使う（郡・島しょ・政令市の合計・都道府県は集計行なので二重計上になる）。

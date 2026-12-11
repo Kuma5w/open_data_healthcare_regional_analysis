@@ -140,6 +140,20 @@ def parse_dpc(ds: dict):
     return parse_dataset(ds)
 
 
+def parse_homecare(ds: dict):
+    """在宅医療にかかる地域別データ集（市区町村別、年ごとのシート）。詳細は chiiki_od.homecare。"""
+    from .homecare import parse_dataset
+
+    return parse_dataset(ds)
+
+
+def parse_commute(ds: dict):
+    """国勢調査 従業地・通学地集計 第18表（利用交通手段別 通勤者・通学者数）。詳細は chiiki_od.commute。"""
+    from .commute import parse_dataset
+
+    return parse_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -160,4 +174,6 @@ PARSERS = {
     "ksj_highways": parse_ksj_highways,
     "iryo_joho_hospital": parse_iryo_joho_hospital,
     "dpc": parse_dpc,
+    "homecare": parse_homecare,
+    "commute": parse_commute,
 }

@@ -1,0 +1,73 @@
+{
+  "dataset": "census_r2_commute_mode",
+  "files": {
+    "main": {
+      "url": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=dataset&stat_infid=000032214691",
+      "as_of": "令和2年10月1日",
+      "raw_path": "data/raw/census_r2_commute_mode/main.xlsx",
+      "bytes": 2582079,
+      "sha256": "d31f37e8924ec3aafa5ca4080e4228c5a2a9ebc6d74ce5833577f8784fcbf2ad",
+      "fetched_at": "2026-12-11T08:04:15+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/census_r2_commute_mode.parquet",
+    "rows": 1965,
+    "columns": [
+      "municipality_code",
+      "municipality_name",
+      "pref_code",
+      "level",
+      "res_total",
+      "res_walk_only",
+      "res_rail",
+      "res_bus",
+      "res_company_bus",
+      "res_car",
+      "res_taxi",
+      "res_motorcycle",
+      "res_bicycle",
+      "res_other",
+      "res_unknown",
+      "work_total",
+      "work_walk_only",
+      "work_rail",
+      "work_bus",
+      "work_company_bus",
+      "work_car",
+      "work_taxi",
+      "work_motorcycle",
+      "work_bicycle",
+      "work_other",
+      "work_unknown"
+    ],
+    "converted_at": "2026-12-11T08:04:47+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "areas": 1965,
+      "levels": {
+        "municipality": 1721,
+        "ward": 175,
+        "prefecture": 47,
+        "designated_city": 20,
+        "national": 1,
+        "aggregate": 1
+      },
+      "sum_matches_national": {
+        "total": true,
+        "walk_only": true,
+        "rail": true,
+        "bus": true,
+        "company_bus": true,
+        "car": true,
+        "taxi": true,
+        "motorcycle": true,
+        "bicycle": true,
+        "other": true,
+        "unknown": true
+      }
+    }
+  }
+}

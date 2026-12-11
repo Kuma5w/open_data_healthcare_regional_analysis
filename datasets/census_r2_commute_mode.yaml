@@ -1,0 +1,54 @@
+id: census_r2_commute_mode
+title: 令和2年国勢調査 従業地・通学地による人口・就業状態等集計 第18表（利用交通手段，常住地又は従業地・通学地別通勤者・通学者数（15歳以上）、全国・都道府県・市区町村）
+publisher: 総務省統計局（国勢調査。e-Stat で公表）
+source_page: https://www.e-stat.go.jp/stat-search/files?page=1&layout=dataset&stat_infid=000032214691
+license:
+  terms_url: https://www.e-stat.go.jp/terms-of-use
+  attribution: 出典：総務省「令和2年国勢調査 従業地・通学地による人口・就業状態等集計」（令和2年10月1日現在）を加工して作成
+  notes: 政府統計の総合窓口（e-Stat）の利用規約による。
+update_frequency: 10年ごと（利用交通手段は国勢調査の大規模調査の年だけ）
+verified: true
+verified_note: 2026-12-11に e18.xlsx（1,965地域：全国1、都道府県47、政令市20、東京都の特別区部1、政令市の区175、市町村と特別区1,721）で確認。どの利用交通手段も、市町村・特別区と政令市の区の合計が全国の行と一致する。
+parser: commute
+files:
+- key: main
+  url: https://www.e-stat.go.jp/stat-search/files?page=1&layout=dataset&stat_infid=000032214691
+  manual_download: true
+  local_name: e18.xlsx
+  as_of: 令和2年10月1日
+  format: xlsx
+columns:
+- {source: 地域名の先頭5桁, name: municipality_code, type: str, description: 5桁（検査数字なし）。全国00000・都道府県（下3桁000）・政令市と区・東京都の特別区部（13100）の行を含む。令和2年10月1日時点のコード（浜松市は旧7区）}
+- {source: 地域名, name: municipality_name, type: str}
+- {source: 都道府県, name: pref_code, type: str}
+- {source: 地域識別コード, name: level, type: str, description: national・prefecture・designated_city（政令市の合計）・aggregate（東京都の特別区部の合計）・ward（政令市の区）・municipality（市町村と東京都の特別区）。足し上げるときは ward と municipality だけを使う}
+- {source: 利用交通手段 00_総数 × 常住地による人口, name: res_total, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうち総数}
+- {source: 利用交通手段 01_徒歩のみ × 常住地による人口, name: res_walk_only, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうち徒歩のみ}
+- {source: 利用交通手段 02_鉄道・電車 × 常住地による人口, name: res_rail, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうち鉄道・電車（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 03_乗合バス × 常住地による人口, name: res_bus, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうち乗合バス（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 04_勤め先・学校のバス × 常住地による人口, name: res_company_bus, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうち勤め先・学校のバス（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 05_自家用車 × 常住地による人口, name: res_car, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうち自家用車（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 06_ハイヤー・タクシー × 常住地による人口, name: res_taxi, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうちハイヤー・タクシー（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 07_オートバイ × 常住地による人口, name: res_motorcycle, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうちオートバイ（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 08_自転車 × 常住地による人口, name: res_bicycle, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうち自転車（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 09_その他 × 常住地による人口, name: res_other, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうちその他（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 10_利用交通手段「不詳」 × 常住地による人口, name: res_unknown, type: float, description: 常住地による人口の通勤者・通学者（15歳以上）のうち利用交通手段「不詳」}
+- {source: 利用交通手段 00_総数 × 従業地・通学地による人口, name: work_total, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうち総数}
+- {source: 利用交通手段 01_徒歩のみ × 従業地・通学地による人口, name: work_walk_only, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうち徒歩のみ}
+- {source: 利用交通手段 02_鉄道・電車 × 従業地・通学地による人口, name: work_rail, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうち鉄道・電車（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 03_乗合バス × 従業地・通学地による人口, name: work_bus, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうち乗合バス（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 04_勤め先・学校のバス × 従業地・通学地による人口, name: work_company_bus, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうち勤め先・学校のバス（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 05_自家用車 × 従業地・通学地による人口, name: work_car, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうち自家用車（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 06_ハイヤー・タクシー × 従業地・通学地による人口, name: work_taxi, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうちハイヤー・タクシー（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 07_オートバイ × 従業地・通学地による人口, name: work_motorcycle, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうちオートバイ（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 08_自転車 × 従業地・通学地による人口, name: work_bicycle, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうち自転車（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 09_その他 × 従業地・通学地による人口, name: work_other, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうちその他（ほかの手段と組み合わせて使う人も含む）}
+- {source: 利用交通手段 10_利用交通手段「不詳」 × 従業地・通学地による人口, name: work_unknown, type: float, description: 従業地・通学地による人口の通勤者・通学者（15歳以上）のうち利用交通手段「不詳」}
+related:
+- population_jumin_r7
+output: census_r2_commute_mode
+notes:
+- 1行1地域。利用交通手段は複数回答なので、内訳を足しても総数にならない（表の注記1）。
+- 「従業地・通学地による人口」には、従業・通学市区町村「不詳・外国」と従業地・通学地「不詳」で当地に常住している人を含む（表の注記2）。
+- e-Stat のファイル一覧（表番号18）から e18.xlsx を保存して --from-dir で取り込む。
+- 詳しくは docs/datasets/census_commute.md。

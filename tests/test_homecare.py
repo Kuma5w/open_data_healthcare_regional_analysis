@@ -201,3 +201,18 @@ def test_trend_uses_population_of_each_time():
     assert s.loc["2014年9月", "home_visits_per_100k_75plus"] == pytest.approx(3000 / 3640 * 1e5, abs=0.05)
     assert any(n.startswith("2014年9月：全体") for n in notes)
     assert any("時点ごとの区の75歳以上人口" in n for n in notes)
+
+
+def test_ltc_facility_capacity():
+    mod = runner.load_module("ltc_facility_capacity_per_100k_75plus")
+    res, notes = mod.compute(**mod.load_inputs(sample=True), unit="koso_kuiki")
+    r = res.set_index("area_code")
+    # 札幌市（令和6年）の定員 300＋600＋40 を区に配り、札幌の構想区域へ。人口は区の行の合計（4,000）
+    assert r.loc["0104", ["capacity", "capacity_roken", "capacity_tokuyo", "capacity_iryoin"]].tolist() == [940, 300, 600, 40]
+    assert r.loc["0104", "capacity_per_100k_75plus"] == 23500.0
+    assert r.loc["0104", "capacity_iryoin_per_100k_75plus"] == 1000.0
+    assert r.loc["4308", "capacity_iryoin_per_100k_75plus"] == 0.0
+    assert res["capacity"].sum() == 1810
+    assert any("区の75歳以上人口の割合で区に配って" in n for n in notes)
+    p, _ = mod.compute(**mod.load_inputs(sample=True), unit="prefecture")
+    assert p["capacity"].sum() == 1810

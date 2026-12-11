@@ -1,0 +1,130 @@
+{
+  "dataset": "dpc_discharge_r6",
+  "files": {
+    "overview": {
+      "url": "https://www.mhlw.go.jp/content/12404000/001717940.xlsx",
+      "as_of": "令和6年度（令和6年6月〜令和7年5月）",
+      "raw_path": "data/raw/dpc_discharge_r6/overview.xlsx",
+      "bytes": 694194,
+      "sha256": "7293e1737c9c4e64bd3d1805c08419f221eb02dcad71968ec2f2e28e25902c9d",
+      "fetched_at": "2026-12-11T06:22:20+00:00",
+      "obtained": "local_copy"
+    },
+    "exclusions": {
+      "url": "https://www.mhlw.go.jp/content/12404000/001718225.xlsx",
+      "as_of": "令和6年度（令和6年6月〜令和7年5月）",
+      "raw_path": "data/raw/dpc_discharge_r6/exclusions.xlsx",
+      "bytes": 707923,
+      "sha256": "65be6f7a623966a4ad53ca15c2f35de74a31ca02c99a3c2ffd04a546c57062c5",
+      "fetched_at": "2026-12-11T06:22:20+00:00",
+      "obtained": "local_copy"
+    },
+    "los": {
+      "url": "https://www.mhlw.go.jp/content/12404000/001718055.xlsx",
+      "as_of": "令和5年度・令和6年度",
+      "raw_path": "data/raw/dpc_discharge_r6/los.xlsx",
+      "bytes": 2423391,
+      "sha256": "a1d6f5b99e30bfc9371f24cffa824689a42c397cdf47cbadad1f0d8575867c3c",
+      "fetched_at": "2026-12-11T06:22:20+00:00",
+      "obtained": "local_copy"
+    },
+    "mdc_ratio": {
+      "url": "https://www.mhlw.go.jp/content/12404000/001718069.xlsx",
+      "as_of": "令和6年度（令和6年6月〜令和7年5月）",
+      "raw_path": "data/raw/dpc_discharge_r6/mdc_ratio.xlsx",
+      "bytes": 1147395,
+      "sha256": "3254edef0b605c922a4f9056efdb33d37245aff7c9931a8e1db8e66f872687ff",
+      "fetched_at": "2026-12-11T06:22:20+00:00",
+      "obtained": "local_copy"
+    },
+    "care": {
+      "url": "https://www.mhlw.go.jp/content/12404000/001718074.xlsx",
+      "as_of": "令和6年度（令和6年6月〜令和7年5月）",
+      "raw_path": "data/raw/dpc_discharge_r6/care.xlsx",
+      "bytes": 747961,
+      "sha256": "c62b7efd152ac6f2c74b4beeb7f18837970dfcc14533b0fd45be0d380347382e",
+      "fetched_at": "2026-12-11T06:22:20+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/dpc_discharge_r6.parquet",
+    "rows": 6372,
+    "columns": [
+      "kokuji",
+      "tsuban",
+      "municipality_code",
+      "pref_name",
+      "facility_name",
+      "hospital_type",
+      "dpc_beds",
+      "total_beds",
+      "months",
+      "discharges",
+      "mdc01",
+      "mdc02",
+      "mdc03",
+      "mdc04",
+      "mdc05",
+      "mdc06",
+      "mdc07",
+      "mdc08",
+      "mdc09",
+      "mdc10",
+      "mdc11",
+      "mdc12",
+      "mdc13",
+      "mdc14",
+      "mdc15",
+      "mdc16",
+      "mdc17",
+      "mdc18",
+      "surgery",
+      "chemotherapy",
+      "radiotherapy",
+      "ambulance",
+      "any_of_four",
+      "general_anesthesia",
+      "discharges_r5"
+    ],
+    "converted_at": "2026-12-11T06:22:21+00:00",
+    "converter_version": "0.1.0",
+    "extras": {
+      "mergers": "data/processed/dpc_discharge_r6__mergers.parquet"
+    },
+    "report": {
+      "rows": 6372,
+      "kokuji_duplicated": 2,
+      "months": {
+        "0": 4,
+        "1": 4,
+        "2": 33,
+        "3": 7,
+        "4": 5,
+        "5": 36,
+        "6": 10,
+        "7": 10,
+        "8": 19,
+        "9": 12,
+        "10": 25,
+        "11": 38,
+        "12": 6169
+      },
+      "merger_events": 5,
+      "merger_tsuban_corrected": [
+        "新潟県立リウマチセンター：告示番号 02060 の通番 02096 → 施設概要表の 02098"
+      ],
+      "counts": {
+        "rows": 6372,
+        "hospitals_with_discharges": 4641,
+        "discharges_total": 11755787,
+        "mismatch_mdc_ratio_total": 0,
+        "mismatch_care_total": 0,
+        "mismatch_los_total": 0,
+        "blank_where_zero": 1731,
+        "mdc_ratio_max_rounding": 0.0,
+        "mdc_sum_mismatch": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+id: dpc_discharge_r6
+title: DPCの評価・検証等に係る調査「退院患者調査」の結果報告 令和6年度（医療機関別：施設概要表・分析対象数・施設別MDC比率・手術など・在院日数の件数）
+publisher: 厚生労働省（中央社会保険医療協議会 診療報酬調査専門組織 入院・外来医療等の調査・評価分科会）
+source_page: https://www.mhlw.go.jp/stf/shingi2/newpage_00203.html
+license:
+  terms_url: https://www.mhlw.go.jp/chosakuken/index.html
+  attribution: 出典：厚生労働省「令和６年度DPCの評価・検証等に係る調査『退院患者調査』の結果報告について」（令和6年6月〜令和7年5月の退院患者）を加工して作成
+  notes: 厚生労働省のホームページの利用規約による。公表ページに「一部病院の告示番号に誤りがあったため、データ差替え（令和８年６月30日）」とあり、差替え後のファイルを使う。
+update_frequency: 年1回
+verified: true
+verified_note: >-
+  2026-12-11に差替え後のファイル（施設概要表 001717940.xlsx ほか4表、どれも6,372病院）で確認。
+  分析対象数・施設別MDC比率の件数（全体）・手術などの表の総数・在院日数の表の令和6年度の件数は、件数のある4,641病院のすべてで一致し、
+  残る1,731病院は分析対象数が0（ほかの表は空欄）。分析対象の退院患者は全国で11,755,787件。
+  施設別MDC比率×件数（全体）はどの病院・MDCでも整数になる（丸めの差 0.01 未満）。
+  施設概要表の市町村番号（令和6年度時点。浜松市は新しい3区）は reference/koso_kuiki.csv とすべて対応する。
+parser: dpc
+files:
+- key: overview
+  url: https://www.mhlw.go.jp/content/12404000/001717940.xlsx
+  as_of: 令和6年度（令和6年6月〜令和7年5月）
+  format: xlsx
+- key: exclusions
+  url: https://www.mhlw.go.jp/content/12404000/001718225.xlsx
+  as_of: 令和6年度（令和6年6月〜令和7年5月）
+  format: xlsx
+- key: los
+  url: https://www.mhlw.go.jp/content/12404000/001718055.xlsx
+  as_of: 令和5年度・令和6年度
+  format: xlsx
+- key: mdc_ratio
+  url: https://www.mhlw.go.jp/content/12404000/001718069.xlsx
+  as_of: 令和6年度（令和6年6月〜令和7年5月）
+  format: xlsx
+- key: care
+  url: https://www.mhlw.go.jp/content/12404000/001718074.xlsx
+  as_of: 令和6年度（令和6年6月〜令和7年5月）
+  format: xlsx
+columns:
+- {source: 施設概要表 告示番号, name: kokuji, type: str, description: 令和6年度の告示番号（5桁）。DPC準備病院は「9」、出来高算定病院は「0」で始まる調査参加年度ごとの番号。合併の前後で同じ番号の行が2つあることがある}
+- {source: 施設概要表 通番, name: tsuban, type: str, description: 令和5年度結果報告の告示番号（令和6年度から参加した病院と合併後の病院は「-」）。告示番号と通番の組で1行が決まる}
+- {source: 施設概要表 市町村番号, name: municipality_code, type: str, description: 5桁（検査数字なし）。政令市は区のコード}
+- {source: 施設概要表 都道府県, name: pref_name, type: str}
+- {source: 施設概要表 施設名, name: facility_name, type: str}
+- {source: 施設概要表 病院類型, name: hospital_type, type: str, description: 「平成15年度DPC参加病院」「令和6年度出来高算定病院」など（参加した年度と種類）}
+- {source: 施設概要表 DPC算定病床数, name: dpc_beds, type: float}
+- {source: 施設概要表 病床総数, name: total_beds, type: float, description: 医療保険の対象の病床に限る}
+- {source: 施設概要表 令和6年度提出月数, name: months, type: int, description: 令和6年6月〜令和7年5月のうち様式1を出した月の数（0〜12）}
+- {source: （１）分析対象外としたデータの状況 分析対象数, name: discharges, type: int, description: 分析の対象とした退院患者の数（一般病棟だけの入院。在院1日以下・24時間以内の死亡・一般病棟以外の病棟との移動などを除く）。件数のない病院は0}
+- {source: （１１）施設別MDC比率 MDC01 の比率×件数（全体）, name: mdc01, type: int, description: 神経系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC02 の比率×件数（全体）, name: mdc02, type: int, description: 眼科系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC03 の比率×件数（全体）, name: mdc03, type: int, description: 耳鼻咽喉科系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC04 の比率×件数（全体）, name: mdc04, type: int, description: 呼吸器系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC05 の比率×件数（全体）, name: mdc05, type: int, description: 循環器系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC06 の比率×件数（全体）, name: mdc06, type: int, description: 消化器系疾患、肝臓・胆道・膵臓疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC07 の比率×件数（全体）, name: mdc07, type: int, description: 筋骨格系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC08 の比率×件数（全体）, name: mdc08, type: int, description: 皮膚・皮下組織の疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC09 の比率×件数（全体）, name: mdc09, type: int, description: 乳房の疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC10 の比率×件数（全体）, name: mdc10, type: int, description: 内分泌・栄養・代謝に関する疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC11 の比率×件数（全体）, name: mdc11, type: int, description: 腎・尿路系疾患及び男性生殖器系疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC12 の比率×件数（全体）, name: mdc12, type: int, description: 女性生殖器系疾患及び産褥期疾患・異常妊娠分娩の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC13 の比率×件数（全体）, name: mdc13, type: int, description: 血液・造血器・免疫臓器の疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC14 の比率×件数（全体）, name: mdc14, type: int, description: 新生児疾患、先天性奇形の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC15 の比率×件数（全体）, name: mdc15, type: int, description: 小児疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC16 の比率×件数（全体）, name: mdc16, type: int, description: 外傷・熱傷・中毒の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC17 の比率×件数（全体）, name: mdc17, type: int, description: 精神疾患の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１１）施設別MDC比率 MDC18 の比率×件数（全体）, name: mdc18, type: int, description: その他の件数（比率に件数を掛けて整数にしたもの。件数のない病院は0）}
+- {source: （１４）手術化学療法放射線療法全身麻酔について 件数 手術有, name: surgery, type: int, description: 手術ありの件数（輸血関連の手技だけの手術は除く）}
+- {source: 同 化学療法有, name: chemotherapy, type: int}
+- {source: 同 放射線療法有, name: radiotherapy, type: int}
+- {source: 同 救急車搬送有, name: ambulance, type: int, description: 救急車で搬送され、入院経路が家庭・他院・介護施設等のもの}
+- {source: 同 いずれか有, name: any_of_four, type: int, description: 手術・化学療法・放射線療法・救急車搬送のいずれかがある件数}
+- {source: 同 全身麻酔, name: general_anesthesia, type: int, description: L007・L008 の麻酔を行った件数}
+- {source: （２）在院日数の状況 令和5年度 件数, name: discharges_r5, type: int, description: 同じ病院（この表の行）の令和5年度（令和5年4月〜令和6年3月）の件数。厚生労働省がこの年度の行につないだもの。件数のない病院は空欄}
+related:
+- dpc_discharge_r5
+- population_jumin_r7
+output: dpc_discharge_r6
+notes:
+- 1行1病院（告示番号と通番の組）。合併の前後で同じ告示番号の行が2つある病院がある（令和6年度は大阪警察病院・カレス記念病院）。
+- 施設概要表の別シート「合併分割医療機関の取扱い」は data/processed/ の dpc_discharge_r6__mergers.parquet（1行1病院、合併・分割の前か後か）。表の通番が施設概要表と合わない行は、同じ告示番号で病院名が同じ施設概要表の行の通番に直し、元の値を tsuban_in_sheet に残す（令和6年度は新潟県立リウマチセンターの 02096 → 02098）。
+- 公表の MDC別・医療機関別件数の表（10症例未満は「-」）は使わず、秘匿のない施設別MDC比率から件数を求めた。指標で医療機関ごとに出すときは、10件未満を出さない（chiiki_od.dpc.MASK_BELOW）。
+- 期間は令和6年6月〜令和7年5月（令和6年度から、1年度は6月から翌年5月）。提出月数が12に満たない病院がある。
+- 詳しくは docs/datasets/dpc_discharge.md。

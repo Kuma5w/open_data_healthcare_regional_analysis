@@ -517,6 +517,10 @@
         },
         "unit": {
           "type": "string"
+        },
+        "na_label": {
+          "type": "string",
+          "description": "値が欠損のときにサイトの表に出す文字（「10未満」など）。書かなければ「—」。CSV は空欄のまま"
         }
       }
     }

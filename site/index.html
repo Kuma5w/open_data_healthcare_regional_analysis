@@ -486,7 +486,7 @@ const cmpOk = (doc, cmp) => (cmp === "pref" ? doc.unit !== "prefecture" && doc.u
 let resToken = 0;
 const SORTS = { desc: "値の大きい順", asc: "値の小さい順", code: "コード順" };
 const fmt = (v, d) => (v === null || v === undefined || Number.isNaN(+v) ? "—" : Number(v).toLocaleString("ja-JP", { minimumFractionDigits: d, maximumFractionDigits: d }));
-const fmtCell = (col, v, d) => (v === null || v === undefined ? "—" : col.type === "string" ? v : fmt(v, col.type === "integer" ? 0 : d));
+const fmtCell = (col, v, d) => (v === null || v === undefined ? col?.na_label || "—" : col.type === "string" ? v : fmt(v, col.type === "integer" ? 0 : d));
 const colHead = (col) => col.label + (col.unit ? `（${col.unit}）` : "");
 
 async function loadResult(c, params) {
@@ -1698,7 +1698,7 @@ function pfBlock(b, v, i, pref, unit) {
     const ex = pos?.wide && pt?.expected?.[i] !== null && pt?.expected?.[i] !== undefined ? `<span class="iu pp">全国並みなら ${fmt(pt.expected[i], 1)}${esc(m.numerator_unit || "")}（差 ${pt.diff[i] > 0 ? "+" : ""}${fmt(pt.diff[i], 1)}）</span>` : "";
     const link = m.kind === "measure" ? `#ind-${toHash(m.indicator)}?${new URLSearchParams({ u: unit, ...(m.measure_kind && m.measure_kind !== "rate" ? { m: KIND_M[m.measure_kind] } : {}), ...(isPref ? {} : { pref }), hl: code }).toString()}` : "";
     const note = bi.note || m.note || (m.kind === "group" ? m.rule : "");
-    return `<tr><td><span class="il">${link ? `<a href="${esc(link)}">${esc(bi.label || m.label)}</a>` : esc(bi.label || m.label)}</span>${m.unit ? `<span class="iu${cnt ? " un" : ""}">${esc(m.unit)}</span>` : ""}${cnt ? `<span class="iu pp pl">${cnt}</span>` : ""}${note ? `<span class="in">${esc(note)}</span>` : ""}</td>
+    return `<tr${bi.print === false ? ' class="np"' : ""}><td><span class="il">${link ? `<a href="${esc(link)}">${esc(bi.label || m.label)}</a>` : esc(bi.label || m.label)}</span>${m.unit ? `<span class="iu${cnt ? " un" : ""}">${esc(m.unit)}</span>` : ""}${cnt ? `<span class="iu pp pl">${cnt}</span>` : ""}${note ? `<span class="in">${esc(note)}</span>` : ""}</td>
     <td class="num me" data-l="この地域">${text ? esc(val || "—") : fmt(val, d)}${cnt ? `<span class="iu pp">${cnt}</span>` : ""}</td>
     <td class="rb" data-l="全国比">${r === null || r === undefined ? "" : `${ratioBar(r)}<span class="num">${fmt(r, 2)}</span>${pos && pos.pos !== null && pos.pos !== 0 || pos?.wide ? `<span class="iu">${esc(posText(pos))}</span>` : ""}${ex}`}</td>
     ${isPref ? "" : `<td class="num" data-l="${esc(CAT.prefectures[pref])}計">${text ? "" : fmt(v.by_pref[pref]?.[m.key], d)}</td>`}

@@ -306,6 +306,7 @@ def make_view(
         "options": options,
         "columns": [
             {"name": c["name"], "label": c["label"], "unit": c.get("unit"), "type": _col_type(df[c["name"]])}
+            | ({"na_label": c["na_label"]} if c.get("na_label") else {})
             for c in cols
         ],
         "measures": ms,

@@ -125,6 +125,7 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 - [病床機能報告](datasets/bed_function_report.md)（令和3〜7年度）
 - [外来機能報告](datasets/outpatient_function_report.md)
 - [地方厚生局の届出受理医療機関名簿](datasets/kouseikyoku_todokede.md)
+- [DPC「退院患者調査」の結果報告](datasets/dpc_discharge.md)
 - [介護サービス事業所](datasets/kaigo_jigyosho.md)
 - [医療施設調査](datasets/medical_facility_survey.md)
 - [精神保健福祉資料（630調査）](datasets/mental_health_630.md)

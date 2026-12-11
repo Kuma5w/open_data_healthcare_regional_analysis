@@ -1,0 +1,37 @@
+id: dpc_discharge_r5
+title: DPC導入の影響評価に係る調査「退院患者調査」の結果報告 令和5年度（施設概要表）
+publisher: 厚生労働省（中央社会保険医療協議会 診療報酬調査専門組織 入院・外来医療等の調査・評価分科会）
+source_page: https://www.mhlw.go.jp/stf/shingi2/newpage_00137.html
+license:
+  terms_url: https://www.mhlw.go.jp/chosakuken/index.html
+  attribution: 出典：厚生労働省「令和５年度DPC導入の影響評価に係る調査『退院患者調査』の結果報告について」（施設概要表）を加工して作成
+  notes: 厚生労働省のホームページの利用規約による。
+update_frequency: 年1回
+verified: true
+verified_note: >-
+  2026-12-11に 001468611.xlsx（6,304病院）で確認。令和6年度の施設概要表の通番（令和6年度から参加・合併後の「-」111を除く6,263病院）は、
+  どれもこの表の告示番号に1つずつ対応する（病院名が同じ 6,172、所在地の市町村番号が同じ 6,234。違いは名称変更と浜松市の区の再編など）。
+  令和6年度につながらない令和5年度の病院は41。
+parser: dpc
+files:
+- key: overview
+  url: https://www.mhlw.go.jp/content/12404000/001468611.xlsx
+  as_of: 令和5年度（令和5年4月〜令和6年3月）
+  format: xlsx
+columns:
+- {source: 施設概要表 告示番号, name: kokuji, type: str, description: 令和5年度の告示番号（5桁）。令和6年度の施設概要表の通番と同じ番号}
+- {source: 施設概要表 通番, name: tsuban, type: str, description: 令和4年度結果報告の告示番号（令和5年度から参加した病院と合併後の病院は「-」）}
+- {source: 施設概要表 市町村番号, name: municipality_code, type: str, description: 5桁（令和5年度時点。浜松市は旧7区のコード）}
+- {source: 施設概要表 都道府県, name: pref_name, type: str}
+- {source: 施設概要表 施設名, name: facility_name, type: str}
+- {source: 施設概要表 病院類型, name: hospital_type, type: str}
+- {source: 施設概要表 DPC算定病床数, name: dpc_beds, type: float}
+- {source: 施設概要表 病床総数, name: total_beds, type: float}
+- {source: 施設概要表 令和5年度提出月数, name: months, type: int, description: 令和5年4月〜令和6年3月のうち様式1を出した月の数（0〜12）}
+related:
+- dpc_discharge_r6
+output: dpc_discharge_r5
+notes:
+- 令和6年度の行と年度をまたいでつなぐためと、令和5年度の提出月数で年換算するために使う。件数そのものは、令和6年度の在院日数の表の「令和5年度」の列（dpc_discharge_r6 の discharges_r5）を使う。
+- 合併・分割の表は data/processed/ の dpc_discharge_r5__mergers.parquet（令和5年度は医誠会国際総合病院と済生会新潟県央基幹病院の2件の合併）。
+- 期間は令和5年4月〜令和6年3月。令和6年度（6月〜翌年5月）とは2か月ずれる。

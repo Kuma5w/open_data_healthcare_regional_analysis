@@ -137,3 +137,67 @@ def test_old_code_is_mapped():
     new, notes = areas.to_current(c["code5"])
     assert "40231" in set(new) and "40305" not in set(new)
     assert any("40305" in n for n in notes)
+
+
+# ---- 古い年のシートと推移 -------------------------------------------------------
+
+@pytest.mark.parametrize(("value", "year", "expected"), [
+    (45200, "r5", "2023-10-01"),
+    ("R5.9月間", "r5", "R5.9月間"),
+    ("R29月間", "r2", "R2.9月間"),     # 元のファイルで点が抜けている
+    ("29.10.1", "h29", "2017-10-01"),  # 平成のシートは元号がない
+    ("299月間", "h29", "H29.9月間"),
+    ("26.1～26.12", "h26", "H26.1～26.12"),
+])
+def test_as_of(value, year, expected):
+    assert homecare._as_of(value, year) == expected
+
+
+def test_parse_sheet_with_misspelled_header():
+    rows = _sheet()
+    rows[3][1] = "都道府県コ０ド"  # 令和2年のシートの誤記
+    df, meta = homecare.parse_sheet(rows, "r2")
+    assert len(df) == 2 and bool(meta.set_index("column").loc["i14", "sum_matches_total"])
+
+
+def test_municipality_population_maps_old_codes():
+    pop = pd.DataFrame({
+        "municipality_code": ["04423", "22130", "22131", "22132", "22137"],
+        "municipality_name": ["黒川郡富谷町", "浜松市", "浜松市中区", "浜松市東区", "浜松市天竜区"],
+        "sex": "total", "level": ["municipality", "designated_city", "ward", "ward", "ward"],
+        "pop_75plus": [100, 60, 30, 20, 10],
+    })
+    p, notes = areas.municipality_population(pop, "pop_75plus")
+    assert p.set_index("code5").loc["04216", ["municipality_name", "pop_75plus"]].tolist() == ["富谷市", 100]
+    assert any("04423" in n for n in notes)
+    w, _ = areas.municipality_population(pop, "pop_75plus", ward_level=True)
+    # 浜松市の旧区は新区にまとめる（中区・東区 → 中央区、天竜区 → 天竜区）
+    assert w.set_index("code5").loc[["22138", "22140"], "pop_75plus"].tolist() == [50, 10]
+
+
+@pytest.mark.parametrize("cid", ["home_visits_per_100k_75plus_trend", "house_calls_per_100k_75plus_trend",
+                                 "home_end_of_life_care_per_100k_75plus_trend",
+                                 "home_dental_visits_per_100k_75plus_trend"])
+def test_trend_keeps_totals_per_time(cid):
+    mod = runner.load_module(cid)
+    inputs_ = mod.load_inputs(sample=True)
+    num = list(mod.SPEC)[0]
+    for unit in ["koso_kuiki", "municipality", "prefecture"]:
+        res, _ = mod.compute(**inputs_, unit=unit)
+        assert list(res["survey_month"].unique()) == list(homecare.TREND_YEARS.values())
+        for y, label in homecare.TREND_YEARS.items():
+            expected = homecare.counts(inputs_["data"], y, mod.SPEC)[num].sum()
+            assert res.loc[res["survey_month"] == label, num].sum() == expected
+        assert (res.groupby("area_code")["area_name"].nunique() == 1).all()
+
+
+def test_trend_uses_population_of_each_time():
+    mod = runner.load_module("home_visits_per_100k_75plus_trend")
+    res, notes = mod.compute(**mod.load_inputs(sample=True), unit="koso_kuiki")
+    s = res[res["area_code"] == "0104"].set_index("survey_month")
+    # 合成サンプルの人口は、前の時点ほど3%ずつ少ない（2023年の札幌の区の75歳以上人口 4,000）
+    assert s["pop_75plus"].tolist() == [3640, 3760, 3880, 4000]
+    assert s.loc["2014年9月", "home_visits"] == 3000 and s.loc["2023年9月", "home_visits"] == 6000
+    assert s.loc["2014年9月", "home_visits_per_100k_75plus"] == pytest.approx(3000 / 3640 * 1e5, abs=0.05)
+    assert any(n.startswith("2014年9月：全体") for n in notes)
+    assert any("時点ごとの区の75歳以上人口" in n for n in notes)

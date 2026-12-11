@@ -37,6 +37,7 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 | `medical_facility_survey_r7` | e-Stat（医療施設調査） | `n0001.csv`・`n0002.csv` |
 | `population_jumin_r7` | e-Stat（住民基本台帳に基づく人口） | `2504ssnen.xlsx` |
 | `population_jumin_r3`〜`_r6` | e-Stat（住民基本台帳に基づく人口） | `2104ssnen.xlsx`〜`2404ssnen.xlsx` |
+| `population_jumin_h27`・`_h30` | e-Stat（住民基本台帳に基づく人口） | `1504ssnen.xls`・`1804ssnen.xls` |
 | `kouseikyoku_todokede_ika_r8` | 各地方厚生（支）局の「届出受理医療機関名簿」 | 医科のファイル（厚生局ごとに名前が違う。定義の `local_name`） |
 | `patient_survey_r5_rates` | e-Stat（患者調査 令和5年 都道府県編 第40表） | `tb0040.csv`（入院）・`tc0040.csv`（外来） |
 | `ltc_recipients_r8` | e-Stat（介護給付費等実態統計 月報 第3表） | `mr_hyo0003.csv` |
@@ -96,7 +97,7 @@ Parquet のメタデータにも、出典表記・元ファイルのハッシュ
 - 下3桁が000のコードは都道府県そのものを表します（`codes.is_prefecture_level`）。市区町村の集計に混ぜないでください。
 - 構想区域・二次医療圏への割り当ては、自分で作らず、`reference/` の共通対応表を使います（[reference/README.md](../reference/README.md)）。
   - 区域は見直されるので、どの時点の表かを確かめます。`koso_kuiki.csv` は令和7年度、`secondary_medical_area_2023.csv` は令和5年12月31日時点です。
-- 市町村合併の旧コードの対応表（`municipality_mergers.csv`）には、浜松市の区の再編（2024年1月）と那珂川町の市制施行（2018年10月）だけを入れています。ほかの合併は、まだ入れていません。過去の年のデータを足すときは注意してください。
+- 市町村合併の旧コードの対応表（`municipality_mergers.csv`）には、浜松市の区の再編（2024年1月）と、那珂川町（2018年10月）・富谷町（2016年10月）の市制施行だけを入れています。ほかの合併は、まだ入れていません。過去の年のデータを足すときは注意してください。
 
 ### 時点と出典
 

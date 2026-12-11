@@ -13,7 +13,7 @@
   },
   "output": {
     "path": "data/processed/homecare_area_data_r6.parquet",
-    "rows": 3482,
+    "rows": 8705,
     "columns": [
       "year",
       "pref_code",
@@ -96,7 +96,7 @@
       "i72",
       "i73"
     ],
-    "converted_at": "2026-12-11T08:01:47+00:00",
+    "converted_at": "2026-12-11T08:30:14+00:00",
     "converter_version": "0.1.0",
     "extras": {
       "codebook": "codebooks/homecare_area_data_r6.csv"
@@ -104,14 +104,57 @@
     "report": {
       "rows": {
         "r6": 1741,
-        "r5": 1741
+        "r5": 1741,
+        "r2": 1741,
+        "h29": 1741,
+        "h26": 1741
       },
       "items": {
         "r6": 25,
-        "r5": 67
+        "r5": 67,
+        "r2": 67,
+        "h29": 67,
+        "h26": 67
       },
-      "sum_mismatch": [],
-      "symbols_as_missing": 94016
+      "sum_mismatch": [
+        {
+          "year": "r2",
+          "column": "i59",
+          "national_total": 65892.0,
+          "sum_of_rows": 65871.0
+        },
+        {
+          "year": "r2",
+          "column": "i60",
+          "national_total": 60778.0,
+          "sum_of_rows": 60725.0
+        },
+        {
+          "year": "h29",
+          "column": "i59",
+          "national_total": 45885.0,
+          "sum_of_rows": 46031.0
+        },
+        {
+          "year": "h29",
+          "column": "i60",
+          "national_total": 41827.0,
+          "sum_of_rows": 42007.0
+        },
+        {
+          "year": "h26",
+          "column": "i59",
+          "national_total": 32791.0,
+          "sum_of_rows": 32927.0
+        },
+        {
+          "year": "h26",
+          "column": "i60",
+          "national_total": 29650.0,
+          "sum_of_rows": 29831.0
+        }
+      ],
+      "symbols_as_missing": 125523
     }
   }
 }

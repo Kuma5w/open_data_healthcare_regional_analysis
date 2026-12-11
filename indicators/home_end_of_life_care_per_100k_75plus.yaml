@@ -51,6 +51,8 @@ caveats:
   - 件数の少ない地域（とくに看取り）では、1つの医療機関の件数で値が大きく動く。実数と合わせて見る。
 
 alternatives:
+  - id: home_end_of_life_care_per_100k_75plus_trend
+    reason: 在宅での看取りの件数の推移（2014・2017・2020・2023年の各9月、同じデータ集、同じ分母）
   - id: home_visits_per_100k_75plus
     reason: 訪問診療の件数（同じデータ集、同じ分母）
   - id: house_calls_per_100k_75plus

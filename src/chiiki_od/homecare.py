@@ -4,7 +4,7 @@ e-Stat や診療報酬の届出情報などの在宅医療に関する統計を�
 シートは年ごと（「R6年」「R５年」…）で、1列が1項目（項目番号は「（出典情報）」のシートの整理番号）。
 訪問診療・往診・看取り・歯科訪問診療の件数は、医療施設調査（静態調査）の特別集計で、3年に1回だけ入る（令和5年のシートは2023年9月の1か月）。
 
-変換では「R6年」と「R５年」のシートを、1行1市区町村×年（year 列）の表にし、項目番号を列名（i13 など）にする。
+変換では「R6年」「R５年」「R2年」「H29年」「H26年」のシートを、1行1市区町村×年（year 列）の表にし、項目番号を列名（i13 など）にする。
 項目の名前・時点・単位・全国計はコードブック（codebooks/homecare_area_data_r6.csv）に残す。
 """
 
@@ -20,7 +20,10 @@ import pandas as pd
 from . import areas, paths
 
 DATASET = "homecare_area_data_r6"
-SHEETS = {"R6年": "r6", "R5年": "r5"}  # シート名（全角・半角をそろえたもの）→ year
+# シート名（全角・半角と空白をそろえたもの）→ year。訪問診療などの件数があるのは医療施設調査（静態）の年だけ
+# （平成26・29年、令和2・5年の9月）。「(旧)」のシートは使わない（件数の項目は新しいシートと同じ値）
+SHEETS = {"R6年": "r6", "R5年": "r5", "R2年": "r2", "H29年": "h29", "H26年": "h26"}
+YEAR_LABEL = {"r6": "令和6年", "r5": "令和5年", "r2": "令和2年", "h29": "平成29年", "h26": "平成26年"}
 SAMPLE = "homecare_area_data_sample.csv"
 ID_COLS = ["year", "pref_code", "secondary_area_code", "municipality_code", "pref_name", "municipality_name", "kubun"]
 
@@ -38,12 +41,24 @@ def _num(v) -> float:
         return np.nan
 
 
-def _as_of(v) -> str:
-    """データ時点（Excel の日付の通し番号なら日付に、「R5.9月間」などの文字はそのまま）。"""
+def _as_of(v, year: str = "") -> str:
+    """データ時点（Excel の日付の通し番号なら日付に、「R5.9月間」などの文字はそのまま）。
+
+    平成のシートは元号を書かずに「29.10.1」「29.9月間」とあるので、日付にするか「H」を付ける。
+    """
     x = _num(v)
     if not np.isnan(x) and 20000 < x < 80000:
         return (dt.date(1899, 12, 30) + dt.timedelta(days=int(x))).isoformat()
-    return str(v).strip()
+    t = str(v).strip()
+    if year.startswith("h") and re.match(r"\d", t):
+        if m := re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", t):
+            return dt.date(1988 + int(m[1]), int(m[2]), int(m[3])).isoformat()
+        t = f"H{t}"
+    # 「R29月間」「H299月間」（元のファイルで点が抜けている）→「R2.9月間」「H29.9月間」
+    era = year[:1].upper() + year[1:]
+    if year and t.endswith("月間") and t.startswith(era) and not t.startswith(f"{era}."):
+        t = f"{era}.{t[len(era):]}"
+    return t
 
 
 def item_names(rows: list[list]) -> dict[int, str]:
@@ -68,7 +83,8 @@ def parse_sheet(rows: list[list], year: str) -> tuple[pd.DataFrame, pd.DataFrame
     """1つの年のシート → 市区町村の表と、項目ごとの時点・単位・全国計。"""
     first = [_norm(r[5]) if len(r) > 5 else "" for r in rows]
     i_item = first.index("(項目番号)")
-    i_unit = next(i for i, r in enumerate(rows) if len(r) > 1 and _norm(r[1]) == "都道府県コード")
+    # 「都道府県コード」の見出しの行（令和2年のシートは「都道府県コ０ド」と誤記されている）
+    i_unit = next(i for i, r in enumerate(rows) if len(r) > 1 and _norm(r[1]).startswith("都道府県コ"))
     i_nat = next(i for i, r in enumerate(rows) if len(r) > 4 and _norm(r[4]) == "(全国計)")
     cols = {j: int(_num(v)) for j, v in enumerate(rows[i_item]) if j >= 7 and not np.isnan(_num(v))}
     recs = []
@@ -84,7 +100,7 @@ def parse_sheet(rows: list[list], year: str) -> tuple[pd.DataFrame, pd.DataFrame
             "kubun": str(r[6]).strip(), **{f"i{n:02d}": _num(r[j]) for j, n in cols.items()},
         })
     df = pd.DataFrame(recs)
-    meta = pd.DataFrame([{"year": year, "item": n, "column": f"i{n:02d}", "as_of": _as_of(rows[i_item + 1][j]),
+    meta = pd.DataFrame([{"year": year, "item": n, "column": f"i{n:02d}", "as_of": _as_of(rows[i_item + 1][j], year),
                           "unit": str(rows[i_unit][j]).strip(), "national_total": _num(rows[i_nat][j])}
                          for j, n in cols.items()])
     meta["sum_of_rows"] = [df[c].sum() for c in meta["column"]]
@@ -183,3 +199,50 @@ def share(df: pd.DataFrame, num: str, den: str, digits: int = 1) -> pd.Series:
     """件数どうしの割合（％。分母が0なら欠損）。"""
     d = df[den].astype("Float64")
     return (df[num].astype("Float64") / d.where(d > 0) * 100).round(digits)
+
+
+# ---- 推移（医療施設調査の年の4時点） ------------------------------------------------
+
+# 件数のある年のシート → 時点の名前と、分母に使う住民基本台帳人口（件数の月の翌年1月1日）
+TREND_YEARS = {"h26": "2014年9月", "h29": "2017年9月", "r2": "2020年9月", "r5": "2023年9月"}
+TREND_POPULATION = {"h26": "population_jumin_h27", "h29": "population_jumin_h30",
+                    "r2": "population_jumin_r3", "r5": "population_jumin_r6"}
+
+
+def trend_inputs(sample: bool = False) -> dict[str, pd.DataFrame]:
+    """推移の指標の入力（データ集と、時点ごとの人口）。合成サンプルでは、前の時点ほど75歳以上人口を3%ずつ少なくする。"""
+    from . import inputs
+
+    out = {"data": load(sample=sample)}
+    n = len(TREND_YEARS)
+    for k, y in enumerate(TREND_YEARS):
+        if sample:
+            p = inputs.population(TREND_POPULATION[y], sample=True).copy()
+            p["pop_75plus"] = (p["pop_75plus"].astype("Float64") * (1 - 0.03 * (n - 1 - k))).round().astype("Int64")
+        else:
+            p = inputs.population(TREND_POPULATION[y])
+        out[f"pop_{y}"] = p
+    return out
+
+
+def build_trend(data: pd.DataFrame, spec: dict[str, list[str]], value: str, unit: str, ward_level: bool = False,
+                **pops: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    """時点ごとに build を呼び、縦に並べる（列 survey_month が時点）。政令市は時点ごとの区の人口で区に配る。"""
+    num = list(spec)[0]
+    frames, notes = [], []
+    city_note = designated_city_note()
+    for y, label in TREND_YEARS.items():
+        res, n = build(data, pops[f"pop_{y}"], y, spec, value, unit, ward_level)
+        res.insert(2, "survey_month", label)
+        frames.append(res)
+        notes += [f"{label}：{x}" for x in n if x != city_note]
+        tot = res[[num, "pop_75plus"]].sum()
+        notes.append(f"{label}：全体 {tot[num] / tot['pop_75plus'] * 100_000:.1f}"
+                     f"（{int(tot[num]):,}件／75歳以上 {int(tot['pop_75plus']):,}人）")
+    if unit != "municipality" or ward_level:
+        notes.append(city_note.replace("区の75歳以上人口", "時点ごとの区の75歳以上人口"))
+    t = pd.concat(frames, ignore_index=True)
+    # 地域名は最新の時点の名前にそろえる（古い人口の表は「松前郡松前町」のように郡名が付き、市制施行前の町の名前もある）
+    latest = t[t["survey_month"] == list(TREND_YEARS.values())[-1]].set_index("area_code")["area_name"]
+    t["area_name"] = t["area_code"].map(latest).fillna(t["area_name"])
+    return t.sort_values(["area_code", "survey_month"]).reset_index(drop=True), notes

@@ -84,6 +84,15 @@ def municipality_population(
     p["code5"] = p["municipality_code"].map(safe_code5)
     p = p.dropna(subset=["code5"])
     p = p[~p["code5"].map(codes.is_prefecture_level)]
+    # 古い年の人口の表の旧コード（市制施行前の町、浜松市の旧7区など）は、いまのコードにまとめる
+    p["code5"], cur_notes = to_current(p["code5"])
+    if cur_notes:
+        notes += cur_notes
+        p = p.groupby("code5", as_index=False, sort=False).agg(
+            municipality_code=("municipality_code", "first"), municipality_name=("municipality_name", "first"),
+            **{pop_col: (pop_col, "sum")})
+        names = current_names()
+        p["municipality_name"] = p["code5"].map(names).fillna(p["municipality_name"])
     is_ward = p["code5"].map(codes.is_designated_ward)
     is_city = p["code5"].isin(list(codes.designated_cities()))
 
@@ -214,6 +223,12 @@ def former_codes() -> dict[str, str]:
     """reference/municipality_mergers.csv の、古い市区町村（政令市の区）コード → いまのコード。"""
     m = pd.read_csv(paths.REFERENCE / "municipality_mergers.csv", dtype=str)
     return dict(zip(m["old_code5"], m["new_code5"], strict=True))
+
+
+def current_names() -> dict[str, str]:
+    """reference/municipality_mergers.csv の、読み替え先のいまのコード → いまの名前。"""
+    m = pd.read_csv(paths.REFERENCE / "municipality_mergers.csv", dtype=str)
+    return dict(zip(m["new_code5"], m["new_name"], strict=True))
 
 
 def to_current(codes5: pd.Series) -> tuple[pd.Series, list[str]]:

@@ -55,6 +55,8 @@ caveats:
   - 分母は住民基本台帳の75歳以上人口（令和6年1月1日、外国人住民を含む）。件数（2023年9月）と分母の時点は4か月ずれる。
 
 alternatives:
+  - id: home_dental_visits_per_100k_75plus_trend
+    reason: 歯科訪問診療の件数の推移（2014・2017・2020・2023年の各9月、同じデータ集、同じ分母）
   - id: home_visits_per_100k_75plus
     reason: 医科の訪問診療の件数（同じデータ集、同じ分母）
   - id: home_pharmacies_per_100k_75plus

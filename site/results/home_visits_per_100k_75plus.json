@@ -5,7 +5,7 @@
  "card_version": "0.1.0",
  "script": "indicators/home_visits_per_100k_75plus.py",
  "script_sha256": "eca37ee494d739409a0e6685e7c828e1506ee7fb5f267a00d7c4dcea15b22bb0",
- "generated_at": "2026-12-11T08:11:05+00:00",
+ "generated_at": "2026-12-11T08:38:05+00:00",
  "sample": false,
  "output": {
   "units": [
@@ -32,7 +32,7 @@
  "inputs": [
   {
    "dataset": "homecare_area_data_r6",
-   "title": "在宅医療にかかる地域別データ集（令和6年度分の更新。令和6年・令和5年のシート、市区町村別）",
+   "title": "在宅医療にかかる地域別データ集（令和6年度分の更新。令和6年・令和5年・令和2年・平成29年・平成26年のシート、市区町村別）",
    "publisher": "厚生労働省（医政局）",
    "source_page": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000061944.html",
    "attribution": "出典：厚生労働省「在宅医療にかかる地域別データ集」（令和6年度分データ更新版）を加工して作成",

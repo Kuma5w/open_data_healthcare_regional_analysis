@@ -1,0 +1,37 @@
+id: koso_detail_r7
+title: 構想区域別の医療機関の病床機能報告上の病床数、診療実績、医師数等（令和7年度）のうち、推計流出患者割合・推計流入患者割合（患者調査、2023年）
+publisher: 厚生労働省（医政局）
+source_page: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000080850_00014.html
+license:
+  terms_url: https://www.mhlw.go.jp/chosakuken/index.html
+  attribution: 出典：厚生労働省「構想区域別の医療機関の病床機能報告上の病床数、診療実績、医師数等」（2040年に向けた地域医療構想、令和7年度。推計流出患者割合・推計流入患者割合は厚生労働省「患者調査」（2023年）による）を加工して作成
+  notes: 厚生労働省のホームページの利用規約による。
+update_frequency: 年1回（見える化の更新）
+verified: true
+verified_note: >-
+  2026-12-14に 001723127.xlsx（3,467,673バイト、ページの「③構想区域の医療機関の病床数・診療実績等」）で確認。339シート（1シート1構想区域）で、
+  構想区域のコードは reference/koso_kuiki.csv の339とすべて一致する。8行目の「⑨推計流出患者割合」は「▲」で始まる値が331、「XXX」が8（三重県）。
+  「⑨推計流入患者割合」は「+」で始まる値が321、「-」が10、「XXX」が8（三重県）。
+parser: koso_detail
+files:
+- key: main
+  url: https://www.mhlw.go.jp/content/10800000/001723127.xlsx
+  as_of: 推計流出患者割合・推計流入患者割合は2023年（患者調査）
+  format: xlsx
+columns:
+- {source: 「(1)構想区域の状況」の下の構想区域コード, name: koso_kuiki_code, type: str, description: 4桁（令和7年度の構想区域）}
+- {source: 構想区域コードの先頭2桁, name: pref_code, type: str}
+- {source: 都道府県, name: pref_name, type: str}
+- {source: 構想区域, name: koso_kuiki_name, type: str}
+- {source: シート名, name: sheet, type: str}
+- {source: ⑨推計流出患者割合（文字のまま）, name: est_outflow_text, type: str, description: 「▲3.5%」のような元の文字}
+- {source: ⑨推計流出患者割合, name: est_outflow_pct, type: float, description: ％。「▲」（流出の向き）を外した大きさ。「XXX」「-」は欠損}
+- {source: ⑨推計流入患者割合（文字のまま）, name: est_inflow_text, type: str, description: 「+8.5%」のような元の文字}
+- {source: ⑨推計流入患者割合, name: est_inflow_pct, type: float, description: ％。「XXX」「-」は欠損}
+output: koso_detail_r7
+notes:
+- 1行1構想区域（339）。ファイルは構想区域ごとに1シート（「101北海道南渡島」など）で、⑨の2つの割合は8行目に「⑨推計流出患者割合：▲3.5%」のような文字で入っている。専用のパーサー（chiiki_od.inpatient_flow）で読む。
+- いまは⑨の2つだけを取り込む。病床数・医師数・診療実績・医療機関の一覧は、病床機能報告から別に作っている。
+- 三重県の8区域は2つの割合とも「XXX」（理由の記載はない）。
+- 推計流出患者割合・推計流入患者割合の定義（分子・分母、病院の一般病床・療養病床か）は、資料に書かれていない。
+- 詳しくは docs/datasets/inpatient_flow.md。

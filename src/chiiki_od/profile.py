@@ -68,9 +68,12 @@ def _refs(it: dict) -> list[tuple[str, str]]:
     return []
 
 
-def sources(spec: dict) -> list[str]:
+def sources(spec: dict, unit: str | None = None) -> list[str]:
+    """項目が値を取る指標。unit を渡すと、その単位に出す項目の指標だけ（units で単位を限った項目は、ほかの単位では読まない）。"""
     ids = [spec["areas_from"]]
     for it in items(spec):
+        if unit is not None and unit not in it.get("units", UNITS):
+            continue
         ids += [i for i, _ in _refs(it)]
     return list(dict.fromkeys(ids))
 
@@ -165,7 +168,7 @@ def _membership(codes5: list[str]) -> dict[str, dict[str, list[str]]]:
 def _unit_view(spec: dict, unit: str, docs: dict[str, dict]) -> tuple[dict, pd.DataFrame]:
     """1つの単位の表（地域 × 項目）と、全国計・都道府県計・全国比・ファネルの位置。"""
     views = {}
-    for ind in sources(spec):
+    for ind in sources(spec, unit):
         v = (docs[ind].get("views") or {}).get(unit)
         if v is None:
             raise ValueError(f"{ind} の結果に単位 {unit} がありません")

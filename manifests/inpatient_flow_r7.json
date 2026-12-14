@@ -1,0 +1,67 @@
+{
+  "dataset": "inpatient_flow_r7",
+  "files": {
+    "main": {
+      "url": "https://www.mhlw.go.jp/content/10800000/001738532.xlsx",
+      "as_of": "2024年度",
+      "raw_path": "data/raw/inpatient_flow_r7/main.xlsx",
+      "bytes": 4164254,
+      "sha256": "6691d94e8db8b2a3f94802850846c6609f184adda4b975e6e3666ca97cd87947",
+      "fetched_at": "2026-12-14T03:55:04+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/inpatient_flow_r7.parquet",
+    "rows": 339,
+    "columns": [
+      "koso_kuiki_code",
+      "pref_code",
+      "pref_name",
+      "koso_kuiki_name",
+      "outflow_total",
+      "inflow_total"
+    ],
+    "converted_at": "2026-12-14T03:55:13+00:00",
+    "converter_version": "0.1.0",
+    "extras": {
+      "pairs": "data/processed/inpatient_flow_r7__pairs.parquet"
+    },
+    "report": {
+      "areas": 339,
+      "not_in_reference": [],
+      "reference_missing": [],
+      "others_not_in_reference": [],
+      "rates_out_of_range": 0,
+      "shares_out_of_range": 0,
+      "pairs": {
+        "inflow.acute": 1851,
+        "inflow.chronic": 1778,
+        "inflow.houkatsu": 1574,
+        "outflow.acute": 1851,
+        "outflow.chronic": 1778,
+        "outflow.houkatsu": 1574
+      },
+      "areas_with_list": {
+        "inflow.acute": 339,
+        "inflow.chronic": 333,
+        "inflow.houkatsu": 339,
+        "outflow.acute": 339,
+        "outflow.chronic": 337,
+        "outflow.houkatsu": 339
+      },
+      "areas_with_self_row": {
+        "inflow.acute": 339,
+        "inflow.chronic": 333,
+        "inflow.houkatsu": 339,
+        "outflow.acute": 339,
+        "outflow.chronic": 333,
+        "outflow.houkatsu": 339
+      },
+      "shown_share_median": {
+        "outflow": 0.9757,
+        "inflow": 0.9772
+      }
+    }
+  }
+}

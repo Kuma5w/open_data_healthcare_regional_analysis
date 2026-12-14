@@ -1670,7 +1670,7 @@ function resultItem(q) {
 // 値・全国計・都道府県計・全国比・ファネルの位置は、chiiki-od profile が作ったファイル（site/profiles/）のもの。ここでは計算しない
 let PF = null;
 const pfHash = (o) => { const q = new URLSearchParams(); for (const [k, x] of Object.entries(o)) if (x) q.set(k, x); const t = q.toString(); return `#profile${t ? "?" + t : ""}`; };
-const KIND_M = { rate: "rate", count: "count", adjusted: "adjusted", future: "future", area: "area" };
+const KIND_M = { rate: "rate", count: "count", value: "value", adjusted: "adjusted", future: "future", area: "area" };
 function ratioBar(r) {
   if (r === null || r === undefined) return "";
   const x = r > 0 ? Math.log2(r) : -9, c = Math.max(-2, Math.min(2, x));

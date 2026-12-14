@@ -161,6 +161,20 @@ def parse_doctor_survey(ds: dict):
     return parse_dataset(ds)
 
 
+def parse_inpatient_flow(ds: dict):
+    """構想区域の流出率及び流入率（地域医療構想の見える化、NDB）。詳細は chiiki_od.inpatient_flow。"""
+    from .inpatient_flow import parse_flow_dataset
+
+    return parse_flow_dataset(ds)
+
+
+def parse_koso_detail(ds: dict):
+    """構想区域別の病床数・診療実績等の推計流出・流入患者割合（患者調査）。詳細は chiiki_od.inpatient_flow。"""
+    from .inpatient_flow import parse_detail_dataset
+
+    return parse_detail_dataset(ds)
+
+
 PARSERS = {
     "population_jumin_age": parse_population_jumin_age,
     "bed_function_report": parse_bed_function_report,
@@ -184,4 +198,6 @@ PARSERS = {
     "homecare": parse_homecare,
     "commute": parse_commute,
     "doctor_survey": parse_doctor_survey,
+    "inpatient_flow": parse_inpatient_flow,
+    "koso_detail": parse_koso_detail,
 }

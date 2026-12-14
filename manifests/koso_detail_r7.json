@@ -1,0 +1,56 @@
+{
+  "dataset": "koso_detail_r7",
+  "files": {
+    "main": {
+      "url": "https://www.mhlw.go.jp/content/10800000/001723127.xlsx",
+      "as_of": "推計流出患者割合・推計流入患者割合は2023年（患者調査）",
+      "raw_path": "data/raw/koso_detail_r7/main.xlsx",
+      "bytes": 3467673,
+      "sha256": "acdd3dffdea6da5b20e66aec083227540367100d694bbd83c9a72bede33f3171",
+      "fetched_at": "2026-12-14T03:55:10+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/koso_detail_r7.parquet",
+    "rows": 339,
+    "columns": [
+      "koso_kuiki_code",
+      "pref_code",
+      "pref_name",
+      "koso_kuiki_name",
+      "sheet",
+      "est_outflow_text",
+      "est_outflow_pct",
+      "est_inflow_text",
+      "est_inflow_pct"
+    ],
+    "converted_at": "2026-12-14T03:55:15+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "areas": 339,
+      "not_in_reference": [],
+      "missing": {
+        "est_outflow": {
+          "XXX": 8
+        },
+        "est_inflow": {
+          "-": 10,
+          "XXX": 8
+        }
+      },
+      "first_char": {
+        "est_outflow": {
+          "▲": 331,
+          "X": 8
+        },
+        "est_inflow": {
+          "+": 321,
+          "-": 10,
+          "X": 8
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+id: inpatient_flow_r7
+title: 構想区域の流出率及び流入率（2040年に向けた地域医療構想の見える化、令和7年度。NDB、2024年度）
+publisher: 厚生労働省（医政局）
+source_page: https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000080850_00014.html
+license:
+  terms_url: https://www.mhlw.go.jp/chosakuken/index.html
+  attribution: 出典：厚生労働省「構想区域の流出率及び流入率」（2040年に向けた地域医療構想、令和7年度。NDB により算出）を加工して作成
+  notes: 厚生労働省のホームページの利用規約による。もとのデータは匿名医療保険等関連情報データベース（NDB）で、厚生労働省が集計したもの（出典の説明は 001723348.pdf）。
+update_frequency: 年1回（見える化の更新。ページは「データについては随時更新を予定」としている）
+verified: true
+verified_note: >-
+  2026-12-14に 001738532.xlsx（4,164,254バイト、ページの「④構想区域の流出率及び流入率」）で確認。シート「流出率」「流入率」とも339の構想区域の帳票が同じ順に並び、
+  構想区域のコードは reference/koso_kuiki.csv の339とすべて一致する（相手の区域のコードも対応表にある）。全体の流出率・流入率は339区域すべてにあり、0〜1の範囲。
+  相手の区域ごとの行は10,406（流出・流入それぞれ5,203。高度急性期+急性期1,851、包括期1,574、慢性期1,778）。流出の表の組み合わせ（住む区域→入院した区域）と
+  流入の表の組み合わせは、機能区分ごとにすべて一致する。どの表も構成比の大きい順。載っている構成比の合計は中央値 0.976（流出）・0.977（流入）。
+  慢性期の表は流出で337区域、流入で333区域にあり、自区域の行のある区域はどちらも333。
+parser: inpatient_flow
+files:
+- key: main
+  url: https://www.mhlw.go.jp/content/10800000/001738532.xlsx
+  as_of: 2024年度
+  format: xlsx
+columns:
+- {source: 帳票の「(1)構想区域の状況」の下の構想区域コード, name: koso_kuiki_code, type: str, description: 4桁（令和7年度の構想区域）。reference/koso_kuiki.csv と同じ}
+- {source: 構想区域コードの先頭2桁, name: pref_code, type: str}
+- {source: 都道府県, name: pref_name, type: str}
+- {source: 構想区域, name: koso_kuiki_name, type: str}
+- {source: シート「流出率」の「全体の流出率」, name: outflow_total, type: float, description: 自構想区域に居住する者が入院した構想区域の構成比のうち、機能区分全体について自構想区域以外の構成比（0〜1）}
+- {source: シート「流入率」の「全体の流入率」, name: inflow_total, type: float, description: 自構想区域の医療機関に入院した者が居住する構想区域の構成比のうち、機能区分全体について自構想区域以外の構成比（0〜1）}
+output: inpatient_flow_r7
+notes:
+- 1行1構想区域（339）。ファイルはシート「流出率」「流入率」に構想区域ごとの帳票が縦に並ぶ形なので、専用のパーサー（chiiki_od.inpatient_flow）で読む。
+- 相手の構想区域ごとの構成比は、付属の表 pairs（変換後のフォルダの inpatient_flow_r7__pairs.parquet）に残す。列は direction（outflow：自区域に住む人が入院した区域、inflow：自区域の医療機関に入院した人が住む区域）、koso_kuiki_code、function（acute：高度急性期＋急性期、houkatsu：包括期、chronic：慢性期）、rank（帳票での順）、other_pref_code、other_koso_kuiki_code、other_koso_kuiki_name、share（0〜1）。自区域の行も含む。
+- 相手の区域の表は、厚生労働省が一定数以上の患者がいる区域だけを載せている（基準の数は書かれていない）。載っている構成比を足しても1にならない。
+- 患者数はない。帳票の「(1)構想区域の状況」（病床数・医師数など）は、病床機能報告から別に作っているので取り込まない。
+- ページの注記によると、全体の流出率・流入率の値に誤りがあったため差し替えられている（このファイルは差し替え後のもの）。
+- 患者調査に基づく推計流出患者割合・推計流入患者割合（③の資料、データセット koso_detail_r7）とは異なる、とファイルに注記がある。
+- 詳しくは docs/datasets/inpatient_flow.md。

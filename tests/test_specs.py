@@ -119,3 +119,25 @@ def test_measure_kinds_are_unique_per_unit(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "INDICATORS", ind)
     res = specs.check_all()
     assert any("kind（rate）が重複" in e for e in res.errors), res.errors
+
+
+def test_every_site_indicator_has_exactly_one_theme():
+    cards = {p.stem: specs.load_card(p.stem) for p in specs.card_files()}
+    themes = specs.load_themes()
+    assert themes and not specs._theme_errors(themes, cards)
+    listed = [i for t in themes for i in t["indicators"]]
+    assert sorted(listed) == sorted(c for c in cards if specs.on_site(cards[c]))
+
+
+def test_theme_table_mistakes_are_reported():
+    cards = {"a": {"id": "a"}, "b": {"id": "b"}, "h": {"id": "h", "hidden_from_site": {"reason": "テスト"}}}
+    ok = [{"id": "x", "title": "X", "indicators": ["a"]}, {"id": "y", "title": "Y", "indicators": ["b"]}]
+    assert specs._theme_errors(ok, cards) == []  # サイトに出さない指標は、分野になくてもよい
+    missing = specs._theme_errors(ok[:1], cards)
+    assert len(missing) == 1 and "b がどの分野にも入っていません" in missing[0]
+    twice = specs._theme_errors([ok[0], {"id": "y", "title": "Y", "indicators": ["b", "a"]}], cards)
+    assert len(twice) == 1 and "両方にあります" in twice[0]
+    unknown = specs._theme_errors([ok[0], {"id": "y", "title": "Y", "indicators": ["b", "zzz"]}], cards)
+    assert len(unknown) == 1 and "zzz は indicators/ にありません" in unknown[0]
+    same_id = specs._theme_errors([ok[0], {"id": "x", "title": "Y", "indicators": ["b"]}], cards)
+    assert len(same_id) == 1 and "重複" in same_id[0]

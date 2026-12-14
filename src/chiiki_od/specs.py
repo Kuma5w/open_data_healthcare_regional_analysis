@@ -115,6 +115,41 @@ def load_card(card_id: str) -> dict:
     return _load_yaml(paths.INDICATORS / f"{card_id}.yaml")
 
 
+THEMES_FILE = "_themes.yaml"
+
+
+def load_themes() -> list[dict]:
+    """指標の分野（indicators/_themes.yaml）。サイトの指標の一覧を分野ごとにまとめるための表。"""
+    path = paths.INDICATORS / THEMES_FILE
+    if not path.exists():
+        return []
+    return [
+        {"id": t["id"], "title": t["title"], "indicators": list(t.get("indicators") or [])}
+        for t in _load_yaml(path).get("themes") or []
+    ]
+
+
+def _theme_errors(themes: list[dict], cards: dict[str, dict]) -> list[str]:
+    """分野の表と指標カードの食い違い。サイトに出す指標は、ちょうど1つの分野に入れる。"""
+    where = f"indicators/{THEMES_FILE}"
+    errs = []
+    ids = [t["id"] for t in themes]
+    for dup in sorted({i for i in ids if ids.count(i) > 1}):
+        errs.append(f"{where}: 分野の id {dup} が重複しています")
+    seen: dict[str, str] = {}
+    for t in themes:
+        for cid in t["indicators"]:
+            if cid not in cards:
+                errs.append(f"{where}: 分野「{t['title']}」の {cid} は indicators/ にありません")
+            elif cid in seen:
+                errs.append(f"{where}: {cid} が分野「{seen[cid]}」と「{t['title']}」の両方にあります")
+            seen[cid] = t["title"]
+    for cid, c in sorted(cards.items()):
+        if on_site(c) and cid not in seen:
+            errs.append(f"{where}: {cid} がどの分野にも入っていません（当てはまる分野の indicators に足してください）")
+    return errs
+
+
 def on_site(card: dict) -> bool:
     """サイトに出す指標か。カードに hidden_from_site があれば、カタログ・結果・質問窓口から外す。"""
     return not card.get("hidden_from_site")
@@ -192,6 +227,10 @@ def check_all() -> CheckResult:
         dataset_ids.add(p.stem)
 
     card_ids = {p.stem for p in card_files()}
+    try:
+        res.errors += _theme_errors(load_themes(), {p.stem: _load_yaml(p) for p in card_files()})
+    except (KeyError, TypeError, AttributeError) as e:
+        res.errors.append(f"indicators/{THEMES_FILE}: themes の書き方が違います（id・title・indicators が要ります）: {e!r}")
     former: dict[str, str] = {}
     for p in card_files():
         c = _load_yaml(p)

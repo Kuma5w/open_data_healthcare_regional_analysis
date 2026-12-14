@@ -5,7 +5,7 @@
 ## 指標を追加する
 
 1. **Issueで相談する**（「新しい指標」のテンプレートを使う）。似た指標がすでにないか、分母の選び方に別の案がないかを、先に話しておくと手戻りが減ります。
-2. **指標カードを書く**：`indicators/_template.yaml` をコピーして `indicators/<id>.yaml` を作る。書き方は [docs/indicator_card_guide.md](docs/indicator_card_guide.md)。
+2. **指標カードを書く**：`indicators/_template.yaml` をコピーして `indicators/<id>.yaml` を作る。書き方は [docs/indicator_card_guide.md](docs/indicator_card_guide.md)。あわせて、分野の表 `indicators/_themes.yaml` の当てはまる分野に id を1行足す（サイトの指標の一覧は、この表の順に分野ごとに並ぶ。入れ忘れは `chiiki-od check` が止める）。
 3. **計算スクリプトを書く**：`indicators/<id>.py` に次の2つの関数を置く。
    - `load_inputs(sample: bool) -> dict[str, DataFrame]`
    - `compute(**inputs, **options) -> (DataFrame, list[str])`：結果の表と、注記（除外した件数など）を返す

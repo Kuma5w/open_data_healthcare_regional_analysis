@@ -141,3 +141,23 @@ def test_theme_table_mistakes_are_reported():
     assert len(unknown) == 1 and "zzz は indicators/ にありません" in unknown[0]
     same_id = specs._theme_errors([ok[0], {"id": "x", "title": "Y", "indicators": ["b"]}], cards)
     assert len(same_id) == 1 and "重複" in same_id[0]
+
+
+def test_readme_indicator_table_uses_site_themes():
+    """README の「指標の一覧」の分野は、サイトの分野（indicators/_themes.yaml）と同じ名前・同じ順。"""
+    import re
+
+    themes = specs.load_themes()
+    title = {i: t["title"] for t in themes for i in t["indicators"]}
+    order = [t["title"] for t in themes]
+    rows = [ln for ln in (paths.ROOT / "README.md").read_text(encoding="utf-8").splitlines()
+            if ln.startswith("| ") and "indicators/" in ln]
+    seen = []
+    for ln in rows:
+        field = ln.split("|")[1].strip()
+        ids = re.findall(r"indicators/([a-z0-9_]+)\.yaml", ln)
+        assert {title[i] for i in ids} == {field}, ln[:60]
+        seen.append(field)
+    assert seen == sorted(seen, key=order.index)
+    listed = {i for ln in rows for i in re.findall(r"indicators/([a-z0-9_]+)\.yaml", ln)}
+    assert listed == set(title)

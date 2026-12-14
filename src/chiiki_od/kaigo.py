@@ -87,9 +87,14 @@ def count_offices(offices: pd.DataFrame, breakdown: Breakdown | None = None) -> 
         notes.append(f"都道府県コード（下3桁000）の事業所 {n} 件は市区町村に割り当てられないため除外")
     o = o[~pref_level]
 
+    # どの行を残すかが元ファイルの行の順番で変わらないように、並べ替えてから重複を除く（市区町村コードの小さい行を残す）
+    o = o.sort_values(["service_code", "office_number", "code5"], kind="stable")
     dup = o.duplicated(["service_code", "office_number"])
     if dup.any():
         notes.append(f"同じサービスで事業所番号が重複する {int(dup.sum())} 行を除外")
+        split = o.groupby(["service_code", "office_number"])["code5"].nunique()
+        if (n := int((split > 1).sum())):
+            notes.append(f"そのうち市区町村コードが行によって違う事業所 {n} 件は、コードの小さい市区町村で数えた")
     o = o[~dup]
     shared = o[o.duplicated("office_number", keep=False)]
     if len(shared):

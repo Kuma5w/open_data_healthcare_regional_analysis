@@ -1,8 +1,10 @@
-"""医師・歯科医師・薬剤師統計（令和6年、医師）の二次医療圏・市区町村別の表。
+"""医師・歯科医師・薬剤師統計（令和6年）の二次医療圏・市区町村別の表。
 
-e-Stat の CSV（Shift_JIS）2つを、1行1地域の表にする。
-  第22表 医師数，主たる従業地による二次医療圏、市区町村、主たる業務の種別（mr_isi0022.csv）
-  第25表 医療施設従事医師数，主たる従業地による二次医療圏、市区町村、主たる診療科別（mr_isi0025.csv）
+e-Stat の CSV（Shift_JIS）を、1行1地域の表にする。
+  医師 第22表 医師数，主たる従業地による二次医療圏、市区町村、主たる業務の種別（mr_isi0022.csv）
+  医師 第25表 医療施設従事医師数，主たる従業地による二次医療圏、市区町村、主たる診療科別（mr_isi0025.csv）
+  歯科医師 第22表 歯科医師数，主たる従業地による二次医療圏、市区町村、主たる業務の種別（mr_sika0022.csv、データセット dentist_survey_r6）
+  薬剤師 第14表 薬剤師数，主たる従業地による二次医療圏、市区町村、主たる業務の種別（mr_yaku0014.csv、データセット pharmacist_survey_r6）
 どちらも1列目が「01北海道」「0101南渡島」「01202函館市」のようなコード付きの地域名で、
 都道府県（2桁）→ 二次医療圏の小計（4桁）→ 市区町村（5桁、政令市は区だけで市の合計の行はない）の順に並ぶ。
 全国の行はない。記号は「-」（0人）だけ。
@@ -21,6 +23,12 @@ from . import areas, codes, inputs, paths
 
 DATASET = "doctor_survey_r6"
 SAMPLE = "doctor_survey_sample.csv"
+# 職種ごとのデータセットと合成サンプル（load の kind）
+KINDS = {
+    "doctor": (DATASET, SAMPLE),
+    "dentist": ("dentist_survey_r6", "dentist_survey_sample.csv"),
+    "pharmacist": ("pharmacist_survey_r6", "pharmacist_survey_sample.csv"),
+}
 
 # 第22表の列（見出しの上から下を「/」でつないだもの）→ 列名
 WORK = {
@@ -54,6 +62,60 @@ WORK = {
     "その他の者/その他の業務の従事者": "misc_work",
     "その他の者/無職の者": "unemployed",
     "不詳": "work_unknown",
+}
+
+# 歯科医師 第22表の列 → 列名（医師の第22表と同じ名前にそろえる。行政機関などの内訳に産業医はない）
+DENTIST_WORK = {
+    "総数": "dentists",
+    **{k: v for k, v in WORK.items() if k != "総数" and "行政機関・産業医" not in k},
+    "医療施設・介護老人保健施設・介護医療院以外の従事者/行政機関・保健衛生業務の従事者/総数": "public_health",
+    "医療施設・介護老人保健施設・介護医療院以外の従事者/行政機関・保健衛生業務の従事者/行政機関": "government",
+    "医療施設・介護老人保健施設・介護医療院以外の従事者/行政機関・保健衛生業務の従事者/保健衛生業務": "health_services",
+}
+
+# 薬剤師 第14表の列 → 列名
+PHARMACIST_WORK = {
+    "総数": "pharmacists",
+    "薬局の従事者/総数": "pharmacy",
+    "薬局の従事者/開設者又は法人の代表者（管理者）": "pharmacy_owner_manager",
+    "薬局の従事者/開設者又は法人の代表者（管理者以外）": "pharmacy_owner_other",
+    "薬局の従事者/勤務者（管理者）": "pharmacy_employed_manager",
+    "薬局の従事者/勤務者（管理者以外）": "pharmacy_employed_other",
+    "医療施設の従事者/総数": "med",
+    "医療施設の従事者/調剤・病棟業務": "med_dispensing",
+    "医療施設の従事者/その他（治験、検査等）": "med_other",
+    "医療施設の従事者/病院の従事者/総数": "hosp",
+    "医療施設の従事者/病院の従事者/調剤・病棟業務": "hosp_dispensing",
+    "医療施設の従事者/病院の従事者/その他（治験、検査等）": "hosp_other",
+    "医療施設の従事者/診療所の従事者/総数": "clinic",
+    "医療施設の従事者/診療所の従事者/調剤・病棟業務": "clinic_dispensing",
+    "医療施設の従事者/診療所の従事者/その他（治験、検査等）": "clinic_other",
+    "介護保険施設の従事者/総数": "ltc_facility",
+    "介護保険施設の従事者/介護老人保健施設の勤務者": "roken",
+    "介護保険施設の従事者/介護医療院の勤務者": "iryoin",
+    "大学の従事者/総数": "university",
+    "大学の従事者/勤務者(研究・教育)": "university_staff",
+    "大学の従事者/大学院生又は研究生": "university_grad",
+    "医薬品関係企業の従事者/総数": "industry",
+    "医薬品関係企業の従事者/医薬品製造販売業・製造業(研究・開発、営業、その他)": "industry_manufacturer",
+    "医薬品関係企業の従事者/店舗販売業": "industry_drugstore",
+    "医薬品関係企業の従事者/配置販売業": "industry_household",
+    "医薬品関係企業の従事者/卸売販売業": "industry_wholesale",
+    "衛生行政機関又は保健衛生施設の従事者": "public_health",
+    "その他の者/総数": "misc",
+    "その他の者/その他の業務の従事者": "misc_work",
+    "その他の者/無職の者": "unemployed",
+    "不詳": "work_unknown",
+}
+
+# 小計と内訳の関係（変換で確かめる。左 = 右の列の和）
+PARTS = {
+    "doctor": {"med": ["hosp", "clinic"], "hosp": ["hosp_owner", "hosp_employed", "hosp_univ"], "clinic": ["clinic_owner", "clinic_employed"]},
+    "dentist": {"med": ["hosp", "clinic"], "hosp": ["hosp_owner", "hosp_employed", "hosp_univ"], "clinic": ["clinic_owner", "clinic_employed"],
+                "dentists": ["med", "roken", "iryoin", "other_work", "misc", "work_unknown"]},
+    "pharmacist": {"pharmacy": ["pharmacy_owner_manager", "pharmacy_owner_other", "pharmacy_employed_manager", "pharmacy_employed_other"],
+                   "med": ["hosp", "clinic"], "hosp": ["hosp_dispensing", "hosp_other"], "clinic": ["clinic_dispensing", "clinic_other"],
+                   "pharmacists": ["pharmacy", "med", "ltc_facility", "university", "industry", "public_health", "misc", "work_unknown"]},
 }
 
 # 第25表の主たる診療科 → 列名（dept_ を付ける）
@@ -127,7 +189,8 @@ def _body(rows: list[list[str]], i_first: int, names: list[str]) -> pd.DataFrame
     return pd.DataFrame(recs)
 
 
-def parse_table22(path) -> pd.DataFrame:
+def parse_work_table(path, mapping: dict[str, str], table: str) -> pd.DataFrame:
+    """主たる業務の種別の表（見出しが何段か重なる形）。見出しの上から下を「/」でつないで mapping の列名にする。"""
     rows = _read(path)
     i_head = next(i for i, r in enumerate(rows) if len(r) > 2 and r[1].strip() == "総数")
     i_first = next(i for i, r in enumerate(rows) if re.match(r"^\d{2}\D", r[0].strip()))
@@ -136,9 +199,13 @@ def parse_table22(path) -> pd.DataFrame:
     for j in range(1, len(heads[0])):
         parts = [h[j].strip() for h in heads if j < len(h) and h[j].strip()]
         labels.append("/".join(dict.fromkeys(parts)))
-    if unknown := [x for x in labels if x not in WORK]:
-        raise ValueError(f"第22表の見出しを読めません: {unknown}")
-    return _body(rows, i_first, [WORK[x] for x in labels])
+    if unknown := [x for x in labels if x not in mapping]:
+        raise ValueError(f"{table}の見出しを読めません: {unknown}")
+    return _body(rows, i_first, [mapping[x] for x in labels])
+
+
+def parse_table22(path) -> pd.DataFrame:
+    return parse_work_table(path, WORK, "第22表")
 
 
 def parse_table25(path) -> pd.DataFrame:
@@ -149,6 +216,11 @@ def parse_table25(path) -> pd.DataFrame:
     if unknown := [x for x in labels if x not in DEPTS]:
         raise ValueError(f"第25表の見出しを読めません: {unknown}")
     return _body(rows, i_first, [f"dept_{DEPTS[x]}" for x in labels])
+
+
+def check_parts(df: pd.DataFrame, kind: str) -> dict[str, int]:
+    """小計の列と内訳の列の和が合わない行の数（PARTS の関係ごと）。"""
+    return {k: int(((df[parts].sum(axis=1) - df[k]).abs() > 0.5).sum()) for k, parts in PARTS[kind].items()}
 
 
 def check_sums(df: pd.DataFrame, cols: list[str]) -> dict:
@@ -189,16 +261,41 @@ def parse_dataset(ds: dict):
     return df, report
 
 
+def parse_work_dataset(ds: dict, kind: str):
+    """歯科医師（第22表）・薬剤師（第14表）のデータセット。1ファイル、1行1地域。"""
+    from .fetch import raw_path
+
+    mapping, table = {"dentist": (DENTIST_WORK, "歯科医師 第22表"), "pharmacist": (PHARMACIST_WORK, "薬剤師 第14表")}[kind]
+    df = parse_work_table(raw_path(ds["id"], ds["files"][0]), mapping, table)
+    nums = [c for c in df.columns if c not in ("area_code", "area_name", "level", "pref_code", "secondary_area_code")]
+    pref = df[df["level"] == "prefecture"]
+    total = nums[0]
+    report = {
+        "rows": len(df), "levels": df["level"].value_counts().to_dict(),
+        "national": {c: int(pref[c].sum()) for c in nums if c in (total, "med", "hosp", "clinic", "pharmacy")},
+        "parts_mismatch": check_parts(df, kind),
+        "subtotal_mismatch": check_sums(df, nums),
+    }
+    print(f"  {len(df):,}行（{report['levels']}）。全国：{report['national']}")
+    if any(report["subtotal_mismatch"].values()) or any(report["parts_mismatch"].values()):
+        print(f"  注意: 小計との不一致 {report['subtotal_mismatch']}、内訳との不一致 {report['parts_mismatch']}")
+    for c in nums:
+        df[c] = df[c].astype("Int64")
+    return df, report
+
+
 # ---- 指標で使う処理 ---------------------------------------------------------------
 
-def load(sample: bool = False) -> pd.DataFrame:
+def load(sample: bool = False, kind: str = "doctor") -> pd.DataFrame:
+    """kind：doctor（医師）・dentist（歯科医師）・pharmacist（薬剤師）。"""
+    dataset, sample_file = KINDS[kind]
     if sample:
-        df = pd.read_csv(paths.FIXTURES / SAMPLE, dtype=str, encoding="utf-8-sig")
+        df = pd.read_csv(paths.FIXTURES / sample_file, dtype=str, encoding="utf-8-sig")
         for c in df.columns:
             if c not in ("area_code", "area_name", "level", "pref_code", "secondary_area_code"):
                 df[c] = pd.to_numeric(df[c]).astype("Int64")
         return df
-    return pd.read_parquet(paths.PROCESSED / f"{DATASET}.parquet")
+    return pd.read_parquet(paths.PROCESSED / f"{dataset}.parquet")
 
 
 def counts(df: pd.DataFrame, cols: dict[str, list[str]]) -> pd.DataFrame:
@@ -229,11 +326,14 @@ def women_15_49(dataset_id: str, sample: bool = False) -> pd.DataFrame:
     return p
 
 
+LABELS = {"doctor": "医師", "dentist": "歯科医師", "pharmacist": "薬剤師"}
+
+
 def build(data: pd.DataFrame, population: pd.DataFrame, cols: dict[str, list[str]], pop_col: str, value: str,
-          unit: str, ward_level: bool = False) -> tuple[pd.DataFrame, list[str]]:
-    """医師数（cols の先頭が分子）を、単位ごとの人口10万人あたりにする。政令市は区のまま地域にまとめる。"""
+          unit: str, ward_level: bool = False, kind: str = "doctor") -> tuple[pd.DataFrame, list[str]]:
+    """医師・歯科医師・薬剤師の数（cols の先頭が分子）を、単位ごとの人口10万人あたりにする。政令市は区のまま地域にまとめる。"""
     c = counts(data, cols)
     res, notes = areas.rate_by_unit(c, population, list(cols), pop_col, value, 100_000, 1, unit, ward_level=ward_level)
     first = list(cols)[0]
-    notes.append(f"医師統計の市区町村（政令市は区）の合計 {int(c[first].sum()):,}人（分子）。2024年12月31日、主たる従業地による")
+    notes.append(f"医師・歯科医師・薬剤師統計（{LABELS[kind]}）の市区町村（政令市は区）の合計 {int(c[first].sum()):,}人（分子）。2024年12月31日、主たる従業地による")
     return res, notes

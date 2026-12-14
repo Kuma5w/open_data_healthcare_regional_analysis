@@ -161,6 +161,20 @@ def parse_doctor_survey(ds: dict):
     return parse_dataset(ds)
 
 
+def parse_dentist_survey(ds: dict):
+    """医師・歯科医師・薬剤師統計（歯科医師）第22表（二次医療圏・市区町村別）。詳細は chiiki_od.doctor。"""
+    from .doctor import parse_work_dataset
+
+    return parse_work_dataset(ds, "dentist")
+
+
+def parse_pharmacist_survey(ds: dict):
+    """医師・歯科医師・薬剤師統計（薬剤師）第14表（二次医療圏・市区町村別）。詳細は chiiki_od.doctor。"""
+    from .doctor import parse_work_dataset
+
+    return parse_work_dataset(ds, "pharmacist")
+
+
 def parse_inpatient_flow(ds: dict):
     """構想区域の流出率及び流入率（地域医療構想の見える化、NDB）。詳細は chiiki_od.inpatient_flow。"""
     from .inpatient_flow import parse_flow_dataset
@@ -198,6 +212,8 @@ PARSERS = {
     "homecare": parse_homecare,
     "commute": parse_commute,
     "doctor_survey": parse_doctor_survey,
+    "dentist_survey": parse_dentist_survey,
+    "pharmacist_survey": parse_pharmacist_survey,
     "inpatient_flow": parse_inpatient_flow,
     "koso_detail": parse_koso_detail,
 }

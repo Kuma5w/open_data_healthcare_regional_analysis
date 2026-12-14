@@ -1,0 +1,95 @@
+id: pharmacy_pharmacists_per_100k
+version: 0.1.0
+status: draft
+name: 薬局の薬剤師数（人口10万人あたり、令和6年12月31日）
+short_description: 薬局で主に働く薬剤師の数を、人口10万人あたりと実数で比べる。管理者の数と、薬局・医療施設従事薬剤師数に占める割合も出す
+unit_of_analysis: koso_kuiki
+unit_note: >
+  構想区域・二次医療圏・市区町村・都道府県を切り替えて見られる（初期表示は構想区域）。
+  医師・歯科医師・薬剤師統計は市区町村（政令市は区）ごとの値なので、reference/koso_kuiki.csv で区・市町村を構想区域・二次医療圏にまとめる。市区町村の単位では政令指定都市を市にまとめる。
+
+numerator:
+  description: >
+    薬局の従事者の薬剤師数（医師・歯科医師・薬剤師統計 薬剤師 第14表。開設者・勤務者、管理者・管理者以外の計）。主たる従業地の市区町村（政令市は区）で数えたもの
+  dataset: pharmacist_survey_r6
+  as_of: 2024年12月31日
+denominator:
+  description: 総人口（住民基本台帳に基づく人口、令和7年1月1日。外国人住民を含む）
+  dataset: population_jumin_r7
+  as_of: 2025年1月1日
+formula: 薬局の薬剤師数 ÷ 総人口 × 100,000
+
+intent: >
+  地域医療構想策定ガイドラインは、協議の基本となるデータ（別添４）に「医療従事者」を挙げ、医療従事者数を、地域で医療提供体制を維持できる人材が確保されているかを見るデータとしている（出典は医師・歯科医師・薬剤師統計など）。人材確保（Ⅱ-８）では、看護職員・歯科医師・薬剤師その他の医療従事者について、国の需給推計や養成・確保の検討状況を踏まえ、都道府県内の担当部局と連携して取り組むことが重要としている。また、医療機関と薬局が服薬情報などを共有して服薬指導を進める医歯薬連携（Ⅱ-５（２）③）や、在宅療養患者への服薬指導の体制（別添４「訪問薬剤管理指導」）を検討するよう挙げ、薬剤師について地域によって確保が困難となっている現状を踏まえ、地域の実情に応じて検討することが重要としている（Ⅱ-８（２）①）。
+  薬局の薬剤師は、外来の処方箋の調剤や服薬指導、在宅患者への訪問薬剤管理指導を担う。この指標は薬局で主に働く薬剤師を人口あたりで比べ、管理者（開設者・勤務者）の数を並べる。管理者の数は、おおむね薬局の数の目安になる（1つの薬局に管理薬剤師が1人置かれるため）。
+
+why_this_denominator: >
+  薬局・医療施設従事薬剤師数（pharmacists_per_100k）と同じく総人口を分母にした。処方箋の枚数を分母にする考え方もあるが、ここでは住民に対する量を見る。
+
+interpretation: >
+  値が大きいほど、人口に対して薬局で主に働く薬剤師が多い。全国では人口10万人あたり158.8人（197,437人。薬局・医療施設従事薬剤師数の75.7％）で、管理者（開設者・勤務者）は62,128人。都道府県では沖縄県 106.1、福井県 112.4から、兵庫県 185.6、東京都 191.7まで1.8倍の開きがあり、構想区域の中央値は135.5（熊毛（鹿児島県）42.4、吾妻（群馬県）60.2から、神戸（兵庫県）208.8、区中央部（東京都）362.0まで）。薬局の薬剤師がいない市区町村が1,741のうち145ある。
+
+policy_questions:
+  - 人口あたりの薬局の薬剤師が少ない構想区域・市区町村はどこか
+  - 薬局の薬剤師が都市部に集まり、人口の少ない地域で少なくなっていないか
+  - 訪問薬剤管理指導を担える薬局・薬剤師が確保されているか
+
+caveats:
+  - 管理者の数は、管理者として届け出た薬剤師の数で、薬局の数そのものではない。
+  - 薬剤師の主たる従業地（主に勤務する施設の所在地）の市区町村で数えた数で、住んでいる人の数でも、地域の住民を診ている（調剤している）薬剤師の数でもない。
+  - 従たる従業地（兼業先）での勤務は入らない（兼業先の表は薬剤師 第16表）。
+  - 薬剤師法による届出（2年ごと、12月31日現在）をまとめたもので、届け出ていない薬剤師は入らない。
+  - 分母は住民基本台帳の人口（2025年1月1日、外国人住民を含む）。厚生労働省の公表する「人口10万対」は総務省の推計人口（10月1日）を使うので、値は少し違う。
+  - 政令市は区ごとの値なので、区のまま構想区域・二次医療圏にまとめた（区が2つの構想区域に分かれる川崎市も、区で川崎北部・川崎南部に分かれる）。
+  - 労働時間や年齢・性による働き方の違い、患者の流出入は調整していない。人口の少ない地域では、1人の増減で値が大きく動くので、実数と合わせて見る。
+
+alternatives:
+  - id: pharmacists_per_100k
+    reason: 薬局・医療施設従事薬剤師数（薬局と病院・診療所の計）
+  - id: hospital_pharmacists_per_100k
+    reason: 病院の薬剤師数
+  - id: home_pharmacies_per_100k_75plus
+    reason: 居宅等で調剤できる薬局の数
+
+authors:
+  - name: H.I.
+
+script: indicators/pharmacy_pharmacists_per_100k.py
+
+output:
+  units: [koso_kuiki, secondary_medical_area, municipality, prefecture]
+  area_code: area_code
+  area_name: area_name
+  value: pharmacy_pharmacists_per_100k
+  numerator: pharmacy
+  denominator: pop_total
+  scale: 100000
+  digits: 1
+  unit: 人
+  measures:
+    - {column: pharmacy_pharmacists_per_100k, kind: rate}
+    - column: pharmacy
+      kind: count
+      formula: "薬局の薬剤師数（2024年12月31日、主たる従業地、実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "人口でそろえず、地域の薬局で主に働く薬剤師の数そのものを見る。"
+      interpretation: "値が大きいほど、その数が多い。人口の大きい地域ほど大きく出るので、地域どうしは人口あたりで比べる。"
+  columns:
+    - {name: area_code, label: 地域コード}
+    - {name: area_name, label: 地域名}
+    - {name: pharmacy, label: 薬局の薬剤師数, unit: 人}
+    - {name: pharmacy_manager, label: うち管理者（開設者・勤務者）, unit: 人}
+    - {name: pharmacy_med, label: 薬局・医療施設従事薬剤師数, unit: 人}
+    - {name: pop_total, label: 総人口（2025年1月1日）, unit: 人}
+    - {name: pharmacy_pharmacists_per_100k, label: 人口10万人あたり薬局の薬剤師数, unit: 人}
+    - {name: pharmacy_share_pct, label: 薬局・医療施設従事薬剤師数に占める薬局の割合, unit: ％}
+
+references:
+  - title: 令和6年医師・歯科医師・薬剤師統計（厚生労働省、e-Stat）
+    url: https://www.e-stat.go.jp/stat-search/files?toukei=00450026&tstat=000001135683&tclass1=000001236302
+  - title: 住民基本台帳に基づく人口、人口動態及び世帯数（総務省）
+    url: https://www.soumu.go.jp/main_sosiki/jichi_gyousei/daityo/jinkou_jinkoudoutai-setaisuu.html
+  - title: 地域医療構想策定ガイドライン（2026）別添４ 協議にあたって基本となるデータ①④、Ⅱ-５（２）③ 医歯薬連携、Ⅱ-８ 人材確保
+
+created: "2026-12-14"
+updated: "2026-12-14"

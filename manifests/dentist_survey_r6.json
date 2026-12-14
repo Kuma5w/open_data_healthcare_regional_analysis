@@ -1,0 +1,82 @@
+{
+  "dataset": "dentist_survey_r6",
+  "files": {
+    "main": {
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040383823&fileKind=1",
+      "as_of": "令和6年12月31日",
+      "raw_path": "data/raw/dentist_survey_r6/main.csv",
+      "bytes": 173874,
+      "sha256": "b12003ad800c50e1172647bdafdc3e25c687945a95e4cdfb249dd4313f16ec57",
+      "fetched_at": "2026-12-14T04:43:40+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/dentist_survey_r6.parquet",
+    "rows": 2269,
+    "columns": [
+      "area_code",
+      "area_name",
+      "level",
+      "pref_code",
+      "secondary_area_code",
+      "dentists",
+      "med",
+      "hosp",
+      "hosp_owner",
+      "hosp_employed",
+      "hosp_univ",
+      "hosp_univ_faculty",
+      "hosp_univ_grad",
+      "hosp_univ_other",
+      "clinic",
+      "clinic_owner",
+      "clinic_employed",
+      "roken",
+      "roken_owner",
+      "roken_employed",
+      "iryoin",
+      "iryoin_owner",
+      "iryoin_employed",
+      "other_work",
+      "nonclinical_grad",
+      "nonclinical_univ",
+      "research",
+      "public_health",
+      "government",
+      "health_services",
+      "misc",
+      "misc_work",
+      "unemployed",
+      "work_unknown"
+    ],
+    "converted_at": "2026-12-14T04:43:40+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "rows": 2269,
+      "levels": {
+        "municipality": 1721,
+        "secondary": 330,
+        "ward": 171,
+        "prefecture": 47
+      },
+      "national": {
+        "dentists": 103652,
+        "med": 100266,
+        "hosp": 11563,
+        "clinic": 88703
+      },
+      "parts_mismatch": {
+        "med": 0,
+        "hosp": 0,
+        "clinic": 0,
+        "dentists": 0
+      },
+      "subtotal_mismatch": {
+        "prefecture": 0,
+        "secondary": 0
+      }
+    }
+  }
+}

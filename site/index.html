@@ -255,7 +255,16 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
 .plan{margin:8px 0 0;padding:8px 12px;border:1px dashed var(--line);font-size:13px}.plan b{font-size:13px}
 .plan ul{margin:4px 0 0;padding-left:1.2em}.plan li{margin:2px 0}.plan .nd{color:var(--mut)}
 .pf-up{font-size:14px;margin:2px 0 0}
-@media(max-width:600px){.pft thead{display:none}.pft tr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--line)}.pft td{border:0;padding:1px 0}.pft td:first-child{grid-column:1/-1}.pft td:empty{display:none}.pft .pp{white-space:normal}.pft td.rb{white-space:normal}.pft td.num{text-align:left}.pft td[data-l]::before{content:attr(data-l) "　";font-size:11px;color:var(--mut);font-weight:400}}
+.pf-opt{margin:8px 0 0;text-align:right}.ptoc{margin:10px 0 0;padding:4px 0}
+.pfo .rt th .hp{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+@media screen{
+  .pft td:first-child{line-height:1.45}.pft td:first-child .il{display:inline}.pft td:first-child .iu:not(.pl){display:inline;margin-left:.5em}
+  .pft th:nth-child(3){width:150px}
+  .pft tr.hn td{border-bottom:0;padding-bottom:1px}.pft tr.nr td{padding-top:0}.pft tr.nr .in{max-width:46em}
+  .pf-nonotes .pft tr.nr{display:none}.pf-nonotes .pft tr.hn td{border-bottom:1px solid var(--line);padding-bottom:5px}
+  .pfo .rt th.num{min-width:7.2em}.pfo .rt th:first-child,.pfo .rt td:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}.pfo .rt th:first-child{background:var(--pl)}
+}
+@media(max-width:600px){.pft tr.hn{border-bottom:0;padding-bottom:0}.pft tr.nr{padding-top:0}.pf-nonotes .pft tr.hn{border-bottom:1px solid var(--line);padding-bottom:6px}.pft thead{display:none}.pft tr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--line)}.pft td{border:0;padding:1px 0}.pft td:first-child{grid-column:1/-1}.pft td:empty{display:none}.pft .pp{white-space:normal}.pft td.rb{white-space:normal}.pft td.num{text-align:left}.pft td[data-l]::before{content:attr(data-l) "　";font-size:11px;color:var(--mut);font-weight:400}}
 /* 印刷・PDF：A4。余白（上下18mm・左20mm・右16mm）は本文の内側に持たせ、改ページごとに繰り返す。
    ページ側の余白（@page の margin）は、印刷画面で「余白：なし」などを選ぶと無視されるため使わない */
 @page{size:A4;margin:0}
@@ -486,12 +495,15 @@ let rtocWatch = null;
 function resultToc(el) {
   const nav = el.querySelector("#rtoc");
   if (!nav) return;
-  const items = RTOC.map(([id, label]) => [id === "tbl-h" ? el.querySelector(".actions") || $(id) : $(id), id, label]).filter(([t]) => t);
-  nav.innerHTML = `<span class="rtoc-l">目次</span>${items.map(([, id, label]) => `<button type="button" data-to="${id}">${esc(label)}</button>`).join("")}`;
-  const btn = (id) => nav.querySelector(`[data-to="${id}"]`);
+  stickyToc(nav, RTOC.map(([id, label]) => [id === "tbl-h" ? el.querySelector(".actions") || $(id) : $(id), id, label]).filter(([t]) => t), (id, t) => { if (id === "res-cond") t.querySelector("select")?.focus({ preventScroll: true }); });
+}
+// 貼りつく目次（「結果を見る」と地域プロファイルで使う）。items は [移る先の要素, id, 名前]
+function stickyToc(nav, items, after) {
+  nav.innerHTML = `<span class="rtoc-l">目次</span>${items.map(([, id, label]) => `<button type="button" data-to="${esc(id)}">${esc(label)}</button>`).join("")}`;
+  const btn = (id) => [...nav.querySelectorAll("button")].find((x) => x.dataset.to === id);
   items.forEach(([t, id]) => {
     t.classList.add("rtoc-t");
-    btn(id).addEventListener("click", () => { t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); if (id === "res-cond") t.querySelector("select")?.focus({ preventScroll: true }); });
+    btn(id).addEventListener("click", () => { t.style.scrollMarginTop = `${nav.offsetHeight + 12}px`; t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); after?.(id, t); });
   });
   // 画面の上のほうにある節の項目に印を付ける
   rtocWatch?.disconnect();
@@ -500,7 +512,7 @@ function resultToc(el) {
   rtocWatch = new IntersectionObserver((es) => {
     es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
     const cur = items.filter(([t]) => seen.has(t)).pop();
-    nav.querySelectorAll("button").forEach((b) => (cur && b.dataset.to === cur[1] ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    nav.querySelectorAll("button").forEach((x) => (cur && x.dataset.to === cur[1] ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current")));
     // 幅の狭い画面では目次が横に流れるので、印の付いた項目が見える位置まで目次だけを送る
     const on = nav.querySelector("[aria-current]");
     if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 48;
@@ -1773,6 +1785,9 @@ function resultItem(q) {
 // ---- 地域プロファイル（1つの地域について、いまある指標を5つのブロックに並べた1枚） ----
 // 値・全国計・都道府県計・全国比・ファネルの位置は、chiiki-od profile が作ったファイル（site/profiles/）のもの。ここでは計算しない
 let PF = null;
+// 1地域のページで、項目の説明をたたむか（その人のブラウザに覚える）
+let pfNotesOff = false;
+try { pfNotesOff = localStorage.getItem("chiiki-od:profile-notes-off") === "1"; } catch { /* 保存できない環境 */ }
 const pfHash = (o) => { const q = new URLSearchParams(); for (const [k, x] of Object.entries(o)) if (x) q.set(k, x); const t = q.toString(); return `#profile${t ? "?" + t : ""}`; };
 const KIND_M = { rate: "rate", count: "count", value: "value", adjusted: "adjusted", future: "future", area: "area" };
 function ratioBar(r) {
@@ -1783,8 +1798,10 @@ function ratioBar(r) {
 function pfOverview(v, rows, unit, title, note) {
   const items = (PF.overview || []).map((k) => v.items.find((m) => m.key === k)).filter(Boolean);
   if (!rows.length) return "";
-  return `<section class="side"><p class="ch">${esc(title)}</p>
-  <div class="tw"><table class="rt"><thead><tr><th>${esc(UNIT[unit])}</th>${v.values.area_type ? "<th>地域類型</th>" : ""}${items.map((m) => `<th class="num">${esc(m.label)}<span class="u">${esc(m.unit || "")}</span></th>`).join("")}</tr></thead>
+  // 見出しの「（2040年、2025年＝1）」のような末尾の括弧は、小さい字で次の行に分ける（列が細く折り返して縦に長くなるのを防ぐ）
+  const head = (t) => { const k = /^(.+?)(（[^（）]*）)$/.exec(t); return k ? `${esc(k[1])}<span class="hp">${esc(k[2])}</span>` : esc(t); };
+  return `<section class="side pfo"><p class="ch">${esc(title)}</p>
+  <div class="tw"><table class="rt"><thead><tr><th>${esc(UNIT[unit])}</th>${v.values.area_type ? "<th>地域類型</th>" : ""}${items.map((m) => `<th class="num">${head(m.label)}<span class="u">${esc(m.unit || "")}</span></th>`).join("")}</tr></thead>
   <tbody>${rows.map(({ i, part }) => `<tr><td><a href="${pfHash({ u: unit, a: v.codes[i] })}">${esc(v.names[i])}</a>${part ? "（一部）" : ""}</td>${v.values.area_type ? `<td>${esc(v.values.area_type[i] || "—")}</td>` : ""}${items.map((m) => `<td class="num">${fmt(v.values[m.key][i], m.digits ?? 0)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
   ${note ? `<p class="note">${note}</p>` : ""}</section>`;
 }
@@ -1802,14 +1819,15 @@ function pfBlock(b, v, i, pref, unit) {
     const ex = pos?.wide && pt?.expected?.[i] !== null && pt?.expected?.[i] !== undefined ? `<span class="iu pp">全国並みなら ${fmt(pt.expected[i], 1)}${esc(m.numerator_unit || "")}（差 ${pt.diff[i] > 0 ? "+" : ""}${fmt(pt.diff[i], 1)}）</span>` : "";
     const link = m.kind === "measure" ? `#ind-${toHash(m.indicator)}?${new URLSearchParams({ u: unit, ...(m.measure_kind && m.measure_kind !== "rate" ? { m: KIND_M[m.measure_kind] } : {}), ...(isPref ? {} : { pref }), hl: code }).toString()}` : "";
     const note = bi.note || m.note || (m.kind === "group" ? m.rule : "");
-    return `<tr${bi.print === false ? ' class="np"' : ""}><td><span class="il">${link ? `<a href="${esc(link)}">${esc(bi.label || m.label)}</a>` : esc(bi.label || m.label)}</span>${m.unit ? `<span class="iu${cnt ? " un" : ""}">${esc(m.unit)}</span>` : ""}${cnt ? `<span class="iu pp pl">${cnt}</span>` : ""}${note ? `<span class="in">${esc(note)}</span>` : ""}</td>
+    const cols = isPref ? 4 : 5;
+    return `<tr class="${[bi.print === false ? "np" : "", note ? "hn" : ""].filter(Boolean).join(" ")}"><td><span class="il">${link ? `<a href="${esc(link)}">${esc(bi.label || m.label)}</a>` : esc(bi.label || m.label)}</span>${m.unit ? `<span class="iu${cnt ? " un" : ""}">${esc(m.unit)}</span>` : ""}${cnt ? `<span class="iu pp pl">${cnt}</span>` : ""}</td>
     <td class="num me" data-l="この地域">${text ? esc(val || "—") : fmt(val, d)}${cnt ? `<span class="iu pp">${cnt}</span>` : ""}</td>
     <td class="rb" data-l="全国比">${r === null || r === undefined ? "" : `${ratioBar(r)}<span class="num">${fmt(r, 2)}</span>${pos && pos.pos !== null && pos.pos !== 0 || pos?.wide ? `<span class="iu">${esc(posText(pos))}</span>` : ""}${ex}`}</td>
     ${isPref ? "" : `<td class="num" data-l="${esc(CAT.prefectures[pref])}計">${text ? "" : fmt(v.by_pref[pref]?.[m.key], d)}</td>`}
-    <td class="num" data-l="全国">${text ? "" : fmt(v.national[m.key], d)}</td></tr>`;
+    <td class="num" data-l="全国">${text ? "" : fmt(v.national[m.key], d)}</td></tr>${note ? `<tr class="nr np"><td colspan="${cols}"><span class="in">${esc(note)}</span></td></tr>` : ""}`;
   };
   const body = b.items.map(row).join("");
-  return `<section class="pfb" aria-labelledby="pfb-${esc(b.id)}"><h3 id="pfb-${esc(b.id)}">${esc(b.title)}</h3>
+  return `<section class="pfb" id="pfs-${esc(b.id)}" aria-labelledby="pfb-${esc(b.id)}"><h3 id="pfb-${esc(b.id)}">${esc(b.title)}</h3>
   <p class="q">${esc(b.question)}${b.guideline ? `<span class="gl">　${esc(b.guideline)}</span>` : ""}</p>
   ${body ? `<table class="pft"><thead><tr><th>項目</th><th class="num">この地域</th><th>全国比（全国＝1）</th>${isPref ? "" : `<th class="num">${esc(CAT.prefectures[pref])}計</th>`}<th class="num">全国</th></tr></thead><tbody>${body}</tbody></table>` : ""}
   ${b.planned?.length ? `<div class="plan"><b>これから作る指標（${b.planned.length}）</b><ul>${b.planned.map((p) => `<li>${esc(p.name)}<span class="nd">　必要なデータ：${esc(p.needs)}</span></li>`).join("")}</ul></div>` : ""}</section>`;
@@ -1836,7 +1854,7 @@ async function viewProfile(params) {
   </div>`;
   const stale = meta.stale?.length ? `<p class="warn">この地域プロファイルは、指標の結果より古い可能性があります（${esc(meta.stale.join("、"))}）。</p>` : "";
   const printNote = `<p class="note print-only pf-print">地域医療構想 オープンデータ指標カタログ「${esc(PF.name)}」v${esc(PF.version)}（${esc(STATUS[PF.status] || PF.status)}、指標はすべて草案）。研究者が公開データを独自に集計・加工したもので、国・自治体・医療機関などの公式な統計ではない（誤りを含むことがある）。全国比＝地域の値 ÷ 全国の計（線の中央が1、両端が4倍と4分の1）。項目名の横の小さい数字は値のもとの実数（分子 ÷ 分母）。時点：人口 2026年1月1日（推計は社人研の2025・2040年）、病院・診療所・療養病床 2025年10月1日、病床 2025年7月1日、救急・手術・稼働率 2024年度、在宅療養支援の届出 2026年10・11月、介護 2026年6月末。急性期拠点機能の目安は確保すべき数ではない。急性期の病院までの時間は「いちばん近い病院までの時間」だけを、病院の側から1回の探索でまとめて求めたもの（自動車、昼間の平均の速さ）。これから作る指標（${PF.blocks.reduce((n, b) => n + (b.planned?.length || 0), 0)}件）は未収載。注意点はサイトの各指標のページに。${esc(CAT.pages_url || "")}　${esc(PF.generated_at)}</p>`;
-  const foot = `<div class="np"><h3>読む前に</h3><ul class="c">${PF.caveats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+  const foot = `<div class="np" id="pf-foot"><h3>読む前に</h3><ul class="c">${PF.caveats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
   <h3>値の作り方</h3><p>${esc(PF.how_values_are_made)}</p>
   <p class="note">「全国比」は、地域の値 ÷ 全国の計です。横の線の中央が1（全国並み）で、右端が4倍、左端が4分の1です（対数の目盛）。「上（95％）」などは、指標のページのファネルプロットでの位置（分母の大きさを考えた範囲の外かどうか）、「少数」は全国並みの数が小さく偶然の増減が大きい地域です。人口あたりなどの値の下の小さい数字は、その値のもとになった実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）です。人口の少ない地域では、1施設の増減で値が大きく動くので、値の大小より先に実数を見てください。「少数」の地域には、全国並みなら何施設（床・事業所）にあたるかと、実際の数との差も出しています。項目名を押すと、その指標のページ（意図・分母の理由・注意点・地図）が開きます。</p>
   <h3>使っている指標</h3><ul class="c">${PF.sources.map((s) => `<li><a href="#ind-${toHash(s.indicator)}">${esc(s.name)}</a> <span class="note">v${esc(s.card_version)}</span></li>`).join("")}</ul>
@@ -1870,8 +1888,9 @@ async function viewProfile(params) {
       kids = ["koso_kuiki", "secondary_medical_area"].filter((u2) => PF.views[u2]).map((u2) => { const v2 = PF.views[u2]; const rows = v2.codes.map((c, k) => ({ i: k })).filter(({ i: k }) => v2.codes[k].startsWith(pref)); return pfOverview(v2, rows, u2, `${CAT.prefectures[pref]}の${UNIT[u2]}（${rows.length}）`, ""); }).join("")
         + (mv ? `<p class="note np"><a href="${pfHash({ u: "municipality", pref })}">${esc(CAT.prefectures[pref])}の市区町村の一覧を見る</a></p>` : "");
     }
-    main = `${tools}<div class="pf-h"><h2>${esc(v.names[i])}</h2><span class="b">${esc(UNIT[unit])}</span>${ty ? `<span class="b">${esc(ty)}</span>` : ""}<span class="b draft">${esc(STATUS[PF.status] || PF.status)}</span></div>
+    main = `${tools}<nav class="rtoc ptoc np" id="ptoc" aria-label="この地域のページの目次"></nav><div class="pf-h"><h2>${esc(v.names[i])}</h2><span class="b">${esc(UNIT[unit])}</span>${ty ? `<span class="b">${esc(ty)}</span>` : ""}<span class="b draft">${esc(STATUS[PF.status] || PF.status)}</span></div>
     <p class="pf-up">${unit === "prefecture" ? "" : up.join("　／　")}</p>
+    <p class="np pf-opt"><button id="pf-notes" class="chip sm" type="button" aria-pressed="${pfNotesOff}" title="項目の下の説明をたたんで、値だけを並べる">項目の説明をたたむ</button></p>
     ${PF.blocks.map((b) => pfBlock(b, v, i, pref, unit)).join("")}${printNote}${kids}`;
   }
   $("view").innerHTML = `${landing ? `<h2>${esc(PF.name)}</h2>` : `<a class="back np" href="${pfHash(unit === "prefecture" ? { u: unit } : { u: unit, pref })}">← ${unit === "prefecture" ? "都道府県" : esc(CAT.prefectures[pref]) + "の" + UNIT[unit]}の一覧へ</a>`}${stale}${main}${foot}`;
@@ -1879,6 +1898,15 @@ async function viewProfile(params) {
   $("pf-p").addEventListener("change", (e) => { location.hash = pfHash(unit === "prefecture" ? { u: unit, a: e.target.value } : { u: unit, pref: e.target.value }); });
   $("pf-a")?.addEventListener("change", (e) => { location.hash = pfHash(e.target.value ? { u: unit, a: e.target.value } : { u: unit, pref }); });
   $("pf-print").addEventListener("click", () => window.print());
+  if ($("ptoc")) {
+    const view = $("view");
+    view.classList.toggle("pf-nonotes", pfNotesOff);
+    stickyToc($("ptoc"), [...PF.blocks.map((b) => [$(`pfs-${b.id}`), b.id, b.title]), [view.querySelector(".pf-print ~ .side"), "kids", unit === "prefecture" ? "区域の一覧" : "市区町村"], [$("pf-foot"), "foot", "読む前に"]].filter(([t]) => t));
+    $("pf-notes").addEventListener("click", (e) => {
+      pfNotesOff = !pfNotesOff; e.currentTarget.setAttribute("aria-pressed", String(pfNotesOff)); view.classList.toggle("pf-nonotes", pfNotesOff);
+      try { localStorage.setItem("chiiki-od:profile-notes-off", pfNotesOff ? "1" : "0"); } catch { /* 保存できない環境 */ }
+    });
+  } else $("view").classList.remove("pf-nonotes");
   // claude.ai 上ではページから直接ダウンロードできないため、downloads の機能で保存する（指標の「結果を見る」の CSV と同じ）。
   // 読み込むと先頭の BOM が落ちるので付け直す（Excel で日本語が化けないように）
   document.querySelectorAll(".pf-csv").forEach((a) => a.addEventListener("click", async (e) => {

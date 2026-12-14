@@ -24,4 +24,8 @@ def compute(
     hospitals: pd.DataFrame, population: pd.DataFrame, unit: str = "koso_kuiki", ward_level: bool = False
 ) -> tuple[pd.DataFrame, list[str]]:
     res, notes = acute_care.build(hospitals, population, unit, ward_level, COUNTS, VALUE, with_ab=True)
+    na = int(hospitals["ga_surgeries"].isna().sum())
+    if na:
+        how = "医療機関の単位では空欄にした" if unit == "facility" else "地域の合計では0として足した"
+        notes.append(f"全身麻酔の手術件数が分からない {na} 病院の件数は、{how}")
     return res, notes

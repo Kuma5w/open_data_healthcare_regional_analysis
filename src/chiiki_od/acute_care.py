@@ -233,4 +233,7 @@ def build(hospitals: pd.DataFrame, population: pd.DataFrame, unit: str, ward_lev
         return t, notes
     t, n = region_table(h, population, counts, rate_col, unit, ward_level, ab)
     notes = [*n, "病院だけ（有床診療所は含めない）", *notes]
+    if unit == "koso_kuiki" and (miss := areas.reported_area_mismatch(h["code5"], h["koso_kuiki_code"], unit)):
+        notes.append(f"医療機関が報告した構想区域が、所在地の市区町村から引いた構想区域と違う病院 {miss}"
+                     "（地域の値は所在地で集計した。医療機関の単位の「区域の中の割合と順位」は報告された区域の中で比べている）")
     return t, notes

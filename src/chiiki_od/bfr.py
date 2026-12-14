@@ -394,9 +394,11 @@ def _ward_areas(w: pd.DataFrame, unit: str) -> tuple[pd.DataFrame, object, list[
         names = {**w.drop_duplicates("area_code").set_index("area_code")["municipality_name"].to_dict(), **areas.current_names()}
         name_of = lambda c: cities.get(c) or names.get(c)  # noqa: E731
     elif unit == "secondary_medical_area":
+        notes += _reported_area_note(w, "secondary_area_code", unit)
         w = w.assign(area_code=w["secondary_area_code"])
         name_of = w.drop_duplicates("area_code").set_index("area_code")["secondary_area_name"].to_dict().get
     elif unit == "koso_kuiki":
+        notes += _reported_area_note(w, "koso_kuiki_code", unit)
         w = w.assign(area_code=w["koso_kuiki_code"])
         name_of = w.drop_duplicates("area_code").set_index("area_code")["koso_kuiki_name"].to_dict().get
     elif unit == "prefecture":
@@ -448,6 +450,20 @@ def beds_by_function(
     return t.sort_values("area_code").reset_index(drop=True), notes
 
 
+def _reported_area_note(w: pd.DataFrame, col: str, unit: str) -> list[str]:
+    """報告された区域と、所在地から引いた区域が違う病棟があれば、その数を注記にする（集計は報告された区域のまま）。"""
+    from chiiki_od import areas
+
+    if "municipality_code" not in w.columns:
+        return []
+    n = areas.reported_area_mismatch(w["municipality_code"], w[col], unit)
+    if not n:
+        return []
+    label = {"koso_kuiki": "構想区域", "secondary_medical_area": "二次医療圏"}[unit]
+    return [f"医療機関が報告した{label}が、所在地の市区町村から引いた{label}と違う病棟 {n} 件"
+            "（報告された区域で集計した。救急・手術の指標は所在地で集計するので、その地域の値は指標のあいだで合わない）"]
+
+
 # 病床稼働率：在棟患者延べ数（w111、令和6年4月1日〜令和7年3月31日の1年間）÷（許可病床数 × 日数）
 PATIENT_DAYS = "w111"
 PERIOD_DAYS = 365  # 令和6年4月1日〜令和7年3月31日
@@ -469,12 +485,16 @@ def occupancy_by_function(wards: pd.DataFrame, unit: str, function_col: str = "w
     days = pd.to_numeric(w[PATIENT_DAYS], errors="coerce").astype(float)
     beds = w["beds"].astype(float)
     empty = days.isna() | (days <= 0)
-    over = ~empty & ((beds <= 0) | (days / (beds * PERIOD_DAYS) * 100 > WARD_RATE_MAX))
+    # 延べ数はあるのに許可病床数が0の病棟は、稼働率を計算できない。「150％を超える」とは別の理由として数える
+    no_beds = ~empty & (beds <= 0)
+    over = ~empty & (beds > 0) & (days / (beds * PERIOD_DAYS) * 100 > WARD_RATE_MAX)
     if empty.any():
         notes.append(f"在棟患者延べ数が0か欠損の病棟 {int(empty.sum())} 件（許可病床 {int(beds[empty].sum()):,} 床）は除外")
+    if no_beds.any():
+        notes.append(f"在棟患者延べ数はあるが許可病床数が0の病棟 {int(no_beds.sum())} 件（延べ {int(days[no_beds].sum()):,} 人日）は除外")
     if over.any():
         notes.append(f"病棟の稼働率が{WARD_RATE_MAX}％を超える病棟 {int(over.sum())} 件（許可病床 {int(beds[over].sum()):,} 床）は除外")
-    w = w.assign(pdays=days, bdays=beds * PERIOD_DAYS, excluded=(empty | over).astype(int))
+    w = w.assign(pdays=days, bdays=beds * PERIOD_DAYS, excluded=(empty | no_beds | over).astype(int))
     if unit == "facility":
         keys, lead = ["od_facility_code"], ["area_code", "area_name", *FACILITY_COLUMNS]
     else:

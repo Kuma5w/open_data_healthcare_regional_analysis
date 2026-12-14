@@ -121,3 +121,38 @@ def test_age_adjustment_accepts_old_codes_in_population():
     assert pd.notna(a["pop_adj"].iloc[0]) and a["pop_adj"].tolist() == b["pop_adj"].tolist()
     assert a["x_adj"].tolist() == b["x_adj"].tolist()
     assert any("古い市区町村コード" in n for n in nb) and not any("古い市区町村コード" in n for n in na)
+
+
+def _ward(code5, koso, days, general, function="急性期"):
+    return {"municipality_code": code5, "municipality_name": "x", "koso_kuiki_code": koso, "koso_kuiki_name": "k",
+            "secondary_area_code": "0000", "secondary_area_name": "s", "w016": function, "w019": general, "w023": 0, "w111": days}
+
+
+def test_occupancy_exclusions_are_reported_by_reason():
+    """稼働率で除く病棟：延べ数なし・許可病床が0・150％超を、別々の注記で数える。"""
+    ref = areas.koso_reference().iloc[0]
+    code, koso = ref["municipality_code5"], ref["koso_kuiki_code"]
+    wards = pd.DataFrame([
+        _ward(code, koso, 10 * 365 * 0.8, 10),   # 稼働率 80％（残る）
+        _ward(code, koso, 0, 10),                # 延べ数が0
+        _ward(code, koso, 500, 0),               # 延べ数はあるが許可病床が0
+        _ward(code, koso, 10 * 365 * 2, 10),     # 200％
+    ])
+    t, notes = bfr.occupancy_by_function(wards, "koso_kuiki")
+    joined = " ".join(notes)
+    assert "在棟患者延べ数が0か欠損の病棟 1 件" in joined
+    assert "許可病床数が0の病棟 1 件（延べ 500 人日）" in joined
+    assert "150％を超える病棟 1 件（許可病床 10 床）" in joined
+    assert t["wards_excluded"].tolist() == [3] and t["occupancy_acute_pct"].tolist() == [80.0]
+
+
+def test_reported_area_differing_from_location_is_counted():
+    ref = areas.koso_reference().drop_duplicates("koso_kuiki_code")
+    a, b = ref.iloc[0], ref.iloc[1]
+    code5 = pd.Series([a["municipality_code5"], a["municipality_code5"], b["municipality_code5"]])
+    reported = pd.Series([a["koso_kuiki_code"], b["koso_kuiki_code"], b["koso_kuiki_code"]])
+    assert areas.reported_area_mismatch(code5, reported, "koso_kuiki") == 1
+    assert areas.reported_area_mismatch(code5, pd.Series([a["koso_kuiki_code"], a["koso_kuiki_code"], b["koso_kuiki_code"]]), "koso_kuiki") == 0
+    wards = pd.DataFrame([_ward(a["municipality_code5"], b["koso_kuiki_code"], 10 * 365 * 0.5, 10)])
+    _, notes = bfr.occupancy_by_function(wards, "koso_kuiki")
+    assert any("所在地の市区町村から引いた構想区域と違う病棟 1 件" in n for n in notes)

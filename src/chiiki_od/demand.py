@@ -425,9 +425,16 @@ def add_measures(
     # いまの期待数と、全国の分母の人口に合わせる係数
     pa = tables["pop_age"]
     pa = pa[pa["level"].isin(["municipality", "ward"])].rename(columns={"municipality_code": "code5"})
+    # 過去の年の人口の表を渡されたときの旧コード（浜松市の旧7区、市制施行前の町など）は、推計人口の側（_growth）と
+    # 同じ対応表でいまのコードにまとめる。期待数は expected がコードごとに足す
+    pa = pa.assign(code5=areas.to_current(pa["code5"])[0])
     e_now = expected(pa, w, weight).rename("e_now")
     base = areas.population_units(population)[["municipality_code", pop_col]].rename(columns={"municipality_code": "code5"})
     base = base[~base["code5"].map(codes.is_prefecture_level) & (base[pop_col].fillna(0) > 0)]
+    cur, cur_notes = areas.to_current(base["code5"])
+    if cur_notes:
+        notes += [f"人口：{x}" for x in cur_notes]
+        base = base.assign(code5=cur).groupby("code5", as_index=False, sort=False)[pop_col].sum()
     base = base.merge(e_now, left_on="code5", right_index=True, how="left")
     if (n := int(base["e_now"].isna().sum())):
         notes.append(f"男女・年齢別の人口がない市区町村 {n} 件は年齢調整・2040年の需要の値なし")

@@ -386,9 +386,12 @@ def _ward_areas(w: pd.DataFrame, unit: str) -> tuple[pd.DataFrame, object, list[
         code5 = w["municipality_code"].map(areas.safe_code5)
         if (n := int(code5.isna().sum())):
             notes.append(f"市区町村コードが読めない病棟 {n} 件は除外")
-        w = w.assign(area_code=code5.map(lambda c: codes.ward_to_city(c) if c else None)).dropna(subset=["area_code"])
+        # 過去の年度の報告に残る旧コード（市制施行前の町など）は、人口の側と同じ対応表でいまのコードにまとめる
+        code5, cur_notes = areas.to_current(code5)
+        notes += cur_notes
+        w = w.assign(area_code=code5.map(lambda c: codes.ward_to_city(c) if isinstance(c, str) else None)).dropna(subset=["area_code"])
         cities = codes.designated_cities()
-        names = w.drop_duplicates("area_code").set_index("area_code")["municipality_name"].to_dict()
+        names = {**w.drop_duplicates("area_code").set_index("area_code")["municipality_name"].to_dict(), **areas.current_names()}
         name_of = lambda c: cities.get(c) or names.get(c)  # noqa: E731
     elif unit == "secondary_medical_area":
         w = w.assign(area_code=w["secondary_area_code"])

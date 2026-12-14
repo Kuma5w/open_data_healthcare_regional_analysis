@@ -141,11 +141,15 @@ def rate_by_municipality(
     値は count_cols の先頭の列 ÷ pop_col × scale。
     """
     c = counts[["code5", *count_cols]].copy()
+    # 件数の側の旧コード（浜松市の旧7区、市制施行前の町など）も、人口の側と同じ対応表でいまのコードにまとめる。
+    # 読み替えないと、区のまま出すとき（ward_level）や旧コードの残るデータで、件数が人口と結びつかずに落ちる
+    c["code5"], cur_notes = to_current(c["code5"])
     if not ward_level:
         c["code5"] = c["code5"].map(codes.ward_to_city)
     c = c.groupby("code5")[count_cols].sum()
 
     pop, notes = municipality_population(population, pop_col, ward_level=ward_level)
+    notes += cur_notes
     res = pop.merge(c, left_on="code5", right_index=True, how="left")
     for col in count_cols:
         res[col] = res[col].fillna(0).astype("Int64")

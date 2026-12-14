@@ -214,6 +214,20 @@ _REF_COLS = {"secondary_medical_area": ("secondary_area_code", "secondary_area_n
              "koso_kuiki": ("koso_kuiki_code", "koso_kuiki_name")}
 
 
+def reported_area_mismatch(code5: pd.Series, reported: pd.Series, unit: str) -> int:
+    """医療機関が報告した区域のコードが、所在地の市区町村から対応表で引いた区域と違う行の数。
+
+    病床機能報告では、病床の指標は報告された区域、救急・手術の指標は所在地から引いた区域で地域にまとめる。
+    2つが食い違う医療機関があると指標のあいだで地域の値が合わなくなるので、計算のたびに数えて注記に出す
+    （令和7年度は病院 6,877・病棟 27,500 のどれも一致）。どちらかが欠損の行は数えない。
+    """
+    code, _ = _REF_COLS[unit]
+    ref = koso_reference().drop_duplicates("municipality_code5").set_index("municipality_code5")[code]
+    located = to_current(code5.map(safe_code5))[0].map(ref)
+    rep = reported.astype("string")
+    return int((rep.notna() & located.notna() & (rep != located.astype("string"))).sum())
+
+
 def area_names(unit: str, ref: pd.DataFrame | None = None) -> dict[str, str]:
     """二次医療圏・構想区域・都道府県のコード → 名前。"""
     if unit == "prefecture":

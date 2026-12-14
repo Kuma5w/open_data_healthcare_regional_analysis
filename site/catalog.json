@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T05:45:38+00:00",
+  "generated_at": "2026-12-14T09:31:57+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -4841,7 +4841,7 @@
     },
     {
       "id": "ga_surgeries_per_100k",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "draft",
       "name": "全身麻酔の手術件数（人口10万人あたり、病院）",
       "short_description": "病院が1年間に行った全身麻酔の手術の件数を、人口10万人あたりと実数で、構想区域・二次医療圏・市区町村・都道府県・医療機関ごとに比べる。区域の中でどの病院に集まっているか、手術総数、急性期病院A・B基準（実績）の目安も出す",
@@ -18680,7 +18680,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-12-01T03:37:02+00:00",
+      "generated_at": "2026-12-14T09:29:38+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -19037,8 +19037,8 @@
         "prefecture": 47,
         "facility": 6877
       },
-      "generated_at": "2026-12-10T01:08:10+00:00",
-      "card_version": "0.1.0",
+      "generated_at": "2026-12-14T09:22:36+00:00",
+      "card_version": "0.1.1",
       "stale": []
     },
     "general_clinics_per_100k": {
@@ -20042,7 +20042,7 @@
         "koso_kuiki": 339,
         "prefecture": 47
       },
-      "generated_at": "2026-12-01T03:37:33+00:00",
+      "generated_at": "2026-12-14T09:29:26+00:00",
       "card_version": "0.3.2",
       "stale": []
     },
@@ -20116,7 +20116,7 @@
         "municipality": "profiles/region_profile.municipality.csv",
         "prefecture": "profiles/region_profile.prefecture.csv"
       },
-      "generated_at": "2026-12-14T04:48:15+00:00",
+      "generated_at": "2026-12-14T09:31:47+00:00",
       "stale": []
     }
   ],

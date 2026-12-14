@@ -5,7 +5,7 @@
  "card_version": "0.3.2",
  "script": "indicators/day_service_offices_per_65plus.py",
  "script_sha256": "dfae46476b1440398361b91240aae532bccd365e88d6fbe245b26c3bb4535f2b",
- "generated_at": "2026-12-01T03:37:02+00:00",
+ "generated_at": "2026-12-14T09:29:38+00:00",
  "sample": false,
  "output": {
   "units": [
@@ -3436,6 +3436,7 @@
     "別のサービスで同じ事業所番号の事業所 90 件は、それぞれのサービスで数えた",
     "数えた事業所：通所介護 24,567、地域密着型通所介護 18,023",
     "pop_65plus が0の市区町村 6 件（北方領土の村など）は除外",
+    "古い市区町村コード 5 件（22131, 22133, 22134, 22136, 22137）を reference/municipality_mergers.csv でいまのコードに読み替えた",
     "全国計 11.864（1741 市区町村）",
     "事業所が0の市区町村 39 件",
     "推計人口：古い市区町村コード 28 件（22131, 22132, 22133, 22134, 22135）を reference/municipality_mergers.csv でいまのコードに読み替えた",

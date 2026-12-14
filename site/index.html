@@ -54,7 +54,9 @@ h3{font-size:17px;margin:26px 0 8px;padding-top:12px;border-top:1px solid var(--
 .tools .usel select{min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 .themes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .themes .chip .num{font-size:13px;margin-left:4px;opacity:.75}.themes .chip.none{color:var(--mut);border-style:dashed}
-.icount{margin:0 0 4px;min-height:1.75em}
+.icount{margin:0 0 4px;min-height:1.75em;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
+.chip.sm{min-height:36px;padding:0 12px;font-size:14px}
+.ilist.compact a.row{padding:9px 4px}.ilist.compact .t{font-size:16px;font-weight:400}.ilist.compact .d,.ilist.compact .badges{display:none}
 .linkb{border:0;background:none;color:var(--link);text-decoration:underline;cursor:pointer;padding:0 4px;font-size:14px}
 .th{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px;margin:26px 0 0;padding:10px 4px 8px;border-top:2px solid var(--ink)}
 .th .num{font-size:14px;font-weight:400;color:var(--mut)}
@@ -117,6 +119,12 @@ dialog input,dialog select{width:100%;padding:8px 10px;border:1px solid var(--li
 :root{--s1:light-dark(#257de0,#338ced);--grid:light-dark(#e7e7e7,#303030)}
 .res{margin-top:28px;border:2px solid var(--ink);padding:4px 18px 18px}
 .res>h3:first-child{border:0;margin-top:12px;padding-top:0;font-size:20px}
+.rtoc{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin:0 -18px;padding:4px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.rtoc-l{flex:none;font-size:13px;color:var(--mut);margin-right:6px;white-space:nowrap}
+.rtoc button{flex:none;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink);padding:0 9px;min-height:40px;font-size:14px;cursor:pointer;white-space:nowrap}
+.rtoc button:hover{background:var(--pl)}.rtoc button[aria-current]{border-bottom-color:var(--ink);font-weight:700}
+.rtoc-t{scroll-margin-top:62px}
+@media(max-width:600px){.rtoc-l{display:none}.rtoc{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px;scrollbar-width:thin}.rtoc-t{scroll-margin-top:60px}}
 .res-tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:12px 0 16px}
 .res-tools label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mut)}
 .res-tools select{min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;min-width:11em}
@@ -397,6 +405,9 @@ function md(text) {
 
 // ---- 画面 -----------------------------------------------------------------
 let unitFilter = "", themeFilter = "", query = "";
+// 一覧を指標名だけにするか（その人のブラウザに覚える。覚えられない環境では、開いている間だけ）
+let listCompact = false;
+try { listCompact = localStorage.getItem("chiiki-od:list-compact") === "1"; } catch { /* 保存できない環境 */ }
 function setNav(name) {
   document.querySelectorAll("[data-nav]").forEach((a) => (a.dataset.nav === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
 }
@@ -433,7 +444,8 @@ function viewIndicators(qs) {
   <div class="tools"><input id="iq" type="search" placeholder="言葉で探す（例：回復期 推移、訪問介護）" value="${esc(query)}" aria-label="指標を言葉で探す。空白で区切ると、すべてを含む指標に絞る">
   <label class="usel"><span>単位</span><select id="iu" aria-label="単位で絞る"><option value="">すべての単位</option>${units.map((u) => `<option value="${esc(u)}"${unitFilter === u ? " selected" : ""}>${esc(UNIT[u] || u)}</option>`).join("")}</select></label></div>
   <div id="ithemes" class="themes" role="group" aria-label="分野で絞る"></div>
-  <p class="note icount"><span id="icount" role="status"></span> <button id="iclear" class="linkb" type="button" hidden>条件を消す</button></p>
+  <p class="note icount"><span><span id="icount" role="status"></span> <button id="iclear" class="linkb" type="button" hidden>条件を消す</button></span>
+  <button id="icompact" class="chip sm" type="button" aria-pressed="${listCompact}" title="説明と単位をたたんで、指標名だけを並べる">指標名だけ並べる</button></p>
   <div id="ilist"></div>`;
   const row = (c) => `<li><a class="row" href="#ind-${toHash(c.id)}"><span class="t">${esc(c.name)}</span>
   <span class="d">${esc(c.short_description || "")}</span>
@@ -450,7 +462,7 @@ function viewIndicators(qs) {
     const filtered = Boolean(themeFilter || unitFilter || words.length);
     $("icount").textContent = filtered ? `${CAT.indicators.length}件のうち ${n}件を表示` : "分野ごとに並べています。分野・単位・言葉で絞れます。";
     $("iclear").hidden = !filtered;
-    $("ilist").innerHTML = shown.filter((g) => g.cards.length).map((g) => `${g.title ? `<h3 class="th"><span>${esc(g.title)}</span><span class="num">${g.cards.length}件</span></h3>` : ""}<ul class="list ilist">${g.cards.map(row).join("")}</ul>`).join("")
+    $("ilist").innerHTML = shown.filter((g) => g.cards.length).map((g) => `${g.title ? `<h3 class="th"><span>${esc(g.title)}</span><span class="num">${g.cards.length}件</span></h3>` : ""}<ul class="list ilist${listCompact ? " compact" : ""}">${g.cards.map(row).join("")}</ul>`).join("")
       || `<p class="note" style="padding:14px 4px;border-top:1px solid var(--line)">該当する指標はありません。${themeFilter && all ? `ほかの分野には ${all}件あります。` : ""}</p>`;
     document.querySelectorAll("[data-theme]").forEach((b) => b.addEventListener("click", () => { themeFilter = b.dataset.theme; draw(); }));
     if (location.hash.split("?")[0] === "#indicators" || !location.hash) { const h = listHash(); if (h !== location.hash && (location.hash || h !== "#indicators")) history.replaceState(null, "", h); }
@@ -458,8 +470,42 @@ function viewIndicators(qs) {
   // 入力のたびに描き直すのは一覧だけ（入力欄を作り直すと、日本語の変換中の文字が消える）
   $("iq").addEventListener("input", (e) => { query = e.target.value.trim(); draw(); });
   $("iu").addEventListener("change", (e) => { unitFilter = e.target.value; draw(); });
+  $("icompact").addEventListener("click", (e) => {
+    listCompact = !listCompact; e.currentTarget.setAttribute("aria-pressed", String(listCompact));
+    try { localStorage.setItem("chiiki-od:list-compact", listCompact ? "1" : "0"); } catch { /* 保存できない環境 */ }
+    draw();
+  });
   $("iclear").addEventListener("click", () => { themeFilter = unitFilter = query = ""; $("iq").value = ""; $("iu").value = ""; draw(); $("iq").focus(); });
   draw();
+}
+
+// 「結果を見る」の目次。いま出ている図・表だけを並べ、押すとそこへ移る（ページの URL は変えない）。
+// 上に貼りつくので、下の表を見ているときも「条件」から単位・値・地域の選択に戻れる
+const RTOC = [["res-cond", "条件"], ["tr-h", "推移"], ["ix-h", "分子・分母の推移"], ["mapw", "地図"], ["bars-h", "棒グラフ"], ["fun-h", "ファネル"], ["side-h", "並べて見る"], ["sct-h", "散布図"], ["tbl-h", "表・CSV"], ["caveats", "注意点"]];
+let rtocWatch = null;
+function resultToc(el) {
+  const nav = el.querySelector("#rtoc");
+  if (!nav) return;
+  const items = RTOC.map(([id, label]) => [id === "tbl-h" ? el.querySelector(".actions") || $(id) : $(id), id, label]).filter(([t]) => t);
+  nav.innerHTML = `<span class="rtoc-l">目次</span>${items.map(([, id, label]) => `<button type="button" data-to="${id}">${esc(label)}</button>`).join("")}`;
+  const btn = (id) => nav.querySelector(`[data-to="${id}"]`);
+  items.forEach(([t, id]) => {
+    t.classList.add("rtoc-t");
+    btn(id).addEventListener("click", () => { t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); if (id === "res-cond") t.querySelector("select")?.focus({ preventScroll: true }); });
+  });
+  // 画面の上のほうにある節の項目に印を付ける
+  rtocWatch?.disconnect();
+  if (!("IntersectionObserver" in window)) return;
+  const seen = new Set();
+  rtocWatch = new IntersectionObserver((es) => {
+    es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+    const cur = items.filter(([t]) => seen.has(t)).pop();
+    nav.querySelectorAll("button").forEach((b) => (cur && b.dataset.to === cur[1] ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+    // 幅の狭い画面では目次が横に流れるので、印の付いた項目が見える位置まで目次だけを送る
+    const on = nav.querySelector("[aria-current]");
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 48;
+  }, { rootMargin: "0px 0px -65% 0px" });
+  items.forEach(([t]) => rtocWatch.observe(t));
 }
 
 function term(t) {
@@ -1311,7 +1357,8 @@ function drawResult() {
   el.innerHTML = `<h3 id="res-h">結果を見る</h3>
   <p class="note">データ：${esc(ds(c.numerator))}（${esc(c.numerator.as_of || "")}）${same ? "" : `、${esc(ds(c.denominator))}（${esc(c.denominator.as_of || "")}）`}${(c.datasets || []).length ? `。${c.datasets_note || (RS.full.output.time ? "過去の時点に" : "年齢調整・2040年の需要・可住地面積に")}、${c.datasets.map((id) => esc(ds({ dataset: id }))).join("、")}` : ""}。計算日 <span class="num">${esc(doc.generated_at.slice(0, 10))}</span>。</p>
   ${meta.stale?.length ? `<div class="warn" role="note"><b>この結果は、いまの指標カードや計算スクリプトと食い違っている可能性があります。</b><br>${meta.stale.map(esc).join("。")}</div>` : ""}
-  <div class="res-tools">
+  <nav class="rtoc np" id="rtoc" aria-label="結果の目次"></nav>
+  <div class="res-tools" id="res-cond">
     ${RS.full.units.length > 1 ? `<label>単位<select id="runit">${unitOpts}</select></label>` : ""}
     ${doc.measures.length > 1 ? `<label>値<select id="rmeas">${measOpts}</select></label>` : ""}
     <label>地域<select id="rp"><option value="">全国（都道府県ごと）</option>${prefOpts}</select></label>
@@ -1328,7 +1375,7 @@ function drawResult() {
   ${trendHtml(v)}
   ${indexHtml(v)}
   ${CAT.geo?.length ? `<section class="mapw" id="mapw" aria-labelledby="map-h"><p class="ch" id="map-h">${pref ? `${esc(v.region)}の` : "全国の"}${esc(v.unitWord)}ごとの値（地図）${pref ? "" : `<span class="note np" style="font-weight:400">　地域を押すと、その都道府県を表示します</span>`}</p><div class="map" id="map"><p class="msg">地図を読み込んでいます…</p></div><div class="legend" id="legend"></div><div class="maptools" id="maptools"></div>${figTools("map")}</section>` : ""}
-  <p class="ch">${pref ? `${esc(v.region)}の${esc(v.unitWord)}ごとの値` : `都道府県ごとの${v.pooled ? "計" : "中央値"}`}（${esc(o.unit || "")}）${pref ? "" : `<span class="note np" style="font-weight:400">　棒を押すと、その都道府県の${esc(v.unitWord)}ごとの値を表示します</span>`}</p>
+  <p class="ch" id="bars-h">${pref ? `${esc(v.region)}の${esc(v.unitWord)}ごとの値` : `都道府県ごとの${v.pooled ? "計" : "中央値"}`}（${esc(o.unit || "")}）${pref ? "" : `<span class="note np" style="font-weight:400">　棒を押すと、その都道府県の${esc(v.unitWord)}ごとの値を表示します</span>`}</p>
   ${barsHtml(v, !pref)}
   <p class="note">${v.barRef != null ? `縦線は${esc(v.barRefLabel)}。` : ""}読む前に<a href="#caveats" id="to-cav">注意点</a>を確認してください。</p>
   ${figTools("bars")}
@@ -1343,11 +1390,12 @@ function drawResult() {
   </div>
   <p class="note" id="dl-st" role="status"></p>
   <p class="note np">CSVの見出しは日本語です。スクリプトの列名のままのCSVは <a href="${esc(doc.csv)}" download id="raw-csv">${esc(doc.csv.split("/").pop())}</a>。Excelで開くとコードの先頭の0が消えることがあります。</p>
-  <h4>${pref ? `${esc(v.region)}の表` : "都道府県ごとの表"}（${esc(SORTS[RS.sort])}）</h4>
+  <h4 id="tbl-h">${pref ? `${esc(v.region)}の表` : "都道府県ごとの表"}（${esc(SORTS[RS.sort])}）</h4>
   ${tableHtml(v)}
   ${reproHtml()}${recordHtml()}
   <p class="print-only note" id="prt-src"></p>`;
 
+  resultToc(el);
   $("rp").addEventListener("change", (e) => setResultState({ pref: e.target.value }));
   $("runit")?.addEventListener("change", (e) => setResultState({ unit: e.target.value }));
   $("rmeas")?.addEventListener("change", (e) => setResultState({ measure: e.target.value }));

@@ -1,0 +1,66 @@
+id: pharmacist_survey_r6
+title: 令和6年医師・歯科医師・薬剤師統計（薬剤師）第14表（主たる従業地による二次医療圏・市区町村別、主たる業務の種別）
+publisher: 厚生労働省（e-Stat で公表）
+source_page: https://www.e-stat.go.jp/stat-search/files?toukei=00450026&tstat=000001135683&tclass1=000001236302&tclass2=000001236307
+license:
+  terms_url: https://www.e-stat.go.jp/terms-of-use
+  attribution: 出典：厚生労働省「令和6年医師・歯科医師・薬剤師統計」（令和6年12月31日現在）を加工して作成
+  notes: 政府統計の総合窓口（e-Stat）の利用規約による。
+update_frequency: 2年ごと（12月31日現在）
+verified: true
+verified_note: >-
+  2026-12-14に mr_yaku0014.csv（e-Stat、2025-12-23公開）で確認。2,269行（都道府県47、二次医療圏330、市町村と東京都の特別区1,721、政令市の区171）で、地域の並びは医師の第22表と同じ。
+  どの列も、市区町村（区）の行の合計が都道府県・二次医療圏の小計の行と一致する。医療施設の従事者＝病院＋診療所、薬局・病院・診療所の総数＝内訳の和、総数＝業務の種別の和が、どの行でも成り立つ。
+  全国の行はなく、都道府県の行の合計は薬剤師 329,045人、薬局の従事者 197,437人、医療施設の従事者 63,290人（病院 57,595人、診療所 5,695人）。記号は「-」（0人）だけ。
+  表の注記のとおり、「無職の者」の従業地は住所地で計上されている。
+parser: pharmacist_survey
+files:
+- key: main
+  url: https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040383852&fileKind=1
+  manual_download: true
+  local_name: mr_yaku0014.csv
+  as_of: 令和6年12月31日
+  format: csv
+columns:
+- {source: 地域（コード付きの名前）の先頭の数字, name: area_code, type: str, description: 都道府県は2桁、二次医療圏は4桁（令和6年の二次医療圏）、市区町村は5桁。政令市は区だけで、市の合計の行はない}
+- {source: 地域（コード付きの名前）の数字のあと, name: area_name, type: str}
+- {source: コードの桁数, name: level, type: str, description: prefecture・secondary（二次医療圏の小計）・municipality（市町村と東京都の特別区）・ward（政令市の区）。足し上げるときは municipality と ward だけを使う}
+- {source: 行の並び, name: pref_code, type: str, description: その行が属する都道府県（2桁）}
+- {source: 行の並び, name: secondary_area_code, type: str, description: その行が属する二次医療圏（4桁、令和6年）。都道府県の行は空}
+- {source: 第14表 総数, name: pharmacists, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 薬局の従事者 / 総数, name: pharmacy, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 薬局の従事者 / 開設者又は法人の代表者（管理者）, name: pharmacy_owner_manager, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 薬局の従事者 / 開設者又は法人の代表者（管理者以外）, name: pharmacy_owner_other, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 薬局の従事者 / 勤務者（管理者）, name: pharmacy_employed_manager, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 薬局の従事者 / 勤務者（管理者以外）, name: pharmacy_employed_other, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / 総数, name: med, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / 調剤・病棟業務, name: med_dispensing, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / その他（治験、検査等）, name: med_other, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / 病院の従事者 / 総数, name: hosp, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / 病院の従事者 / 調剤・病棟業務, name: hosp_dispensing, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / 病院の従事者 / その他（治験、検査等）, name: hosp_other, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / 診療所の従事者 / 総数, name: clinic, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / 診療所の従事者 / 調剤・病棟業務, name: clinic_dispensing, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医療施設の従事者 / 診療所の従事者 / その他（治験、検査等）, name: clinic_other, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 介護保険施設の従事者 / 総数, name: ltc_facility, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 介護保険施設の従事者 / 介護老人保健施設の勤務者, name: roken, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 介護保険施設の従事者 / 介護医療院の勤務者, name: iryoin, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 大学の従事者 / 総数, name: university, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 大学の従事者 / 勤務者(研究・教育), name: university_staff, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 大学の従事者 / 大学院生又は研究生, name: university_grad, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医薬品関係企業の従事者 / 総数, name: industry, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医薬品関係企業の従事者 / 医薬品製造販売業・製造業(研究・開発、営業、その他), name: industry_manufacturer, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医薬品関係企業の従事者 / 店舗販売業, name: industry_drugstore, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医薬品関係企業の従事者 / 配置販売業, name: industry_household, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 医薬品関係企業の従事者 / 卸売販売業, name: industry_wholesale, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 衛生行政機関又は保健衛生施設の従事者, name: public_health, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 その他の者 / 総数, name: misc, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 その他の者 / その他の業務の従事者, name: misc_work, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 その他の者 / 無職の者, name: unemployed, type: int, description: 薬剤師数（主たる業務の種別）}
+- {source: 第14表 不詳, name: work_unknown, type: int, description: 薬剤師数（主たる業務の種別）}
+output: pharmacist_survey_r6
+notes:
+- 1行1地域。数は主たる従業地（主に勤務する施設の所在地）で数えたもので、住所ではない。従たる従業地（兼業先）の分は入らない。
+- 政令市は区の行だけで、市の合計の行はない。市にまとめるときは区を足す。
+- e-Stat のファイル一覧（令和6年医師・歯科医師・薬剤師統計 > 薬剤師）から、表番号14の CSV を保存して --from-dir で取り込む。
+- 詳しくは docs/datasets/doctor_survey.md。

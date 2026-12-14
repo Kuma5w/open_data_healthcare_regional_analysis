@@ -1,0 +1,86 @@
+{
+  "dataset": "pharmacist_survey_r6",
+  "files": {
+    "main": {
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040383852&fileKind=1",
+      "as_of": "令和6年12月31日",
+      "raw_path": "data/raw/pharmacist_survey_r6/main.csv",
+      "bytes": 194861,
+      "sha256": "01412feb6f26bbe3c43171526e5750813ce556e7a979cf36b0a3d9b9700f6520",
+      "fetched_at": "2026-12-14T04:43:41+00:00",
+      "obtained": "local_copy"
+    }
+  },
+  "output": {
+    "path": "data/processed/pharmacist_survey_r6.parquet",
+    "rows": 2269,
+    "columns": [
+      "area_code",
+      "area_name",
+      "level",
+      "pref_code",
+      "secondary_area_code",
+      "pharmacists",
+      "pharmacy",
+      "pharmacy_owner_manager",
+      "pharmacy_owner_other",
+      "pharmacy_employed_manager",
+      "pharmacy_employed_other",
+      "med",
+      "med_dispensing",
+      "med_other",
+      "hosp",
+      "hosp_dispensing",
+      "hosp_other",
+      "clinic",
+      "clinic_dispensing",
+      "clinic_other",
+      "ltc_facility",
+      "roken",
+      "iryoin",
+      "university",
+      "university_staff",
+      "university_grad",
+      "industry",
+      "industry_manufacturer",
+      "industry_drugstore",
+      "industry_household",
+      "industry_wholesale",
+      "public_health",
+      "misc",
+      "misc_work",
+      "unemployed",
+      "work_unknown"
+    ],
+    "converted_at": "2026-12-14T04:43:42+00:00",
+    "converter_version": "0.1.0",
+    "extras": {},
+    "report": {
+      "rows": 2269,
+      "levels": {
+        "municipality": 1721,
+        "secondary": 330,
+        "ward": 171,
+        "prefecture": 47
+      },
+      "national": {
+        "pharmacists": 329045,
+        "pharmacy": 197437,
+        "med": 63290,
+        "hosp": 57595,
+        "clinic": 5695
+      },
+      "parts_mismatch": {
+        "pharmacy": 0,
+        "med": 0,
+        "hosp": 0,
+        "clinic": 0,
+        "pharmacists": 0
+      },
+      "subtotal_mismatch": {
+        "prefecture": 0,
+        "secondary": 0
+      }
+    }
+  }
+}

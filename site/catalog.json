@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T04:52:40+00:00",
+  "generated_at": "2026-12-14T05:45:38+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -18306,6 +18306,129 @@
         "population_jumin_r8"
       ],
       "codebook": null
+    }
+  ],
+  "themes": [
+    {
+      "id": "population",
+      "title": "人口・世帯",
+      "indicators": [
+        "population_projection_2040",
+        "pop_85plus_share",
+        "elderly_living_alone_share",
+        "elderly_single_household_share",
+        "elderly_couple_household_share",
+        "elderly_only_household_share"
+      ]
+    },
+    {
+      "id": "facilities_beds",
+      "title": "医療機関・病床",
+      "indicators": [
+        "hospitals_per_100k",
+        "general_clinics_per_100k",
+        "dental_clinics_per_100k",
+        "acute_beds_per_100k",
+        "bed_occupancy",
+        "recovery_bed_share",
+        "recovery_bed_share_trend",
+        "recovery_beds_per_100k_75plus",
+        "recovery_beds_per_100k_75plus_trend",
+        "chronic_beds_per_100k_75plus",
+        "ltc_beds_per_100k_75plus"
+      ]
+    },
+    {
+      "id": "acute_inpatient",
+      "title": "救急・手術・入院",
+      "indicators": [
+        "ambulance_per_100k",
+        "night_holiday_visits_per_100k",
+        "ga_surgeries_per_100k",
+        "emergency_surgeries_per_100k",
+        "dpc_discharges_per_100k",
+        "inpatient_outflow_rate",
+        "inpatient_inflow_rate"
+      ]
+    },
+    {
+      "id": "workforce",
+      "title": "医師・歯科医師・薬剤師",
+      "indicators": [
+        "physicians_per_100k",
+        "internal_medicine_physicians_per_100k",
+        "surgical_physicians_per_100k",
+        "pediatricians_per_100k_under15",
+        "obgyn_physicians_per_100k_women15_49",
+        "emergency_physicians_per_100k",
+        "anesthesiologists_per_100k",
+        "dentists_per_100k",
+        "hospital_dentists_per_100k",
+        "clinic_dentists_per_100k",
+        "pharmacists_per_100k",
+        "pharmacy_pharmacists_per_100k",
+        "hospital_pharmacists_per_100k"
+      ]
+    },
+    {
+      "id": "access",
+      "title": "医療へのアクセス",
+      "indicators": [
+        "drive_30min_acute_ab_pop_share",
+        "drive_60min_acute_a_pop_share",
+        "near_transit_pop_share",
+        "near_transit_pop_share_2040",
+        "car_commute_share"
+      ]
+    },
+    {
+      "id": "home_care",
+      "title": "在宅医療",
+      "indicators": [
+        "home_visits_per_100k_75plus",
+        "home_visits_per_100k_75plus_trend",
+        "house_calls_per_100k_75plus",
+        "house_calls_per_100k_75plus_trend",
+        "home_end_of_life_care_per_100k_75plus",
+        "home_end_of_life_care_per_100k_75plus_trend",
+        "home_dental_visits_per_100k_75plus",
+        "home_dental_visits_per_100k_75plus_trend",
+        "home_pharmacies_per_100k_75plus",
+        "homecare_support_per_100k_75plus"
+      ]
+    },
+    {
+      "id": "long_term_care",
+      "title": "介護",
+      "indicators": [
+        "homecare_offices_per_65plus",
+        "visiting_nursing_offices_per_65plus",
+        "visiting_rehab_offices_per_65plus",
+        "day_service_offices_per_65plus",
+        "day_rehab_offices_per_65plus",
+        "short_stay_offices_per_65plus",
+        "ltc_facility_capacity_per_100k_75plus"
+      ]
+    },
+    {
+      "id": "psychiatry",
+      "title": "精神科医療",
+      "indicators": [
+        "psychiatric_beds_per_100k",
+        "psychiatric_beds_per_100k_pref",
+        "psychiatric_inpatients_per_100k_pref",
+        "psychiatric_bed_occupancy_pref",
+        "psychiatrists_per_100k_pref",
+        "psy_emergency_hospitals_per_1m_pref",
+        "involuntary_bed_use_pref",
+        "medical_protection_discharge_1y_pref",
+        "dementia_clinics_per_1m_pref",
+        "depression_clinics_per_1m_pref",
+        "addiction_clinics_per_1m_pref",
+        "developmental_clinics_per_1m_pref",
+        "child_adolescent_clinics_per_1m_pref",
+        "eating_disorder_clinics_per_1m_pref"
+      ]
     }
   ],
   "results": {

@@ -106,12 +106,17 @@ def build() -> dict:
     # hidden_from_site の付いた指標は、サイト（カタログ・結果を見る・質問窓口）に出さない
     cards = [c for c in (specs.load_card(p.stem) for p in specs.card_files()) if specs.on_site(c)]
     datasets = [_dataset_entry(specs.load_dataset(p.stem)) for p in specs.dataset_files()]
+    on_site_ids = {c["id"] for c in cards}
     catalog = {
         "generated_at": manifest.now(),
         "repo_url": REPO_URL,
         "pages_url": PAGES_URL,
         "indicators": cards,
         "datasets": datasets,
+        # 指標の分野（indicators/_themes.yaml）。サイトの指標の一覧を分野ごとにまとめる。サイトに出さない指標は除く
+        "themes": [
+            {**t, "indicators": [i for i in t["indicators"] if i in on_site_ids]} for t in specs.load_themes()
+        ],
         "results": _results_index(cards),
         # 以前の指標id → いまの指標id・単位（サイトの古いリンクを読み替える。カードの formerly）
         "formerly": {f["id"]: {"id": c["id"], "unit": f.get("unit")} for c in cards for f in c.get("formerly") or []},

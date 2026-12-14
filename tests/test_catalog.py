@@ -22,6 +22,9 @@ def test_catalog_and_search_index(tmp_path, monkeypatch):
     assert cat["prefectures"]["43"] == "熊本県" and len(cat["prefectures"]) == 47
     for cid, r in cat["results"].items():
         assert cid in ids and r["path"] == f"results/{cid}.json"
+    # 指標の分野（indicators/_themes.yaml）：サイトに出す指標が、ちょうど1つの分野に入っている
+    assert sorted(i for t in cat["themes"] for i in t["indicators"]) == sorted(ids)
+    assert all(t["id"] and t["title"] for t in cat["themes"])
     # 以前の指標id（カードの formerly）は、いまの指標と単位に読み替える
     assert cat["formerly"]["recovery_bed_share_koso"] == {"id": "recovery_bed_share", "unit": "koso_kuiki"}
     assert cat["formerly"]["hospitals_per_100k_koso"] == {"id": "hospitals_per_100k", "unit": "koso_kuiki"}
@@ -41,3 +44,4 @@ def test_hidden_cards_are_left_out_of_catalog(tmp_path, monkeypatch):
     ids = {c["id"] for c in cat["indicators"]}
     assert "homecare_offices_per_65plus" not in ids and "recovery_bed_share" in ids
     assert "homecare_offices_per_65plus" not in cat["results"]
+    assert all("homecare_offices_per_65plus" not in t["indicators"] for t in cat["themes"])

@@ -164,6 +164,46 @@
         }
       }
     },
+    "reviews": {
+      "description": "作成者以外による確認の記録。status を reviewed にするときに要る（CONTRIBUTING.md の「草案からレビュー済みへ」）",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "by",
+          "date",
+          "version",
+          "checked"
+        ],
+        "properties": {
+          "by": {
+            "type": "string",
+            "description": "確認した人（作成者以外）"
+          },
+          "affiliation": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "description": "確認したときのカードの版"
+          },
+          "checked": {
+            "type": "string",
+            "description": "何を、どの地域で、どうやって確かめたか"
+          },
+          "record": {
+            "type": "string",
+            "description": "確認の記録のある Issue・PR の URL"
+          }
+        }
+      }
+    },
     "script": {
       "type": "string",
       "pattern": "^indicators/[a-z0-9_]+\\.py$"

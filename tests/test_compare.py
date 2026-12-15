@@ -170,3 +170,30 @@ def test_wide_table_puts_measures_side_by_side(tmp_path, capsys):
     assert "hospitals_per_100km2__ratio" in w.columns and w["area_code"].str.len().eq(4).all()
     assert cli.main(["compare", "hospitals_per_100k", "--unit", "prefecture", "--wide", "--reference", "pref", "--out", str(out)]) != 0
     assert "比べる相手 pref がありません" in capsys.readouterr().err
+
+
+def test_funnel_is_hidden_when_overdispersion_is_extreme():
+    """地域の違いが偶然の増減を大きく超える（φ が100を超える）ときは、範囲の線と位置を出さない。少数の印は残す。"""
+    rng = np.random.default_rng(3)
+    d = np.r_[rng.integers(20_000, 200_000, 60), [100]]
+    share = np.r_[rng.uniform(0.05, 0.95, 60), [0.0]]  # 人口の割合のように、地域で大きく違う値
+    df = pd.DataFrame({"area_code": [f"{i:04d}" for i in range(len(d))], "n": np.round(d * share).astype(int), "d": d})
+    df["rate"] = df["n"] / df["d"] * 1000
+    f = compare.funnel(df, RATE, 2)
+    assert f["phi"] > compare.PHI_MAX and f["hidden"] == "overdispersion" and f["phi_max"] == 100
+    assert "curve" not in f and f["position"] == [None] * len(df)
+    assert f["center"] == pytest.approx(df["n"].sum() / df["d"].sum() * 1000, abs=1e-3)
+    assert len(f["wide"]) == len(df) and not f["wide"][0]
+    assert compare.hide_if_overdispersed(f) is f  # すでに外してあれば、そのまま
+    t = compare.long_table({"columns": [{"name": c} for c in df.columns], "rows": df.to_numpy().tolist(),
+                            "measures": [{"column": "rate", "label": "率"}],
+                            "compare": {"rate": {"refs": compare.compare(df, RATE, "area_code", "prefecture", None, 2), "funnel": f}}})
+    assert t["funnel_position"].isna().all()
+
+
+def test_hide_rule_uses_the_rounded_phi_in_the_file():
+    full = {"center": 1.0, "phi": 100.0, "model": "poisson", "denominator": "d", "curve": {"den": [1]}, "position": [1, 0], "wide": [False, True]}
+    assert compare.hide_if_overdispersed(full) is full  # ちょうど100は出す（100を超えるときに出さない）
+    hidden = compare.hide_if_overdispersed({**full, "phi": 100.01})
+    assert hidden["hidden"] == "overdispersion" and hidden["position"] == [None, None] and hidden["wide"] == [False, True]
+    assert "curve" not in hidden and hidden["phi"] == 100.01

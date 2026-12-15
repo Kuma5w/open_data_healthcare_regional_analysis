@@ -22,6 +22,11 @@ WHO の健康格差モニタリングの手引きが勧める「絶対的な差�
   偶然の増減だけで、95％の範囲が0から全国の計の2倍まで広がる（過分散 φ を掛けない、数そのものの少なさ）。
   病床のように1つの施設でまとまって増減するものは、期待数が大きくても値が動きやすいが、この印には入らない（φ に表れる）。
   値の種類に funnel: false と書いたもの（推計人口の比など、偶然の増減で値がばらつくものではない値）は、ファネルを作らない（差と比は作る）。
+
+  過分散が極端に大きいとき（φ が PHI_MAX＝100 を超える）は、範囲の線と位置を出さない（hidden: "overdispersion"）。
+  地域の違いが「偶然の増減」の100倍を超える分散を持つということで、範囲を φ で広げても、線の内か外かに意味がなくなるため。
+  分子が人口・世帯の指標（60分以内に住む人の割合など。φ は数千〜十数万）や、病院単位でまとまって動く病床数・件数（φ は数百〜数千）が当たる。
+  φ は単位ごと・値の種類ごとに決まるので、同じ指標でも、出る単位と出ない単位がある。値の幅が大きい（wide。少数）の印は φ に関わらないので残す。
 """
 
 from __future__ import annotations
@@ -36,6 +41,8 @@ REFS = {"national": "全国", "pref": "同じ都道府県", "type": "同じ地�
 POSITIONS = {2: "99.8％の範囲より上", 1: "95％の範囲より上", 0: "範囲内", -1: "95％の範囲より下", -2: "99.8％の範囲より下"}
 WIDE_EXPECTED = Z95**2  # 全国並みの期待数がこれ未満なら「値の幅が大きい」（3.84）
 CURVE_POINTS = 60
+PHI_MAX = 100.0  # 過分散の係数がこれを超えたら、ファネルの範囲と位置を出さない（2026-12 に決めた）
+HIDDEN_OVERDISPERSION = "overdispersion"
 
 
 def _r(x, digits: int):
@@ -147,13 +154,12 @@ def funnel(df: pd.DataFrame, m: dict, digits: int) -> dict | None:
     pos[y < lo998] = -2
     pos = pos.where(ok)
     wide = (p * d < WIDE_EXPECTED).where(ok)
-
     grid = np.geomspace(float(d[ok].min()), float(d[ok].max()), CURVE_POINTS)
     g_lo95, g_hi95 = band(grid, Z95)
     g_lo998, g_hi998 = band(grid, Z998)
     prec = digits + 2
     s = lambda a: [_r(x * scale, prec) for x in a]  # noqa: E731
-    return {
+    return hide_if_overdispersed({
         "center": _r(p * scale, prec),
         "phi": _r(phi, 2),
         "model": "binomial" if binom else "poisson",
@@ -161,7 +167,19 @@ def funnel(df: pd.DataFrame, m: dict, digits: int) -> dict | None:
         "curve": {"den": [_r(x, 3) for x in grid], "lo95": s(g_lo95), "hi95": s(g_hi95), "lo998": s(g_lo998), "hi998": s(g_hi998)},
         "position": [None if pd.isna(x) else int(x) for x in pos],
         "wide": [None if pd.isna(x) else bool(x) for x in wide],
-    }
+    })
+
+
+def hide_if_overdispersed(f: dict) -> dict:
+    """過分散の係数（結果に書く、小数2桁に丸めた値）が PHI_MAX を超えるファネルから、範囲の線と位置を外す。
+
+    少数の印（wide）は φ に関わらないので残す。すでに外してあるものと、PHI_MAX 以下のものは、そのまま返す。
+    結果のファイルにあるファネルにも同じ規則を当てられるように、ファネルの計算（funnel）から分けてある。
+    """
+    if f.get("hidden") or f["phi"] <= PHI_MAX:
+        return f
+    keep = {k: f[k] for k in ("center", "phi", "model", "denominator")}
+    return {**keep, "hidden": HIDDEN_OVERDISPERSION, "phi_max": PHI_MAX, "position": [None] * len(f["position"]), "wide": f["wide"]}
 
 
 def view_parts(df: pd.DataFrame, ms: list[dict], area_code: str, unit: str,

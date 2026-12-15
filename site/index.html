@@ -119,6 +119,7 @@ dialog input,dialog select{width:100%;padding:8px 10px;border:1px solid var(--li
 :root{--s1:light-dark(#257de0,#338ced);--grid:light-dark(#e7e7e7,#303030)}
 .res{margin-top:28px;border:2px solid var(--ink);padding:4px 18px 18px}
 .res>h3:first-child{border:0;margin-top:12px;padding-top:0;font-size:20px}
+.fun-off{border:1px solid var(--line);padding:10px 12px;margin:8px 0 0}
 .rtoc{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin:0 -18px;padding:4px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
 .rtoc-l{flex:none;font-size:13px;color:var(--mut);margin-right:6px;white-space:nowrap}
 .rtoc button{flex:none;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink);padding:0 9px;min-height:40px;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -674,7 +675,10 @@ function resultView() {
 }
 
 const POS = { 2: "上（99.8％）", 1: "上（95％）", 0: "範囲内", "-1": "下（95％）", "-2": "下（99.8％）" };
-const posText = (x) => (x?.pos === null || x?.pos === undefined ? "—" : POS[x.pos] + (x.wide ? "・少数" : ""));
+// 位置が空（ファネルを出さない値、または値のない地域）でも、「少数」の印は出す
+const posText = (x) => (x?.pos === null || x?.pos === undefined ? (x?.wide ? "少数" : "—") : POS[x.pos] + (x.wide ? "・少数" : ""));
+// ファネルを出さない理由（結果のファイルの compare.funnel.hidden。決めるのは chiiki_od.compare で、サイトは表示するだけ）
+const funnelHiddenText = (F, unitWord) => `この値は、${unitWord}ごとの違いが、偶然の増減で説明できる大きさを大きく超えています（過分散の係数 φ＝${fmt(F.phi, 2)}。${fmt(F.phi_max ?? 100, 0)}を超えるときは出しません）。範囲を広げても、線の内か外かに意味がなくなるので、ファネルプロットと「上・下」の位置は出していません。地域の違いは、棒グラフ・地図と、比べる相手との差・比で見てください。`;
 const signed = (x, d) => (x === null || x === undefined ? "—" : (x > 0 ? "+" : "") + fmt(x, d));
 // ツールチップに足す行（比べる相手並みの数・差・比、ファネルの位置）
 function cmpLines(v, code) {
@@ -1290,6 +1294,8 @@ async function exportFigure(kind, fmtx, btn) {
 // サイトは描くだけで、範囲や位置は計算しない（chiiki_od.compare）
 function funnelHtml(v) {
   const F = v.F; if (!F) return "";
+  if (F.hidden) return `<section class="fun" aria-labelledby="fun-h"><p class="ch" id="fun-h">分母の大きさと値（ファネルプロット）</p>
+  <p class="note fun-off">${esc(funnelHiddenText(F, v.unitWord))}</p></section>`;
   const den = RS.doc.columns.find((x) => x.name === F.denominator);
   const ln = (cls, t) => `<span class="k"><svg width="28" height="10" aria-hidden="true"><line class="fl ${cls}" x1="0" x2="28" y1="5" y2="5"/></svg>${esc(t)}</span>`;
   const pt = (cls, t) => `<span class="k"><svg width="12" height="12" aria-hidden="true"><circle class="fp ${cls}" cx="6" cy="6" r="4.5"/></svg>${esc(t)}</span>`;
@@ -1300,7 +1306,7 @@ function funnelHtml(v) {
   <p class="note">点は${esc(v.unitWord)}、横は${esc(den?.label || "分母")}（対数目盛）、縦は${esc(RS.doc.measure.label)}の値（${esc(v.o.unit || "")}）。実線は全国の計（${fmt(F.center, v.d)}）、破線と点線は、偶然の増減で起こりうる範囲（95％・99.8％）です。分母の小さい${esc(v.unitWord)}ほど範囲が広く、線の外にある${esc(v.unitWord)}は、偶然だけでは説明しにくい違いがあります。${F.phi > 1 ? `地域の違いがもともと大きいため、範囲を過分散の係数 φ＝${fmt(F.phi, 2)} で広げています。` : ""}${RS.pref ? `色の濃い点が${esc(v.region)}の${esc(v.unitWord)}です。` : ""}</p>${figTools("funnel")}</section>`;
 }
 function drawFunnel(v) {
-  const box = $("funnel"), F = v.F; if (!box || !F) return;
+  const box = $("funnel"), F = v.F; if (!box || !F || !F.curve) return;
   const { doc } = RS, d = v.d;
   const D = doc.columns.findIndex((x) => x.name === F.denominator);
   const pts = doc.rows.map((r, i) => ({ r, i, x: r[D], y: r[v.V], code: r[v.CODE] })).filter((p) => p.x > 0 && p.y !== null && p.y !== undefined);
@@ -1766,7 +1772,7 @@ function resultItem(q) {
     const T = doc.types;
     parts.push(`地域類型（${T.rule}。${T.basis}）ごとの値：` + Object.entries(T.labels).filter(([k]) => T.stats[k]).map(([k, label]) => { const st = T.stats[k]; return `${label} ${st.n}件、${v.pooled ? `計 ${fmt(st.pooled, d)}、` : ""}中央値 ${fmt(st.median, d)}`; }).join("。") + `。比べる相手：${CMPS[RS.cmp || ""]}。`);
   }
-  if (v.R) parts.push(`表の「並みの数」「差」「比」は、比べる相手（${CMPS[RS.cmp || ""]}）の計 × その地域の分母を「並みの数」とし、差 = 実際の${v.numUnit ? `数（${v.numUnit}）` : "数"} − 並みの数、比 = 実際の数 ÷ 並みの数（結果のファイルの値）。「ファネル（全国）」は、全国の計を中心に偶然の増減で起こりうる範囲（95％・99.8％${v.F?.phi > 1 ? `、過分散の係数 φ＝${fmt(v.F.phi, 2)} で広げた` : ""}）に対する位置。「少数」は全国並みの数が4に満たず、値が大きく動きやすい地域。`);
+  if (v.R) parts.push(`表の「並みの数」「差」「比」は、比べる相手（${CMPS[RS.cmp || ""]}）の計 × その地域の分母を「並みの数」とし、差 = 実際の${v.numUnit ? `数（${v.numUnit}）` : "数"} − 並みの数、比 = 実際の数 ÷ 並みの数（結果のファイルの値）。${v.F?.hidden ? `「ファネル（全国）」の位置は、この値では出していません（${v.unitWord}ごとの違いが偶然の増減で説明できる大きさを大きく超えるため。過分散の係数 φ＝${fmt(v.F.phi, 2)}）。` : `「ファネル（全国）」は、全国の計を中心に偶然の増減で起こりうる範囲（95％・99.8％${v.F?.phi > 1 ? `、過分散の係数 φ＝${fmt(v.F.phi, 2)} で広げた` : ""}）に対する位置。`}「少数」は全国並みの数が4に満たず、値が大きく動きやすい地域。`);
   parts.push(...mentionedRows(q, v));
   let list = v.items, note = "";
   if (list.length > 60) { note = `（${list.length}件のうち、${SORTS[RS.sort]}で先頭30件と末尾30件）`; list = [...list.slice(0, 30), ...list.slice(-30)]; }
@@ -1856,7 +1862,7 @@ async function viewProfile(params) {
   const printNote = `<p class="note print-only pf-print">地域医療構想 オープンデータ指標カタログ「${esc(PF.name)}」v${esc(PF.version)}（${esc(STATUS[PF.status] || PF.status)}、指標はすべて草案）。研究者が公開データを独自に集計・加工したもので、国・自治体・医療機関などの公式な統計ではない（誤りを含むことがある）。全国比＝地域の値 ÷ 全国の計（線の中央が1、両端が4倍と4分の1）。項目名の横の小さい数字は値のもとの実数（分子 ÷ 分母）。時点：人口 2026年1月1日（推計は社人研の2025・2040年）、病院・診療所・療養病床 2025年10月1日、病床 2025年7月1日、救急・手術・稼働率 2024年度、在宅療養支援の届出 2026年10・11月、介護 2026年6月末。急性期拠点機能の目安は確保すべき数ではない。急性期の病院までの時間は「いちばん近い病院までの時間」だけを、病院の側から1回の探索でまとめて求めたもの（自動車、昼間の平均の速さ）。これから作る指標（${PF.blocks.reduce((n, b) => n + (b.planned?.length || 0), 0)}件）は未収載。注意点はサイトの各指標のページに。${esc(CAT.pages_url || "")}　${esc(PF.generated_at)}</p>`;
   const foot = `<div class="np" id="pf-foot"><h3>読む前に</h3><ul class="c">${PF.caveats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
   <h3>値の作り方</h3><p>${esc(PF.how_values_are_made)}</p>
-  <p class="note">「全国比」は、地域の値 ÷ 全国の計です。横の線の中央が1（全国並み）で、右端が4倍、左端が4分の1です（対数の目盛）。「上（95％）」などは、指標のページのファネルプロットでの位置（分母の大きさを考えた範囲の外かどうか）、「少数」は全国並みの数が小さく偶然の増減が大きい地域です。人口あたりなどの値の下の小さい数字は、その値のもとになった実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）です。人口の少ない地域では、1施設の増減で値が大きく動くので、値の大小より先に実数を見てください。「少数」の地域には、全国並みなら何施設（床・事業所）にあたるかと、実際の数との差も出しています。項目名を押すと、その指標のページ（意図・分母の理由・注意点・地図）が開きます。</p>
+  <p class="note">「全国比」は、地域の値 ÷ 全国の計です。横の線の中央が1（全国並み）で、右端が4倍、左端が4分の1です（対数の目盛）。「上（95％）」などは、指標のページのファネルプロットでの位置（分母の大きさを考えた範囲の外かどうか）、「少数」は全国並みの数が小さく偶然の増減が大きい地域です。地域ごとの違いが偶然の増減で説明できる大きさを大きく超える値（病床数や、人口の割合など）では、ファネルプロットを出さないので、「上・下」の印も付きません。人口あたりなどの値の下の小さい数字は、その値のもとになった実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）です。人口の少ない地域では、1施設の増減で値が大きく動くので、値の大小より先に実数を見てください。「少数」の地域には、全国並みなら何施設（床・事業所）にあたるかと、実際の数との差も出しています。項目名を押すと、その指標のページ（意図・分母の理由・注意点・地図）が開きます。</p>
   <h3>使っている指標</h3><ul class="c">${PF.sources.map((s) => `<li><a href="#ind-${toHash(s.indicator)}">${esc(s.name)}</a> <span class="note">v${esc(s.card_version)}</span></li>`).join("")}</ul>
   <h3>再現とダウンロード</h3><p>定義は <a href="${gh(`profiles/${PF.profile}.yaml`)}">profiles/${esc(PF.profile)}.yaml</a>（どの指標のどの値を、どのブロックに並べるか）。<code>chiiki-od profile</code> が、指標の結果のファイルからこのページのファイルを作ります。</p>
   <p class="np">CSV（地域ごとに1行、項目ごとに1列。全国比は <code>__ratio</code> の列）：${unitList(PF.units).map((u) => `<a href="${esc(PF.views[u].csv)}" download class="pf-csv">${esc(UNIT[u])}</a>`).join("・")}　<button class="btn ghost" type="button" id="pf-print">印刷・PDF</button> <span class="fst" id="pf-st" role="status"></span></p>

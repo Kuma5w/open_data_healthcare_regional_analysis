@@ -470,6 +470,8 @@ def export(card_id: str, sample: bool = False, out_dir: Path | None = None) -> P
 def rederive(card_id: str, out_dir: Path | None = None) -> Path:
     """いまの結果のファイルの行から、要約・比べる相手・ファネルなどを作り直す（計算スクリプトは動かさない）。
 
+    推移のある結果（views[単位].series がある）は、ファネルを出すかどうかの規則を当て直すだけで、ほかは変えない。
+
     元データが手元にない指標で、計算の方法を変えずに results.py の要約だけを足し直すときに使う。
     行・注記・計算の条件・入力のハッシュ・生成日時は元の結果のまま。指標カードと計算スクリプトが結果と食い違っていれば作らない。
     """
@@ -483,7 +485,12 @@ def rederive(card_id: str, out_dir: Path | None = None) -> Path:
     for i, unit in enumerate(old["units"]):
         v = old["views"][unit]
         if v.get("series"):
-            raise ValueError(f"{card_id}: 推移のある結果は、行から作り直せません（chiiki-od results で作る）")
+            # 推移のある結果は、行だけからは要約と推移を作り直せない。ファネルを出すかどうかの規則（φ が大きすぎれば出さない）だけは、
+            # 結果にある φ から決まるので、いまのファネルに当て直す。ほかは元のまま
+            cmp = {col: {**part, "funnel": compare.hide_if_overdispersed(part["funnel"]) if part.get("funnel") else part.get("funnel")}
+                   for col, part in (v.get("compare") or {}).items()}
+            views[unit] = v | ({"compare": cmp} if "compare" in v else {})
+            continue
         names = [c["name"] for c in view_columns(card, unit)]
         data = {}
         for j, name in enumerate(names):

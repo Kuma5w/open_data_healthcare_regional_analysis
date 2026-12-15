@@ -471,6 +471,7 @@ def rederive(card_id: str, out_dir: Path | None = None) -> Path:
     """いまの結果のファイルの行から、要約・比べる相手・ファネルなどを作り直す（計算スクリプトは動かさない）。
 
     推移のある結果（views[単位].series がある）は、ファネルを出すかどうかの規則を当て直すだけで、ほかは変えない。
+    カードの版だけが結果と違うとき（説明や output.measures だけを変えたとき）は、作り直して結果の版をカードに合わせる。
 
     元データが手元にない指標で、計算の方法を変えずに results.py の要約だけを足し直すときに使う。
     行・注記・計算の条件・入力のハッシュ・生成日時は元の結果のまま。指標カードと計算スクリプトが結果と食い違っていれば作らない。
@@ -479,11 +480,17 @@ def rederive(card_id: str, out_dir: Path | None = None) -> Path:
     path = out_dir / f"{card_id}.json"
     old = json.loads(path.read_text(encoding="utf-8"))
     card = specs.load_card(card_id)
-    if problems := status(card, old):
+    # カードの版だけが違うとき（説明や、値の種類 output.measures だけを変えたとき）は、行から作り直してよい。
+    # 計算スクリプト・集計単位・列が結果と同じなら、行は同じ計算の結果なので。それ以外の食い違いは、計算し直す
+    problems = [p for p in status(card, old) if not p.startswith("chiiki-od results ")]
+    version_only = bool(problems) and all(p.startswith("指標カードは v") for p in problems)
+    if problems and not version_only:
         raise ValueError(f"{card_id}: 結果がカード・スクリプトと食い違っているので、行から作り直せません（{problems[0]}）")
     views = {}
     for i, unit in enumerate(old["units"]):
         v = old["views"][unit]
+        if v.get("series") and version_only:
+            raise ValueError(f"{card_id}: 推移のある結果は、カードを変えたあとに行から作り直せません（chiiki-od results で作る）")
         if v.get("series"):
             # 推移のある結果は、行だけからは要約と推移を作り直せない。ファネルを出すかどうかの規則（φ が大きすぎれば出さない）だけは、
             # 結果にある φ から決まるので、いまのファネルに当て直す。ほかは元のまま
@@ -508,6 +515,10 @@ def rederive(card_id: str, out_dir: Path | None = None) -> Path:
         if [r for r in views[unit]["rows"]] != v["rows"]:
             raise ValueError(f"{card_id}（{unit}）: 作り直した行が元の行と一致しません")
     doc = old | {"views": views}
+    if version_only:  # カードから来る項目を、いまのカードに合わせる（行・注記・入力・生成日時は元のまま）
+        out = card["output"]
+        doc |= {"name": card["name"], "card_version": card["version"],
+                "output": {k: v for k, v in out.items() if k not in ("columns", "unit_columns", "measures")} | {"units": old["units"]}}
     path.write_text(_dump(doc), encoding="utf-8")
     return path
 

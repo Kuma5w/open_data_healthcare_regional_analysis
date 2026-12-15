@@ -630,12 +630,16 @@ function viewIndicator(c, params) {
 const RES = {};   // 指標id → 結果のJSON（集計単位ごとの views を持つ）
 let RS = null;    // 表示中の結果 { c, full, doc, meta, unit, measure, pref, sort, hl }。doc は表示中の単位・値の種類の部分
 
-// 結果のファイルから、表示する集計単位（unit）と値の種類（kind：rate・count・value・adjusted・future・area）の部分を取り出す。
+// 値の種類の目印（URL の m=、選択欄の値）。その種類（kind：rate・count・value・adjusted・future・area）で最初の値は kind のまま
+// （いままでの URL がそのまま使える）、同じ種類の2つ目からは列名。列名はどの値でも目印として読める
+const mkey = (ms, m) => (ms.find((x) => x.kind === m.kind) === m ? m.kind : m.column);
+const mfind = (ms, key) => ms.find((x) => mkey(ms, x) === key) || ms.find((x) => x.column === key);
+// 結果のファイルから、表示する集計単位（unit）と値の種類（目印は mkey）の部分を取り出す。
 // 返す形は、表・地図・グラフが読む形（columns・rows・summary・national・by_pref・output・types）。値は Python が作ったもの
-function viewOf(full, unit, kind) {
+function viewOf(full, unit, key) {
   const u = full.views?.[unit] ? unit : full.units[0];
   const v = full.views[u];
-  const m = v.measures.find((x) => x.kind === kind) || v.measures[0];
+  const m = mfind(v.measures, key) || v.measures[0];
   const st = v.stats[m.column];
   // 比の値の種類は、分子・分母を値の種類から取る（rate で書いていない古い結果は output のもの）
   const parts = m.numerator ? m : m.kind === "rate" ? full.output : {};
@@ -681,8 +685,8 @@ async function loadResult(c, params) {
   if (!pref && hl.length && doc.by_pref[hl[0].slice(0, 2)]) pref = hl[0].slice(0, 2);
   hl = hl.filter((h) => h.slice(0, 2) === pref);
   const cmp = cmpOk(doc, params.get("cmp")) ? params.get("cmp") : "";
-  const kinds = new Set(doc.measures.map((m) => m.kind)), axis = (k) => (kinds.has(params.get(k)) ? params.get(k) : "");
-  RS = { c, full, doc, meta, unit: doc.unit, measure: doc.measure.kind, pref, sort: SORTS[sort] ? sort : "desc", hl, cmp, sx: axis("sx"), sy: axis("sy"), fig: params.get("f") || RS?.fig || "" };
+  const axis = (k) => { const m = mfind(doc.measures, params.get(k)); return m ? mkey(doc.measures, m) : ""; };
+  RS = { c, full, doc, meta, unit: doc.unit, measure: mkey(doc.measures, doc.measure), pref, sort: SORTS[sort] ? sort : "desc", hl, cmp, sx: axis("sx"), sy: axis("sy"), fig: params.get("f") || RS?.fig || "" };
   drawResult();
   renderSug();
 }
@@ -1026,7 +1030,7 @@ const scatterMs = (doc) => doc.measures.filter((m) => doc.compare?.[m.column]?.r
 function scatterPair(doc) {
   if (RS.unit === "facility") return null;
   const ms = scatterMs(doc); if (ms.length < 2) return null;
-  const by = (k) => ms.find((m) => m.kind === k);
+  const by = (k) => mfind(ms, k);
   const x = by(RS.sx) || by("rate") || ms[0];
   let y = by(RS.sy);
   if (!y || y === x) y = (by("area") !== x && by("area")) || ms.find((m) => m !== x);
@@ -1038,7 +1042,7 @@ function scatterHtml(v) {
   const { doc } = RS, p = scatterPair(doc);
   if (!p) return "";
   const [mx, my] = p, ms = scatterMs(doc);
-  const opt = (sel) => ms.map((m) => `<option value="${m.kind}" ${m === sel ? "selected" : ""}>${esc(m.label)}</option>`).join("");
+  const opt = (sel) => ms.map((m) => `<option value="${esc(mkey(ms, m))}" ${m === sel ? "selected" : ""}>${esc(m.label)}</option>`).join("");
   const x0 = doc.stats[mx.column].national.pooled, y0 = doc.stats[my.column].national.pooled;
   const xi = doc.columns.findIndex((c) => c.name === mx.column), yi = doc.columns.findIndex((c) => c.name === my.column);
   const zero = doc.rows.some((r) => (r[xi] !== null && r[xi] <= 0) || (r[yi] !== null && r[yi] <= 0));
@@ -1421,7 +1425,7 @@ function drawResult() {
   const same = c.numerator.dataset === c.denominator.dataset;
   const nRows = pref ? v.items.length : doc.rows.length;
   const unitOpts = unitList(RS.full.units).map((u) => `<option value="${u}" ${u === RS.unit ? "selected" : ""}>${esc(UNIT[u] || u)}（${RS.full.views[u].rows.length.toLocaleString("ja-JP")}）</option>`).join("");
-  const measOpts = doc.measures.map((m) => `<option value="${m.kind}" ${m.kind === RS.measure ? "selected" : ""}>${esc(m.label)}：${esc(m.column_label)}</option>`).join("");
+  const measOpts = doc.measures.map((m) => `<option value="${esc(mkey(doc.measures, m))}" ${m === doc.measure ? "selected" : ""}>${esc(m.label)}：${esc(m.column_label)}</option>`).join("");
   const cmpList = Object.entries(CMPS).filter(([k]) => !k || cmpOk(doc, k));
   const cmpOpts = cmpList.map(([k, t]) => `<option value="${k}" ${k === (RS.cmp || "") ? "selected" : ""}>${esc(t)}</option>`).join("");
   el.innerHTML = `<h3 id="res-h">結果を見る</h3>
@@ -1689,13 +1693,13 @@ function viewQuery(s, units, kinds) {
 function scrollToResult() { ((RS?.fig === "bars" && document.querySelector("#bars .br.hl")) || $("res"))?.scrollIntoView({ block: RS?.fig === "bars" ? "center" : "start" }); }
 // opts.chat：チャットから切り替えたとき。入力欄にフォーカスを残し、強調した地域まで送る
 // opts.keep：地図の上で強調を切り替えたとき。画面の位置とフォーカスを動かさない
-const rsQuery = () => viewQuery(RS, RS.full.units, RS.full.views[RS.unit].measures.map((m) => m.kind));
+const rsQuery = () => { const ms = RS.full.views[RS.unit].measures; return viewQuery(RS, RS.full.units, ms.map((m) => mkey(ms, m))); };
 function setResultState(next, opts = {}) {
   next = Object.fromEntries(Object.entries(next).filter(([, x]) => x !== undefined && x !== null));
   Object.assign(RS, next);
   if (next.unit !== undefined || next.measure !== undefined) {
     RS.doc = viewOf(RS.full, RS.unit, RS.measure);
-    RS.unit = RS.doc.unit; RS.measure = RS.doc.measure.kind;
+    RS.unit = RS.doc.unit; RS.measure = mkey(RS.doc.measures, RS.doc.measure);
     // 単位が変わると地域コードも変わるので、強調はやめる。その単位に都道府県の行がなければ全国に戻す
     if (next.unit !== undefined && next.hl === undefined) RS.hl = [];
     if (RS.pref && !RS.doc.by_pref[RS.pref]) RS.pref = "";
@@ -1850,7 +1854,6 @@ let PF = null;
 let pfNotesOff = matchMedia("(max-width:600px)").matches;
 try { const saved = localStorage.getItem("chiiki-od:profile-notes-off"); if (saved !== null) pfNotesOff = saved === "1"; } catch { /* 保存できない環境 */ }
 const pfHash = (o) => { const q = new URLSearchParams(); for (const [k, x] of Object.entries(o)) if (x) q.set(k, x); const t = q.toString(); return `#profile${t ? "?" + t : ""}`; };
-const KIND_M = { rate: "rate", count: "count", value: "value", adjusted: "adjusted", future: "future", area: "area" };
 function ratioBar(r) {
   if (r === null || r === undefined) return "";
   const x = r > 0 ? Math.log2(r) : -9, c = Math.max(-2, Math.min(2, x));
@@ -1878,7 +1881,7 @@ function pfBlock(b, v, i, pref, unit) {
     const pt = v.parts?.[m.key];
     const cnt = pt && pt.numerator[i] !== null ? `${fmt(pt.numerator[i], 0)}${esc(m.numerator_unit || "")}${m.parts === "numerator" ? "" : ` ÷ ${fmt(pt.denominator[i], m.denominator_digits ?? 0)}${esc(m.denominator_unit || "")}`}` : "";
     const ex = pos?.wide && pt?.expected?.[i] !== null && pt?.expected?.[i] !== undefined ? `<span class="iu pp">全国並みなら ${fmt(pt.expected[i], 1)}${esc(m.numerator_unit || "")}（差 ${pt.diff[i] > 0 ? "+" : ""}${fmt(pt.diff[i], 1)}）</span>` : "";
-    const link = m.kind === "measure" ? `#ind-${toHash(m.indicator)}?${new URLSearchParams({ u: unit, ...(m.measure_kind && m.measure_kind !== "rate" ? { m: KIND_M[m.measure_kind] } : {}), ...(isPref ? {} : { pref }), hl: code }).toString()}` : "";
+    const link = m.kind === "measure" ? `#ind-${toHash(m.indicator)}?${new URLSearchParams({ u: unit, ...(m.measure ? { m: m.measure } : {}), ...(isPref ? {} : { pref }), hl: code }).toString()}` : "";
     const note = bi.note || m.note || (m.kind === "group" ? m.rule : "");
     const cols = isPref ? 4 : 5;
     return `<tr class="${[bi.print === false ? "np" : "", note ? "hn" : ""].filter(Boolean).join(" ")}"><td><span class="il">${link ? `<a href="${esc(link)}">${esc(bi.label || m.label)}</a>` : esc(bi.label || m.label)}</span>${m.unit ? `<span class="iu${cnt ? " un" : ""}">${esc(m.unit)}</span>` : ""}${cnt ? `<span class="iu pp pl">${cnt}</span>` : ""}</td>
@@ -2258,7 +2261,7 @@ async function resolveFor(p, id) {
       if (r2.areas.length) { unit = u; r = r2; break; }
     }
   }
-  const kind = p.measure && full.views[unit].measures.some((m) => m.kind === p.measure) ? p.measure : same ? RS.measure : null;
+  const kind = p.measure && mfind(full.views[unit].measures, p.measure) ? p.measure : same ? RS.measure : null;
   return { p, target: id, doc: viewOf(full, unit, kind), full, c, unit, r };
 }
 async function readView(q) {
@@ -2318,7 +2321,7 @@ async function runView(q, view, el, entry) {
     return choose(el, "一度に表示できる都道府県は1つです。どれを出しますか？", r.prefs.map((k) => ({ label: CAT.prefectures[k], run: () => finishView(el, entry, { indicator: id, unit: view.unit, measure: view.doc.measure.kind, cmp: RS?.c.id === id && cmpOk(view.doc, RS.cmp) ? RS.cmp : "", pref: k, sort: p.sort, hl: [] }, "rule") })));
   }
   const same = RS?.c.id === id;
-  const unit = view.unit, measure = view.doc.measure.kind;
+  const unit = view.unit, measure = mkey(view.doc.measures, view.doc.measure);
   const wantCmp = p.cmp === "all" ? "" : p.cmp;
   const cmp = wantCmp != null && cmpOk(view.doc, wantCmp) || wantCmp === "" ? wantCmp : same && cmpOk(view.doc, RS.cmp) ? RS.cmp : "";
   const changes = !same || unit !== RS.unit || measure !== RS.measure || cmp !== (RS.cmp || "");
@@ -2383,8 +2386,8 @@ ${inds.map((c) => `- ${c.id}：${c.name}［${unitsOf(c).join(", ")}］`).join("\
   const full = await docOf(id);
   if (!full?.views) return fail("結果を読み込めませんでした。");
   const unit = full.views[j.unit] ? j.unit : same ? RS.unit : full.units[0];
-  const measure = full.views[unit].measures.some((m) => m.kind === j.measure) ? j.measure : same ? RS.measure : null;
-  const shownDoc = viewOf(full, unit, measure), kind = shownDoc.measure.kind;
+  const measure = mfind(full.views[unit].measures, j.measure) ? j.measure : same ? RS.measure : null;
+  const shownDoc = viewOf(full, unit, measure), kind = mkey(shownDoc.measures, shownDoc.measure);
   const wantCmp = j.cmp === "all" ? "" : j.cmp;
   const cmp = wantCmp === "" || (wantCmp && cmpOk(shownDoc, wantCmp)) ? wantCmp : same && cmpOk(shownDoc, RS.cmp) ? RS.cmp : "";
   if (same && pref === RS.pref && sort === RS.sort && unit === RS.unit && kind === RS.measure && cmp === (RS.cmp || "")) return fail("いまの表示から変えるところが見つかりませんでした。");
@@ -2394,7 +2397,7 @@ ${inds.map((c) => `- ${c.id}：${c.name}［${unitsOf(c).join(", ")}］`).join("\
 async function applyView(v) {
   if (RS && RS.c.id === v.indicator && $("res")) return setResultState({ unit: v.unit, measure: v.measure, cmp: v.cmp ?? "", pref: v.pref, sort: v.sort, hl: v.hl }, { chat: true });
   const full = RES[v.indicator];
-  const units = full?.units, kinds = full?.views?.[v.unit]?.measures.map((m) => m.kind);
+  const units = full?.units, kinds = full?.views?.[v.unit]?.measures.map((m, _i, ms) => mkey(ms, m));
   history.pushState(null, "", `#ind-${toHash(v.indicator)}${viewQuery(v, units, kinds)}`);
   await route();
   scrollToResult();

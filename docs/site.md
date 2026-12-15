@@ -57,6 +57,8 @@ data/processed/*.parquet ── chiiki-od results ──→ site/results/<指標
 - 印刷・PDF（チャットや操作部品を除いた1枚。計算の記録と出典を含む）。A4で、余白（上下18mm・左20mm・右16mm）は本文の内側に持たせているので、印刷画面の「余白」が「既定」でも「なし」でも同じ余白になる
 - 再現の手順（取得・変換・計算のコマンド、元データのSHA-256、公開CSVを pandas・R で読むコード）
 
+値の種類の目印（`m=`）は、その種類（`kind`）で最初の値なら `rate`・`count`・`adjusted` など、同じ種類の2つ目からは列名です（列名は、どの値でも目印として読めます。地域プロファイルからのリンクは列名で渡します）。
+
 選んだ単位・値の種類・比べる相手・地域・並べ方はURLに残ります（例：`#ind-homecare-offices-per-65plus?u=secondary_medical_area&m=adjusted&cmp=type&pref=43&sort=asc&hl=4301`。`u` は単位、`m` は値の種類（`rate`・`count`・`adjusted`・`future`・`area`）、`cmp` は比べる相手（`pref`・`type`）、`hl` は強調する地域のコード、`sx`・`sy` は散布図の横軸・縦軸の値の種類。初期表示と同じものは書かない）。そのURLを共有すれば、同じ表示を開けます。
 
 構想区域版などをまとめた指標の古いリンク（例：`#ind-hospitals-per-100k-koso`）は、まとめた指標のその単位（`#ind-hospitals-per-100k?u=koso_kuiki`）に読み替えます（指標カードの `formerly`）。

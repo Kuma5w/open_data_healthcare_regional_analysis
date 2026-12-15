@@ -219,7 +219,8 @@ def test_rederive_accepts_a_card_that_only_adds_measures(tmp_path, monkeypatch):
     assert kinds.count("rate") == 2 and v["measures"][-1]["column"] == "designated_physicians_ft_per_100k"
     # 足した値の全国計は、行の分子・分母の合計から
     cols = [c["name"] for c in v["columns"]]
-    n = sum(r[cols.index("designated_physicians_ft")] for r in v["rows"]); d = sum(r[cols.index("population")] for r in v["rows"])
+    n = sum(r[cols.index("designated_physicians_ft")] for r in v["rows"])
+    d = sum(r[cols.index("population")] for r in v["rows"])
     assert v["stats"]["designated_physicians_ft_per_100k"]["national"]["pooled"] == pytest.approx(n / d * 100000, abs=0.01)
     # もとからある値の要約は変わらない
     first = v["measures"][0]["column"]

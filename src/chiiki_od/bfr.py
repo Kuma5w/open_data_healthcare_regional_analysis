@@ -375,8 +375,8 @@ def _ward_areas(w: pd.DataFrame, unit: str) -> tuple[pd.DataFrame, object, list[
     """病棟に集計単位の地域コード（列 area_code）を付ける。地域名を引く関数と注記も返す（医療機関の単位は除く）。
 
     municipality            医療機関の所在地の市区町村（政令市は市にまとめる）
-    secondary_medical_area  病棟票の二次医療圏コード（医療機関が報告したもの）
-    koso_kuiki              病棟票の構想区域コード（医療機関が報告したもの）
+    secondary_medical_area  病棟票の二次医療圏コード（医療機関が報告したもの。所在地の二次医療圏と違う病棟は、所在地のほう）
+    koso_kuiki              病棟票の構想区域コード（医療機関が報告したもの。所在地の構想区域と違う病棟は、所在地のほう）
     prefecture              都道府県
     """
     from . import areas, codes
@@ -394,13 +394,11 @@ def _ward_areas(w: pd.DataFrame, unit: str) -> tuple[pd.DataFrame, object, list[
         names = {**w.drop_duplicates("area_code").set_index("area_code")["municipality_name"].to_dict(), **areas.current_names()}
         name_of = lambda c: cities.get(c) or names.get(c)  # noqa: E731
     elif unit == "secondary_medical_area":
-        notes += _reported_area_note(w, "secondary_area_code", unit)
-        w = w.assign(area_code=w["secondary_area_code"])
-        name_of = w.drop_duplicates("area_code").set_index("area_code")["secondary_area_name"].to_dict().get
+        w, name_of, more = _reported_or_located(w, "secondary_area_code", "secondary_area_name", unit)
+        notes += more
     elif unit == "koso_kuiki":
-        notes += _reported_area_note(w, "koso_kuiki_code", unit)
-        w = w.assign(area_code=w["koso_kuiki_code"])
-        name_of = w.drop_duplicates("area_code").set_index("area_code")["koso_kuiki_name"].to_dict().get
+        w, name_of, more = _reported_or_located(w, "koso_kuiki_code", "koso_kuiki_name", unit)
+        notes += more
     elif unit == "prefecture":
         w = w.assign(area_code=w["pref_code"])
         name_of = codes.PREFECTURES.get
@@ -450,18 +448,29 @@ def beds_by_function(
     return t.sort_values("area_code").reset_index(drop=True), notes
 
 
-def _reported_area_note(w: pd.DataFrame, col: str, unit: str) -> list[str]:
-    """報告された区域と、所在地から引いた区域が違う病棟があれば、その数を注記にする（集計は報告された区域のまま）。"""
+def _reported_or_located(w: pd.DataFrame, col: str, name_col: str, unit: str) -> tuple[pd.DataFrame, object, list[str]]:
+    """病棟に構想区域・二次医療圏のコード（列 area_code）を付ける。
+
+    医療機関が報告した区域を使う。ただし、所在地の市区町村から対応表で引いた区域と違う病棟は、所在地の区域で数える
+    （報告のコードの誤りとみられるため。救急・手術の指標は所在地で集計するので、指標のあいだで地域がそろう）。
+    令和7年度は食い違いが0件。令和3年度に、1病院の6病棟が隣の構想区域で報告されていた。
+    地域名は、報告と所在地が合っている病棟の名前（なければ対応表の名前）。
+    """
     from chiiki_od import areas
 
+    reported = w[col].astype("string")
     if "municipality_code" not in w.columns:
-        return []
-    n = areas.reported_area_mismatch(w["municipality_code"], w[col], unit)
-    if not n:
-        return []
-    label = {"koso_kuiki": "構想区域", "secondary_medical_area": "二次医療圏"}[unit]
-    return [f"医療機関が報告した{label}が、所在地の市区町村から引いた{label}と違う病棟 {n} 件"
-            "（報告された区域で集計した。救急・手術の指標は所在地で集計するので、その地域の値は指標のあいだで合わない）"]
+        return w.assign(area_code=reported), w.drop_duplicates(col).set_index(col)[name_col].to_dict().get, []
+    bad = areas.mismatched(w["municipality_code"], reported, unit)
+    code = reported.where(~bad, areas.located_area(w["municipality_code"], unit))
+    names = {**areas.area_names(unit), **w[~bad].drop_duplicates(col).set_index(col)[name_col].to_dict()}
+    notes = []
+    if (n := int(bad.sum())):
+        label = {"koso_kuiki": "構想区域", "secondary_medical_area": "二次医療圏"}[unit]
+        hospitals = w.loc[bad, "od_facility_code"].nunique() if "od_facility_code" in w.columns else None
+        notes.append(f"医療機関が報告した{label}が、所在地の市区町村から引いた{label}と違う病棟 {n} 件"
+                     + (f"（{hospitals} 医療機関）" if hospitals else "") + f"は、所在地の{label}で集計した")
+    return w.assign(area_code=code), names.get, notes
 
 
 # 病床稼働率：在棟患者延べ数（w111、令和6年4月1日〜令和7年3月31日の1年間）÷（許可病床数 × 日数）

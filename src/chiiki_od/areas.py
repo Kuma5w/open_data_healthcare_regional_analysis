@@ -221,11 +221,20 @@ def reported_area_mismatch(code5: pd.Series, reported: pd.Series, unit: str) -> 
     2つが食い違う医療機関があると指標のあいだで地域の値が合わなくなるので、計算のたびに数えて注記に出す
     （令和7年度は病院 6,877・病棟 27,500 のどれも一致）。どちらかが欠損の行は数えない。
     """
+    return int(mismatched(code5, reported, unit).sum())
+
+
+def located_area(code5: pd.Series, unit: str) -> pd.Series:
+    """所在地の市区町村コードから、対応表（reference/koso_kuiki.csv）で引いた構想区域・二次医療圏のコード（引けなければ欠損）。"""
     code, _ = _REF_COLS[unit]
     ref = koso_reference().drop_duplicates("municipality_code5").set_index("municipality_code5")[code]
-    located = to_current(code5.map(safe_code5))[0].map(ref)
-    rep = reported.astype("string")
-    return int((rep.notna() & located.notna() & (rep != located.astype("string"))).sum())
+    return to_current(code5.map(safe_code5))[0].map(ref).astype("string")
+
+
+def mismatched(code5: pd.Series, reported: pd.Series, unit: str) -> pd.Series:
+    """報告された区域のコードが、所在地から引いた区域と違う行（どちらかが欠損の行は False）。"""
+    located, rep = located_area(code5, unit), reported.astype("string")
+    return (rep.notna() & located.notna() & (rep != located)).fillna(False).astype(bool)
 
 
 def area_names(unit: str, ref: pd.DataFrame | None = None) -> dict[str, str]:

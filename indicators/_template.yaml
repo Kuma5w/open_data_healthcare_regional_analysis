@@ -48,6 +48,15 @@ authors:
     affiliation: 所属
     orcid: 0000-0000-0000-0000
 
+# 作成者以外が確認したら、status を reviewed にして、ここに記録を足す（CONTRIBUTING.md の「草案からレビュー済みへ」）
+# reviews:
+#   - by: 確認した人の氏名
+#     affiliation: 所属
+#     date: 2027-01-15
+#     version: 0.1.0        # 確認したときのカードの版
+#     checked: 熊本県の構想区域3つで、公表値から分子・分母・値を手計算して一致。全国計は公表値と一致
+#     record: https://github.com/…/issues/1
+
 script: indicators/example_indicator.py
 
 output:                            # サイトの「結果を見る」で使う。計算結果の全列を columns に書く

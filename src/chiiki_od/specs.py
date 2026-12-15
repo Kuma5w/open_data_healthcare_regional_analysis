@@ -150,6 +150,26 @@ def _theme_errors(themes: list[dict], cards: dict[str, dict]) -> list[str]:
     return errs
 
 
+def _review_errors(card: dict) -> list[str]:
+    """status: reviewed の条件（CONTRIBUTING.md の「草案からレビュー済みへ」）。
+
+    作成者以外による確認の記録（reviews）が1件以上あり、そのうち1件は、いまの版と計算が同じ版（マイナー番号まで同じ）のもの。
+    計算が変わる変更（マイナー番号を上げる変更）をしたら、status を draft に戻すか、確認し直して記録を足す。
+    """
+    if card.get("status") != "reviewed":
+        return []
+    reviews = card.get("reviews") or []
+    if not reviews:
+        return ["status が reviewed ですが、確認の記録（reviews）がありません"]
+    authors = {a.get("name") for a in card.get("authors") or []}
+    errs = [f"reviews の {r.get('by')} は作成者です（確認は作成者以外が行う）" for r in reviews if r.get("by") in authors]
+    minor = lambda v: str(v).split(".")[:2]  # noqa: E731
+    if not any(minor(r.get("version")) == minor(card.get("version")) and r.get("by") not in authors for r in reviews):
+        errs.append(f"status が reviewed ですが、いまの版（{card.get('version')}）と計算が同じ版の確認の記録がありません"
+                    "（計算を変えたら draft に戻すか、確認し直して reviews に足す）")
+    return errs
+
+
 def on_site(card: dict) -> bool:
     """サイトに出す指標か。カードに hidden_from_site があれば、カタログ・結果・質問窓口から外す。"""
     return not card.get("hidden_from_site")
@@ -266,4 +286,5 @@ def check_all() -> CheckResult:
                 res.warnings.append(f"{where}: 代替指標 {alt.get('id')!r} はまだカードがありません（作成候補）")
         if c.get("status") == "draft":
             res.warnings.append(f"{where}: status が draft です（レビュー前）")
+        res.errors += [f"{where}: {e}" for e in _review_errors(c)]
     return res

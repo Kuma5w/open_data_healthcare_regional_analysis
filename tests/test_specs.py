@@ -161,3 +161,15 @@ def test_readme_indicator_table_uses_site_themes():
     assert seen == sorted(seen, key=order.index)
     listed = {i for ln in rows for i in re.findall(r"indicators/([a-z0-9_]+)\.yaml", ln)}
     assert listed == set(title)
+
+
+def test_reviewed_status_needs_a_review_by_someone_else():
+    base = {"status": "reviewed", "version": "0.2.1", "authors": [{"name": "作成者"}]}
+    ok = {"by": "確認者", "date": "2027-01-15", "version": "0.2.0", "checked": "熊本県で検算"}
+    assert specs._review_errors({**base, "status": "draft"}) == []
+    assert specs._review_errors({**base, "reviews": [ok]}) == []  # パッチ番号が違うだけなら、計算は同じ
+    assert "確認の記録（reviews）がありません" in specs._review_errors(base)[0]
+    old = specs._review_errors({**base, "reviews": [{**ok, "version": "0.1.0"}]})
+    assert len(old) == 1 and "計算が同じ版の確認の記録がありません" in old[0]
+    own = specs._review_errors({**base, "reviews": [{**ok, "by": "作成者"}]})
+    assert any("作成者です" in e for e in own) and any("確認の記録がありません" in e for e in own)

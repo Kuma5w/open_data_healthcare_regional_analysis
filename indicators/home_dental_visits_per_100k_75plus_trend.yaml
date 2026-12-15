@@ -1,5 +1,5 @@
 id: home_dental_visits_per_100k_75plus_trend
-version: 0.1.0
+version: 0.2.0
 status: draft
 name: 歯科訪問診療の件数の推移（75歳以上人口10万人あたり、2014・2017・2020・2023年の各9月の1か月、歯科診療所）
 short_description: 歯科訪問診療の件数（9月の1か月）を、医療施設調査の年の4時点（2014・2017・2020・2023年）で、75歳以上人口10万人あたりと実数で比べ、構想区域・二次医療圏・市区町村・都道府県ごとの推移を見る
@@ -84,7 +84,17 @@ output:
   unit: 件／75歳以上人口10万人（1か月）
   measures:
     - {column: dental_visits_per_100k_75plus, kind: rate}
-    - {column: dental_visits, kind: count, label: 実数}
+    - column: dental_visits
+      kind: count
+      formula: "歯科訪問診療の実施件数（歯科診療所、居宅＋施設、各年9月の1か月、実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "人口でそろえず、地域の歯科診療所が行った歯科訪問診療の件数そのものを見る。"
+      interpretation: "値が大きいほど、地域の歯科診療所が多くの歯科訪問診療を行っている。人口の大きい地域ほど大きく出るので、地域どうしは75歳以上人口あたりで比べる。"
+    - {column: dental_visits_home, kind: count, label: "居宅の件数", group: "内訳：居宅・施設", formula: "歯科訪問診療の件数のうち、居宅で行ったもの（各年9月の1か月、実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の件数そのものです。歯科訪問診療を、どこが（どこで）どれくらい行っているかの内訳を見ます。", interpretation: "値が大きいほど、その地域の歯科診療所が行った歯科訪問診療のうち、この内訳にあたる件数が多い。歯科診療所の所在地で数えた件数で、患者の住所ではない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: dental_visits_facility, kind: count, label: "施設の件数", group: "内訳：居宅・施設", formula: "歯科訪問診療の件数のうち、施設で行ったもの（各年9月の1か月、実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の件数そのものです。歯科訪問診療を、どこが（どこで）どれくらい行っているかの内訳を見ます。", interpretation: "値が大きいほど、その地域の歯科診療所が行った歯科訪問診療のうち、この内訳にあたる件数が多い。歯科診療所の所在地で数えた件数で、患者の住所ではない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: home_share_pct, kind: rate, label: "居宅の割合", group: "内訳：居宅・施設", numerator: dental_visits_home, denominator: dental_visits, scale: 100, formula: "居宅で行った歯科訪問診療の件数 ÷ 歯科訪問診療の件数（居宅＋施設）× 100", funnel: false, denominator_description: "歯科訪問診療の実施件数（居宅 ＋ 施設。各年9月の1か月）", denominator_datasets: [homecare_area_data_r6], denominator_as_of: "各年9月の1か月", why_this_denominator: "内訳の件数は、全体の件数が多い地域ほど多くなります。全体の件数で割ると、歯科訪問診療のうちどれくらいを居宅で行っているかを、規模の違う地域どうしで比べられます。", interpretation: "値が大きいほど、その地域の歯科診療所が行った歯科訪問診療のうち、居宅で行ったものの割合が大きい。人口に対する多さではなく、内訳の構成を表す。件数の少ない地域では、値が大きく動く。"}
+    - {column: dental_providers_home, kind: count, label: "居宅に行った歯科診療所", group: "実施した歯科診療所の数", formula: "各年9月の1か月に、居宅に歯科訪問診療を行った歯科診療所の数（実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の数そのものです。歯科訪問診療を行っている歯科診療所が地域にいくつあるか（担い手の数）を見ます。", interpretation: "値が大きいほど、各年9月の1か月に歯科訪問診療を行った歯科診療所が、その地域に多い。歯科診療所の所在地で数える。行った数であり、件数の多さは表さない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: dental_providers_facility, kind: count, label: "施設に行った歯科診療所", group: "実施した歯科診療所の数", formula: "各年9月の1か月に、施設に歯科訪問診療を行った歯科診療所の数（実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の数そのものです。歯科訪問診療を行っている歯科診療所が地域にいくつあるか（担い手の数）を見ます。", interpretation: "値が大きいほど、各年9月の1か月に歯科訪問診療を行った歯科診療所が、その地域に多い。歯科診療所の所在地で数える。行った数であり、件数の多さは表さない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -92,6 +102,9 @@ output:
     - {name: dental_visits, label: 歯科訪問診療の件数（9月の1か月）, unit: 件}
     - {name: dental_visits_home, label: うち居宅, unit: 件}
     - {name: dental_visits_facility, label: うち施設, unit: 件}
+    - {name: home_share_pct, label: 居宅の割合, unit: ％}
+    - {name: dental_providers_home, label: 居宅に歯科訪問診療をした歯科診療所の数, unit: 施設}
+    - {name: dental_providers_facility, label: 施設に歯科訪問診療をした歯科診療所の数, unit: 施設}
     - {name: pop_75plus, label: 75歳以上人口（翌年1月1日）, unit: 人}
     - {name: dental_visits_per_100k_75plus, label: 75歳以上人口10万人あたり歯科訪問診療の件数（1か月）, unit: 件／10万人}
 
@@ -103,4 +116,4 @@ references:
   - title: 地域医療構想策定ガイドライン（2026）Ⅱ-６（１）② 在宅医療の協議の進め方
 
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-15"

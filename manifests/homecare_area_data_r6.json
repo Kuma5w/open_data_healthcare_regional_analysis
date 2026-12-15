@@ -3,11 +3,11 @@
   "files": {
     "main": {
       "url": "https://www.mhlw.go.jp/content/10800000/001681907.xlsx",
-      "as_of": "令和6年のシート（2024年1月〜12月の時点）・令和5年のシート（2023年）",
+      "as_of": "令和6年のシート（2024年1月〜12月の時点）・令和5年・令和2年・平成29年・平成26年のシート（各年。訪問診療などの件数は各年9月の1か月）",
       "raw_path": "data/raw/homecare_area_data_r6/main.xlsx",
       "bytes": 5580674,
       "sha256": "eb503bf1722aab5e49ff3c8da92bda5992445783479fa6015f36c1ce5c09354b",
-      "fetched_at": "2026-12-11T08:01:40+00:00",
+      "fetched_at": "2026-12-15T05:16:34+00:00",
       "obtained": "local_copy"
     }
   },
@@ -96,7 +96,7 @@
       "i72",
       "i73"
     ],
-    "converted_at": "2026-12-11T08:30:14+00:00",
+    "converted_at": "2026-12-15T05:16:36+00:00",
     "converter_version": "0.1.0",
     "extras": {
       "codebook": "codebooks/homecare_area_data_r6.csv"

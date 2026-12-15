@@ -20,6 +20,11 @@ SPEC = {
     "house_calls": ["i26", "i32"],
     "house_calls_hospital": ["i26"],
     "house_calls_clinic": ["i32"],
+    "house_calls_support": ["i28", "i34"],
+    "house_calls_other": ["i30", "i36"],
+    "providers": ["i25", "i31"],
+    "providers_hospital": ["i25"],
+    "providers_clinic": ["i31"],
 }
 
 
@@ -29,4 +34,6 @@ def load_inputs(sample: bool = False) -> dict[str, pd.DataFrame]:
 
 def compute(data: pd.DataFrame, unit: str = "koso_kuiki", ward_level: bool = False,
             **pops: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
-    return homecare.build_trend(data, SPEC, VALUE, unit, ward_level, **pops)
+    res, notes = homecare.build_trend(data, SPEC, VALUE, unit, ward_level, **pops)
+    res["support_share_pct"] = homecare.share(res, "house_calls_support", "house_calls")
+    return res, notes

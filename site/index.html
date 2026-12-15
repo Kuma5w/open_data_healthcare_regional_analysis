@@ -650,7 +650,9 @@ function viewOf(full, unit, key) {
   const cmpData = v.compare?.[m.column] || null;
   const ci = v.columns.findIndex((x) => x.name === full.output.area_code);
   const rowIx = new Map(v.rows.map((r, i) => [r[ci], i]));
-  return { ...full, ...v, unit: u, measure: m, output: o, summary: st.summary, national: st.national, by_pref: st.by_pref, types, cmpData, rowIx };
+  // 推移：選んだ値の種類のもの（output.value の値は series、ほかの値は measure_series。なければ推移の図は出さない）
+  const series = m.column === full.output.value ? v.series || null : v.measure_series?.[m.column] || null;
+  return { ...full, ...v, unit: u, measure: m, output: o, series, summary: st.summary, national: st.national, by_pref: st.by_pref, types, cmpData, rowIx };
 }
 // 比べる相手（色の区切りと「計」の比べ先）：全国・都道府県内・同じ地域類型
 const CMPS = { "": "全国", pref: "同じ都道府県", type: "同じ地域類型" };
@@ -857,7 +859,7 @@ function recordHtml() {
   <p>${ins.map((i) => esc(i.attribution)).join("<br>")}${CAT.geo?.length ? `<br>${esc(CAT.geo[0].attribution)}（地図の境界）` : ""}</p></details>`;
 }
 
-// ---- 推移（結果のファイルの series。値は Python が作ったものをそのまま描く） ----------------
+// ---- 推移（結果のファイルの series と measure_series。選んだ値の種類の推移を、Python が作った値のまま描く） ----------------
 // ---- 推移の3本線（分子・分母・割合の指数。最初の時点＝100）-------------------------
 // 値は結果のファイルの series.index（Python が作った合計と指数）。サイトでは計算しない
 function indexEntities(v) {
@@ -869,10 +871,10 @@ function indexEntities(v) {
 }
 function indexHtml(v) {
   const sr = RS.doc.series, ents = indexEntities(v);
-  if (!ents.length || RS.doc.measure.column !== RS.full.output.value) return "";
+  if (!ents.length) return "";
   const cur = ents.find((e) => e.key === RS.ix) || ents[ents.length - 1];
   const col = (name) => RS.doc.columns.find((c) => c.name === name);
-  const o = RS.full.output, nc = col(o.numerator), dc = col(o.denominator), vc = col(o.value);
+  const o = RS.doc.output, nc = col(o.numerator), dc = col(o.denominator), vc = col(o.value);
   const lines = [
     { name: `分子：${nc?.label || "分子"}`, vals: cur.d.numerator_index, c: "ix-n" },
     { name: `分母：${dc?.label || "分母"}`, vals: cur.d.denominator_index, c: "ix-d" },
@@ -899,7 +901,7 @@ function indexHtml(v) {
     if (path) g += `<path class="ln ${l.c}" d="${path}"/>`;
     pts.forEach((p, i) => { if (p) g += `<circle class="pt ${l.c}" cx="${p[0]}" cy="${p[1]}" r="3.5"><title>${esc(l.name)} ${esc(sr.times[i])}：${fmt(l.vals[i], 1)}</title></circle>`; });
     const last = pts.map((p, i) => [p, i]).filter(([p]) => p).pop();
-    if (last) ends.push({ y: last[0][1], x: last[0][0], short: `${l.c === "ix-n" ? "分子" : l.c === "ix-d" ? "分母" : RS.doc.measure.label} ${fmt(l.vals[last[1]], 1)}`, c: l.c });
+    if (last) ends.push({ y: last[0][1], x: last[0][0], short: `${l.c === "ix-n" ? "分子" : l.c === "ix-d" ? "分母" : /割合$/.test(RS.doc.measure.label) ? "割合" : RS.doc.measure.label} ${fmt(l.vals[last[1]], 1)}`, c: l.c });
   }
   ends.sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 15);
@@ -907,7 +909,7 @@ function indexHtml(v) {
   const d = RS.doc.output.digits ?? 1;
   const row = (label, vals, dg, cls = "") => `<tr${cls}><td>${esc(label)}</td>${vals.map((x) => `<td class="num">${fmt(x, dg)}</td>`).join("")}</tr>`;
   const opts = ents.length > 1 ? `<label>地域<select id="ix-of">${ents.map((e) => `<option value="${esc(e.key)}" ${e === cur ? "selected" : ""}>${esc(e.name)}</option>`).join("")}</select></label>` : "";
-  const word = RS.doc.measure.label === "割合" ? "割合" : `${RS.doc.measure.label}の値`;
+  const word = /割合$/.test(RS.doc.measure.label) ? RS.doc.measure.label : `${RS.doc.measure.label}の値`;
   return `<section class="trw idx" aria-labelledby="ix-h"><p class="ch" id="ix-h">分子・分母・${esc(word)}の推移（${esc(cur.name)}、${esc(sr.index.base)}＝100）</p>
   ${opts ? `<div class="res-tools">${opts}</div>` : ""}
   <div class="sv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cur.name)}の分子・分母・割合の指数の推移">${g}</svg></div>
@@ -933,7 +935,7 @@ function bindIndex() {
 }
 
 function trendHtml(v) {
-  const sr = RS.doc.series; if (!sr || !sr.times?.length || RS.doc.measure.column !== RS.full.output.value) return "";
+  const sr = RS.doc.series; if (!sr || !sr.times?.length) return "";
   const { d, o } = v, kindWord = { pooled: "計", mean: "の平均" }[sr.kind] || "の中央値";
   const tcol = RS.doc.columns.find((x) => x.name === sr.time_column);
   const sd = sr.kind === "mean" ? Math.max(d, 2) : d; // 平均は整数の値でも小数で示す

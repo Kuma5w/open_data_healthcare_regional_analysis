@@ -60,7 +60,7 @@ def test_measure_texts_cover_every_switchable_value():
                     assert m.get(key), f"{p.name}: {m['column']} に {key} がない"
                 if m["kind"] != "count":
                     assert m.get("denominator_datasets") and m.get("denominator_as_of"), f"{p.name}: {m['column']}"
-    assert n == 106  # 11指標 × 4 ＋ 内訳の値 57 ＋ 内訳を足した5指標の実数
+    assert n == 139  # 11指標 × 4 ＋ 内訳の値 57 ＋ 内訳を足した5指標の実数 ＋ 在宅医療の推移4指標の実数と内訳 33
 
 
 def test_folded_japanese_lines_are_joined(tmp_path):

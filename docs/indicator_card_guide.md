@@ -165,6 +165,7 @@ output:
 - 値の種類に `units`（`output.units` のうち）を書くと、その単位にだけ出します。医療機関の単位に人口あたりの値を出さないとき、`rate` に `units: [koso_kuiki, secondary_medical_area, municipality, prefecture]` と書きます（例：`ambulance_per_100k`）。どの単位にも値の種類が1つ以上要ります。出さない値の種類の列と、その比の分子・分母の列が、その単位ですべて空なら、表と CSV から外します（計算スクリプトは空の列を返せばよい）。
 - **同じ `kind` の値を2つ以上書けます**（機能区分ごとの稼働率、内訳の件数など）。サイトの「値」の欄には、書いた順に並びます。比（rate など）は、値ごとに `numerator`・`denominator`・`scale` を書きます（書かなければ `output` のもの）。列（`column`）は1つの値の種類にだけ使い、列名を `rate`・`count`・`value`・`adjusted`・`future`・`area` にはできません（`chiiki-od check` が止めます）。URL の `m=` は、その `kind` で最初の値なら `kind`（`m=count`）、2つ目からは列名（`m=occupancy_recovery_pct`）です。すでに結果にある列を値の種類に足すだけなら、カードの版（パッチ番号）を上げて `chiiki-od results --from-rows <id>` で作り直せます（元データは要りません。計算スクリプト・単位・列が同じときだけ）。
 - 値が多いときは、値に `group`（組の名前）を書きます。サイトの「値」の欄では、同じ `group` の値が、その名前の見出しの下にまとまります。「値の種類を並べて見る」の表には、選んでいる値と同じ組の値だけが並びます（`group` のない値は、`group` のない値どうしで1つの組）。組に入れた値の `label` は短く書きます（欄には `label` だけが出る）。例：`dpc_discharges_per_100k`（MDC 別の件数、診療の内容別の件数）、`bed_occupancy`（機能区分ごと）、`home_visits_per_100k_75plus`（内訳）。
+- 推移を持つ指標（`output.time`）では、値の種類ごとに推移が作られます（結果の `measure_series`）。計算スクリプトは、内訳の列も時点ごとに返します。例：`home_visits_per_100k_75plus_trend`。
 
 #### 年齢調整・2040年の需要・可住地面積の列を作る（`chiiki_od.demand.add_measures`）
 

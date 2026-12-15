@@ -327,6 +327,10 @@ def make_view(
             view["compare"] = parts
     if time_col:
         view["series"] = _series(full, out, int(out.get("digits", 1)) + 2, times, time_col)
+        # output.value のほかの値の種類（実数・内訳・割合など）の推移。サイトは、選んだ値の種類の推移を描く
+        more = {m["column"]: _series(full, out, m["digits"] + 2, times, time_col, m) for m in ms if m["column"] != out["value"]}
+        if more:
+            view["measure_series"] = more
     return view, full
 
 
@@ -357,20 +361,24 @@ def build(card_id: str, sample: bool = False) -> tuple[dict, dict[str, pd.DataFr
     return doc, tables
 
 
-def _series(full: pd.DataFrame, out: dict, digits: int, times: list[str], time_col: str) -> dict:
+def _series(full: pd.DataFrame, out: dict, digits: int, times: list[str], time_col: str, measure: dict | None = None) -> dict:
     """時点ごとの全国・都道府県の値と、地域ごとの値の並び。
 
     全国・都道府県の値は output.time_stat（pooled＝計、median＝中央値、mean＝平均）。
     指定がなければ、分子・分母があれば計、なければ中央値。
+    measure を渡すと、その値の種類の推移（計は、比なら値の種類の分子・分母の合計の比、実数なら合計）。
     """
     t = full[time_col].astype(str)
     kind = out.get("time_stat") or ("pooled" if _pooled(full.head(1), out, digits) else "median")
+    if measure is not None:
+        num, den, _ = _ratio_parts(measure, out) if measure["kind"] in RATIO_KINDS else (None, None, None)
+        out = out | {"value": measure["column"], "numerator": num, "denominator": den}
 
     def level(g: pd.DataFrame):
         if g.empty:
             return None
         if kind == "pooled":
-            return _pooled(g, out, digits).get("pooled")
+            return _pooled(g, out, digits, measure).get("pooled")
         if kind == "mean":
             v = g[out["value"]].dropna().astype(float)
             return _round(v.mean(), digits) if len(v) else None
@@ -442,6 +450,10 @@ def _dump(doc: dict) -> str:
             key = f"__SER_{unit}__"
             compact[key] = v["series"]
             v["series"] = key
+        for col, part in (v.get("measure_series") or {}).items():
+            key = f"__MSER_{unit}_{col}__"
+            compact[key] = part
+            v["measure_series"][col] = key
     text = json.dumps(head, ensure_ascii=False, indent=1)
     for unit, v in doc["views"].items():
         rows = ",\n".join(json.dumps(r, ensure_ascii=False) for r in v["rows"])

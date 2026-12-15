@@ -1,5 +1,5 @@
 id: home_visits_per_100k_75plus_trend
-version: 0.1.0
+version: 0.2.0
 status: draft
 name: 訪問診療の件数の推移（75歳以上人口10万人あたり、2014・2017・2020・2023年の各9月の1か月）
 short_description: 訪問診療の件数（9月の1か月）を、医療施設調査の年の4時点（2014・2017・2020・2023年）で、75歳以上人口10万人あたりと実数で比べ、構想区域・二次医療圏・市区町村・都道府県ごとの推移を見る
@@ -83,7 +83,20 @@ output:
   unit: 件／75歳以上人口10万人（1か月）
   measures:
     - {column: home_visits_per_100k_75plus, kind: rate}
-    - {column: home_visits, kind: count, label: 実数}
+    - column: home_visits
+      kind: count
+      formula: "訪問診療の実施件数（各年9月の1か月、実数）"
+      denominator_description: "なし（実数）"
+      why_this_denominator: "人口でそろえず、地域の病院・診療所が行った訪問診療の件数そのものを見る。"
+      interpretation: "値が大きいほど、地域の病院・診療所が多くの訪問診療を行っている。人口の大きい地域ほど大きく出るので、地域どうしは75歳以上人口あたりで比べる。"
+    - {column: home_visits_hospital, kind: count, label: "病院の件数", group: "内訳：病院・診療所", formula: "訪問診療の件数のうち、病院が行ったもの（各年9月の1か月、実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の件数そのものです。訪問診療を、どこが（どこで）どれくらい行っているかの内訳を見ます。", interpretation: "値が大きいほど、その地域の医療機関が行った訪問診療のうち、この内訳にあたる件数が多い。医療機関の所在地で数えた件数で、患者の住所ではない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: home_visits_clinic, kind: count, label: "診療所の件数", group: "内訳：病院・診療所", formula: "訪問診療の件数のうち、診療所が行ったもの（各年9月の1か月、実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の件数そのものです。訪問診療を、どこが（どこで）どれくらい行っているかの内訳を見ます。", interpretation: "値が大きいほど、その地域の医療機関が行った訪問診療のうち、この内訳にあたる件数が多い。医療機関の所在地で数えた件数で、患者の住所ではない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: home_visits_support, kind: count, label: "在宅療養支援病院・診療所の件数", group: "内訳：在宅療養支援病院・診療所", formula: "訪問診療の件数のうち、在宅療養支援病院・診療所が行ったもの（各年9月の1か月、実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の件数そのものです。訪問診療を、どこが（どこで）どれくらい行っているかの内訳を見ます。", interpretation: "値が大きいほど、その地域の医療機関が行った訪問診療のうち、この内訳にあたる件数が多い。医療機関の所在地で数えた件数で、患者の住所ではない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: home_visits_other, kind: count, label: "それ以外の病院・診療所の件数", group: "内訳：在宅療養支援病院・診療所", formula: "訪問診療の件数のうち、在宅療養支援病院・診療所以外が行ったもの（各年9月の1か月、実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の件数そのものです。訪問診療を、どこが（どこで）どれくらい行っているかの内訳を見ます。", interpretation: "値が大きいほど、その地域の医療機関が行った訪問診療のうち、この内訳にあたる件数が多い。医療機関の所在地で数えた件数で、患者の住所ではない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: support_share_pct, kind: rate, label: "在宅療養支援病院・診療所が行った割合", group: "内訳：在宅療養支援病院・診療所", numerator: home_visits_support, denominator: home_visits, scale: 100, formula: "在宅療養支援病院・診療所が行った訪問診療の件数 ÷ 訪問診療の件数 × 100", funnel: false, denominator_description: "訪問診療の実施件数（病院 ＋ 一般診療所。各年9月の1か月）", denominator_datasets: [homecare_area_data_r6], denominator_as_of: "各年9月の1か月", why_this_denominator: "内訳の件数は、全体の件数が多い地域ほど多くなります。全体の件数で割ると、訪問診療のうちどれくらいを在宅療養支援病院・診療所が担っているかを、規模の違う地域どうしで比べられます。", interpretation: "値が大きいほど、その地域の医療機関が行った訪問診療のうち、在宅療養支援病院・診療所が行ったものの割合が大きい。人口に対する多さではなく、内訳の構成を表す。件数の少ない地域では、値が大きく動く。"}
+    - {column: providers, kind: count, label: "病院＋診療所", group: "実施した病院・診療所の数", formula: "各年9月の1か月に訪問診療を行った病院・診療所の数（実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の数そのものです。訪問診療を行っている医療機関が地域にいくつあるか（担い手の数）を見ます。", interpretation: "値が大きいほど、各年9月の1か月に訪問診療を行った医療機関が、その地域に多い。医療機関の所在地で数える。行った数であり、件数の多さは表さない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: providers_hospital, kind: count, label: "病院", group: "実施した病院・診療所の数", formula: "各年9月の1か月に訪問診療を行った病院の数（実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の数そのものです。訪問診療を行っている医療機関が地域にいくつあるか（担い手の数）を見ます。", interpretation: "値が大きいほど、各年9月の1か月に訪問診療を行った医療機関が、その地域に多い。医療機関の所在地で数える。行った数であり、件数の多さは表さない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
+    - {column: providers_clinic, kind: count, label: "診療所", group: "実施した病院・診療所の数", formula: "各年9月の1か月に訪問診療を行った診療所の数（実数）", denominator_description: "なし（実数）", why_this_denominator: "人口で割る前の数そのものです。訪問診療を行っている医療機関が地域にいくつあるか（担い手の数）を見ます。", interpretation: "値が大きいほど、各年9月の1か月に訪問診療を行った医療機関が、その地域に多い。医療機関の所在地で数える。行った数であり、件数の多さは表さない。人口の多い地域ほど大きくなるので、地域どうしを比べるときは、人口あたりの値や割合と合わせて読む。"}
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}
@@ -91,6 +104,12 @@ output:
     - {name: home_visits, label: 訪問診療の件数（9月の1か月）, unit: 件}
     - {name: home_visits_hospital, label: うち病院, unit: 件}
     - {name: home_visits_clinic, label: うち診療所, unit: 件}
+    - {name: home_visits_support, label: うち在宅療養支援病院・診療所, unit: 件}
+    - {name: home_visits_other, label: うち在宅療養支援病院・診療所以外, unit: 件}
+    - {name: support_share_pct, label: 在宅療養支援病院・診療所が行った割合, unit: ％}
+    - {name: providers, label: 訪問診療をした病院・診療所の数, unit: 施設}
+    - {name: providers_hospital, label: うち病院, unit: 施設}
+    - {name: providers_clinic, label: うち診療所, unit: 施設}
     - {name: pop_75plus, label: 75歳以上人口（翌年1月1日）, unit: 人}
     - {name: home_visits_per_100k_75plus, label: 75歳以上人口10万人あたり訪問診療の件数（1か月）, unit: 件／10万人}
 
@@ -102,4 +121,4 @@ references:
   - title: 地域医療構想策定ガイドライン（2026）Ⅱ-６（１）② 在宅医療の協議の進め方
 
 created: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-15"

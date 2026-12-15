@@ -106,19 +106,24 @@ def test_card_texts_have_no_folding_spaces():
     assert not bad, bad
 
 
-def test_measure_kinds_are_unique_per_unit(tmp_path, monkeypatch):
-    # サイトは値の種類を kind で切り替えるので、同じ集計単位に同じ kind を2つ置けない
+def test_measures_may_share_a_kind_but_not_a_column(tmp_path, monkeypatch):
+    # 同じ種類（kind）の値を2つ以上置ける。サイトは2つ目からを列名で選ぶので、列は重複できず、列名を kind の名前にはできない
     ind = tmp_path / "indicators"
     ind.mkdir()
     src = paths.INDICATORS / "acute_beds_per_100k.yaml"
-    card = yaml.safe_load(src.read_text(encoding="utf-8"))
-    card["output"]["measures"].append({"column": "high_acute_beds_per_100k", "kind": "rate", "numerator": "beds_high_acute",
-                                       "denominator": "pop_total", "scale": 100000})
-    (ind / src.name).write_text(yaml.safe_dump(card, allow_unicode=True), encoding="utf-8")
+    base = yaml.safe_load(src.read_text(encoding="utf-8"))
+    extra = {"column": "beds_high_acute", "kind": "count"}
     shutil.copy(paths.INDICATORS / "acute_beds_per_100k.py", ind / "acute_beds_per_100k.py")
     monkeypatch.setattr(paths, "INDICATORS", ind)
-    res = specs.check_all()
-    assert any("kind（rate）が重複" in e for e in res.errors), res.errors
+
+    def errors(measures):
+        card = {**base, "output": {**base["output"], "measures": [*base["output"]["measures"], *measures]}}
+        (ind / src.name).write_text(yaml.safe_dump(card, allow_unicode=True), encoding="utf-8")
+        return [e for e in specs.check_all().errors if "output.measures" in e]
+
+    assert any(m["kind"] == "count" for m in base["output"]["measures"])
+    assert errors([extra]) == []  # count が2つあってよい
+    assert any("列（beds_high_acute）が重複" in e for e in errors([extra, extra]))
 
 
 def test_every_site_indicator_has_exactly_one_theme():

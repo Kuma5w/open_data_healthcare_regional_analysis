@@ -170,6 +170,9 @@ def _review_errors(card: dict) -> list[str]:
     return errs
 
 
+MEASURE_KINDS = {"rate", "count", "value", "adjusted", "future", "area"}
+
+
 def on_site(card: dict) -> bool:
     """サイトに出す指標か。カードに hidden_from_site があれば、カタログ・結果・質問窓口から外す。"""
     return not card.get("hidden_from_site")
@@ -212,10 +215,13 @@ def _unit_errors(c: dict, where: str) -> list[str]:
             for k in ("numerator", "denominator"):
                 if m.get(k) and m[k] not in names | extra:
                     errs.append(f"{where}: output.measures の {k}（{m[k]}）が output.columns にありません")
-    for u in units(c):
-        kinds = [m["kind"] for m in out.get("measures") or [] if not m.get("units") or u in m["units"]]
-        if (dup := sorted({k for k in kinds if kinds.count(k) > 1})):
-            errs.append(f"{where}: 集計単位 {u} で output.measures の kind（{', '.join(dup)}）が重複しています（サイトは kind ごとに1つの値を切り替える）")
+    # 同じ種類（kind）の値を2つ以上置ける（機能区分別の稼働率など）。サイトは、その種類で最初の値を kind で、2つ目からは列名で選ぶ。
+    # だから列は重複できず、列名を kind の名前（rate・count など）にはできない
+    cols = [m["column"] for m in out.get("measures") or []]
+    if (dup := sorted({x for x in cols if cols.count(x) > 1})):
+        errs.append(f"{where}: output.measures の列（{', '.join(dup)}）が重複しています（1つの列は1つの値の種類にする）")
+    if (bad := sorted(set(cols) & MEASURE_KINDS)):
+        errs.append(f"{where}: output.measures の列名（{', '.join(bad)}）は、値の種類の名前と同じなので使えません")
     if out.get("measures"):
         for u in units(c):
             if not any(not m.get("units") or u in m["units"] for m in out["measures"]):

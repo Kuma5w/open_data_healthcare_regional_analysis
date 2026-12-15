@@ -1,5 +1,5 @@
 id: bed_occupancy
-version: 0.1.0
+version: 0.1.1
 status: draft
 name: 病床稼働率（高度急性期・急性期。機能区分別の値も）
 short_description: 病棟ごとの在棟患者延べ数と許可病床数から、高度急性期・急性期・回復期・慢性期の病床がどれくらい使われているかを、構想区域・二次医療圏・市区町村・都道府県・医療機関ごとに比べる
@@ -80,6 +80,10 @@ output:
   unit: ％
   measures:
     - {column: occupancy_acute_all_pct, kind: rate, label: 高度急性期・急性期, funnel: false}
+    - {column: occupancy_high_acute_pct, kind: rate, label: 高度急性期, numerator: patient_days_high_acute, denominator: bed_days_high_acute, scale: 100, funnel: false, group: 機能区分ごと, formula: "高度急性期の病棟の在棟患者延べ数 ÷（高度急性期の病棟の許可病床数 × 365日）× 100（％）", denominator_description: "高度急性期の病棟の許可病床数 × 365日", denominator_datasets: [bed_function_report_r7_ward], denominator_as_of: "2025年7月1日（病床数）", why_this_denominator: "高度急性期の病床が1年を通してどれくらい使われたかを見るため、高度急性期の病棟の許可病床数 × 365日を分母にします（高度急性期・急性期を合わせた値と同じ考え方）。", interpretation: "値が大きいほど、高度急性期の病床が1年を通してよく使われている。機能区分は、病棟ごとに報告されたもの。高度急性期の病床の少ない地域では、1つの病棟の事情で値が大きく動く。"}
+    - {column: occupancy_acute_pct, kind: rate, label: 急性期, numerator: patient_days_acute, denominator: bed_days_acute, scale: 100, funnel: false, group: 機能区分ごと, formula: "急性期の病棟の在棟患者延べ数 ÷（急性期の病棟の許可病床数 × 365日）× 100（％）", denominator_description: "急性期の病棟の許可病床数 × 365日", denominator_datasets: [bed_function_report_r7_ward], denominator_as_of: "2025年7月1日（病床数）", why_this_denominator: "急性期の病床が1年を通してどれくらい使われたかを見るため、急性期の病棟の許可病床数 × 365日を分母にします（高度急性期・急性期を合わせた値と同じ考え方）。", interpretation: "値が大きいほど、急性期の病床が1年を通してよく使われている。機能区分は、病棟ごとに報告されたもの。急性期の病床の少ない地域では、1つの病棟の事情で値が大きく動く。"}
+    - {column: occupancy_recovery_pct, kind: rate, label: 回復期, numerator: patient_days_recovery, denominator: bed_days_recovery, scale: 100, funnel: false, group: 機能区分ごと, formula: "回復期の病棟の在棟患者延べ数 ÷（回復期の病棟の許可病床数 × 365日）× 100（％）", denominator_description: "回復期の病棟の許可病床数 × 365日", denominator_datasets: [bed_function_report_r7_ward], denominator_as_of: "2025年7月1日（病床数）", why_this_denominator: "回復期の病床が1年を通してどれくらい使われたかを見るため、回復期の病棟の許可病床数 × 365日を分母にします（高度急性期・急性期を合わせた値と同じ考え方）。", interpretation: "値が大きいほど、回復期の病床が1年を通してよく使われている。機能区分は、病棟ごとに報告されたもの。回復期の病床の少ない地域では、1つの病棟の事情で値が大きく動く。"}
+    - {column: occupancy_chronic_pct, kind: rate, label: 慢性期, numerator: patient_days_chronic, denominator: bed_days_chronic, scale: 100, funnel: false, group: 機能区分ごと, formula: "慢性期の病棟の在棟患者延べ数 ÷（慢性期の病棟の許可病床数 × 365日）× 100（％）", denominator_description: "慢性期の病棟の許可病床数 × 365日", denominator_datasets: [bed_function_report_r7_ward], denominator_as_of: "2025年7月1日（病床数）", why_this_denominator: "慢性期の病床が1年を通してどれくらい使われたかを見るため、慢性期の病棟の許可病床数 × 365日を分母にします（高度急性期・急性期を合わせた値と同じ考え方）。", interpretation: "値が大きいほど、慢性期の病床が1年を通してよく使われている。機能区分は、病棟ごとに報告されたもの。慢性期の病床の少ない地域では、1つの病棟の事情で値が大きく動く。"}
   columns:
     - {name: area_code, label: 地域コード}
     - {name: area_name, label: 地域名}

@@ -156,3 +156,14 @@ def test_reported_area_differing_from_location_is_counted():
     wards = pd.DataFrame([_ward(a["municipality_code5"], b["koso_kuiki_code"], 10 * 365 * 0.5, 10)])
     _, notes = bfr.occupancy_by_function(wards, "koso_kuiki")
     assert any("所在地の市区町村から引いた構想区域と違う病棟 1 件" in n for n in notes)
+
+
+def test_630_cards_use_the_population_the_code_uses():
+    """630調査の人口あたりの指標：カードに書いた分母のデータセットと、計算に使う人口が同じ。"""
+    from chiiki_od import seishin630, specs
+
+    cards = [specs.load_card(p.stem) for p in specs.card_files()]
+    used = [c for c in cards if str((c.get("numerator") or {}).get("dataset", "")).startswith("mental_health_630")
+            and "jumin" in str((c.get("denominator") or {}).get("dataset", ""))]
+    assert len(used) == 10
+    assert {c["denominator"]["dataset"] for c in used} == {seishin630.POPULATION}

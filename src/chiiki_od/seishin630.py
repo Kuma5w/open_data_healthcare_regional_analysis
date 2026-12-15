@@ -490,7 +490,9 @@ def parse_dataset(ds: dict):
 # ---- 指標スクリプトが使う共通処理 ------------------------------------------------
 
 DATASET = "mental_health_630_facility_r7"
-POPULATION = "population_jumin_r8"  # 調査の時点（令和7年6月30日）から半年後。ほかの人口あたりの指標とそろえる
+# 調査の時点（令和7年6月30日）にいちばん近い1月1日（令和7年1月1日）の人口。1日違いの病床機能報告（令和7年7月1日）と同じ。
+# 決まりは docs/datasets/population_jumin.md の「どの年の人口を分母にするか」
+POPULATION = "population_jumin_r7"
 TABLES = {"all": 1, "public": 6, "designated": 7, "nondesignated": 8}  # 精神病床を有する病院：全体と精神保健福祉法の区分
 TABLE_LABELS = {"public": "国立・都道府県立精神科病院等", "designated": "指定病院", "nondesignated": "非指定病院"}
 

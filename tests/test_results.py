@@ -256,3 +256,23 @@ def test_hidden_cards_stay_off_the_site(tmp_path, monkeypatch):
     # 引数なしの chiiki-od results でも作らず、結果がないことも注意しない
     assert "homecare_offices_per_65plus" not in results.exportable()
     assert not any(w.startswith("indicators/homecare_offices_per_65plus.yaml") for w in res.warnings)
+
+
+def test_measure_groups_are_copied_and_share_columns_match_their_parts():
+    """値の組（group）は結果にそのまま入る。足した割合は、行ごとに 分子 ÷ 分母 × 100（公開している結果で確かめる）。"""
+    import json
+    from pathlib import Path
+    site = Path(__file__).resolve().parents[1] / "site" / "results"
+    doc = json.loads((site / "dpc_discharges_per_100k.json").read_text(encoding="utf-8"))
+    for unit, v in doc["views"].items():
+        ms = {m["column"]: m for m in v["measures"]}
+        assert [c for c in ms if ms[c].get("group") == "MDC（主要診断群）別の件数"] == [f"mdc{i:02d}" for i in range(1, 19)]
+        assert "group" not in ms["dpc_discharges"]
+        cols = [c["name"] for c in v["columns"]]
+        m = ms["surgery_share_pct"]
+        n, d, c = (cols.index(m[k]) for k in ("numerator", "denominator", "column"))
+        for r in v["rows"]:
+            if r[c] is not None:
+                assert abs(r[n] / r[d] * 100 - r[c]) <= 0.05 + 1e-9, (unit, r[0])
+    occ = json.loads((site / "bed_occupancy.json").read_text(encoding="utf-8"))["views"]["koso_kuiki"]
+    assert [m["label"] for m in occ["measures"] if m.get("group") == "機能区分ごと"] == ["高度急性期", "急性期", "回復期", "慢性期"]

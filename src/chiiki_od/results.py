@@ -135,6 +135,8 @@ def measures(card: dict, unit: str | None = None) -> list[dict]:
             "unit": out.get("unit") if m["column"] == out["value"] else col.get("unit"),
             "digits": int(out.get("digits", 1)) if m["kind"] != "count" else 0,
         }
+        if m.get("group"):  # 値の種類が多いときの、選択欄の見出し（サイトは同じ group の値を並べて見せる）
+            item["group"] = m["group"]
         if m["kind"] in RATIO_KINDS:
             num, den, scale = _ratio_parts(m, out)
             item |= {"numerator": num, "denominator": den, "scale": scale}

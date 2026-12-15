@@ -632,7 +632,8 @@ let RS = null;    // 表示中の結果 { c, full, doc, meta, unit, measure, pre
 
 // 値の種類の目印（URL の m=、選択欄の値）。その種類（kind：rate・count・value・adjusted・future・area）で最初の値は kind のまま
 // （いままでの URL がそのまま使える）、同じ種類の2つ目からは列名。列名はどの値でも目印として読める
-const mkey = (ms, m) => (ms.find((x) => x.kind === m.kind) === m ? m.kind : m.column);
+// 組（group）に入っている値は、いつも列の名前を目印にする（単位によって「その種類のはじめ」が入れ替わり、別の値を指してしまうのを防ぐ）
+const mkey = (ms, m) => (!m.group && ms.find((x) => x.kind === m.kind) === m ? m.kind : m.column);
 const mfind = (ms, key) => ms.find((x) => mkey(ms, x) === key) || ms.find((x) => x.column === key);
 // 結果のファイルから、表示する集計単位（unit）と値の種類（目印は mkey）の部分を取り出す。
 // 返す形は、表・地図・グラフが読む形（columns・rows・summary・national・by_pref・output・types）。値は Python が作ったもの
@@ -974,8 +975,10 @@ function trendHtml(v) {
 // ---- 値の種類を並べて見る ------------------------------------------------------
 // 1つの地域の、実数・人口あたり・年齢調整・2040年の需要あたり・可住地面積あたりを1行に並べる。
 // 値と全国比は結果のファイルの値（rows と compare.refs.national.ratio）。計は stats の pooled。サイトでは計算しない
+// 「値の種類を並べて見る」に並べる値：選んでいる値と同じ組（measures の group。書いていなければ、はじめの組）
+const sideMs = (doc) => doc.measures.filter((m) => (m.group || "") === (doc.measure.group || ""));
 function sideCols(doc) {
-  return doc.measures.map((m) => ({ m, i: doc.columns.findIndex((x) => x.name === m.column), ratio: doc.compare?.[m.column]?.refs?.national?.ratio || null, st: doc.stats?.[m.column] }));
+  return sideMs(doc).map((m) => ({ m, i: doc.columns.findIndex((x) => x.name === m.column), ratio: doc.compare?.[m.column]?.refs?.national?.ratio || null, st: doc.stats?.[m.column] }));
 }
 function sideList(v) {
   const { doc, pref, sort } = RS;
@@ -991,13 +994,13 @@ function sideTotals(v, cols) {
   if (RS.pref) out.push({ name: `${v.region}計`, vals: tot((st) => st?.by_pref?.[RS.pref]) });
   return out;
 }
-const sideOk = (doc) => doc.measures.length >= 3 && RS.unit !== "facility";
+const sideOk = (doc) => sideMs(doc).length >= 3 && RS.unit !== "facility";
 function sideHtml(v) {
   const { doc, pref } = RS;
   if (!sideOk(doc)) return "";
   const head = `<p class="ch" id="side-h">値の種類を並べて見る${pref ? `（${esc(v.region)}）` : ""}</p>`;
   if (!pref && RS.unit !== "prefecture") {
-    return `<section class="side" aria-labelledby="side-h">${head}<p class="note">都道府県を選ぶと、その都道府県の${esc(v.unitWord)}ごとに、${esc(doc.measures.map((m) => m.label).join("・"))}を1行に並べた表が出ます。</p></section>`;
+    return `<section class="side" aria-labelledby="side-h">${head}<p class="note">都道府県を選ぶと、その都道府県の${esc(v.unitWord)}ごとに、${esc(sideMs(doc).map((m) => m.label).join("・"))}を1行に並べた表が出ます。</p></section>`;
   }
   const cols = sideCols(doc), list = sideList(v);
   const cell = (m, val, ratio) => `<td class="num">${fmt(val, m.digits ?? 1)}${ratio === undefined ? "" : `<span class="rr">${ratio === null ? "全国比 —" : `全国比 ${fmt(ratio, 2)}`}</span>`}</td>`;
@@ -1204,7 +1207,7 @@ function legendSvg(box, x, y, maxW, sampleScale = 1) {
 // 図に書く出典：図に使った値の種類の、分子と分母のデータ（値の種類ごとの denominator_datasets。書いていなければカードの分母）
 function figSources(kind) {
   const { c, doc } = RS;
-  const ms = kind === "side" ? doc.measures : kind === "scatter" ? scatterPair(doc) || [] : [doc.measure];
+  const ms = kind === "side" ? sideMs(doc) : kind === "scatter" ? scatterPair(doc) || [] : [doc.measure];
   const ids = [c.numerator.dataset, ...ms.flatMap((m) => (m.denominator_datasets?.length ? m.denominator_datasets : m.kind === "count" ? [] : [c.denominator.dataset]))];
   if (((kind === "trend" || kind === "index") && RS.full.output.time) || c.datasets_note) ids.push(...(c.datasets || [])); // 推移は過去の時点のデータも。何に使うかを datasets_note に書いたデータも
   const ins = Array.isArray(doc.inputs) ? doc.inputs.map((i) => i.dataset) : [];
@@ -1425,7 +1428,10 @@ function drawResult() {
   const same = c.numerator.dataset === c.denominator.dataset;
   const nRows = pref ? v.items.length : doc.rows.length;
   const unitOpts = unitList(RS.full.units).map((u) => `<option value="${u}" ${u === RS.unit ? "selected" : ""}>${esc(UNIT[u] || u)}（${RS.full.views[u].rows.length.toLocaleString("ja-JP")}）</option>`).join("");
-  const measOpts = doc.measures.map((m) => `<option value="${esc(mkey(doc.measures, m))}" ${m === doc.measure ? "selected" : ""}>${esc(m.label)}：${esc(m.column_label)}</option>`).join("");
+  // 値の選択欄：組（group）のある値は、見出しの下にまとめる。組の中では名前だけ（列の名前と同じことが多いので）
+  const measOpt = (m) => `<option value="${esc(mkey(doc.measures, m))}" ${m === doc.measure ? "selected" : ""}>${esc(m.group || m.label === m.column_label ? m.label : `${m.label}：${m.column_label}`)}</option>`;
+  const measGroups = [...new Set(doc.measures.map((m) => m.group || ""))];
+  const measOpts = measGroups.map((g) => { const o = doc.measures.filter((m) => (m.group || "") === g).map(measOpt).join(""); return g ? `<optgroup label="${esc(g)}">${o}</optgroup>` : o; }).join("");
   const cmpList = Object.entries(CMPS).filter(([k]) => !k || cmpOk(doc, k));
   const cmpOpts = cmpList.map(([k, t]) => `<option value="${k}" ${k === (RS.cmp || "") ? "selected" : ""}>${esc(t)}</option>`).join("");
   el.innerHTML = `<h3 id="res-h">結果を見る</h3>

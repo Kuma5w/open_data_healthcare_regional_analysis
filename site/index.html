@@ -942,7 +942,10 @@ function trendHtml(v) {
   const lines = [{ name: sr.kind === "pooled" ? "全国計" : `全国${kindWord}`, vals: sr.national, c: "t0", dg: sd }];
   if (RS.pref) lines.push({ name: `${v.region}${kindWord}`, vals: sr.by_pref?.[RS.pref] || [], c: "t1", dg: sd });
   v.items.filter((x) => v.hl.has(x.code)).slice(0, 3).forEach((x, i) => lines.push({ name: x.name, vals: sr.areas?.[x.code] || [], c: `t${i + 2}`, dg: d }));
-  const all = lines.flatMap((l) => l.vals).filter((x) => x !== null && x !== undefined);
+  // 実数は、全国計・都道府県計・地域で桁が違うので、図にはいちばん細かいものだけを描く（強調した地域、なければ都道府県計、なければ全国計）。表にはすべて出す
+  const isCount = RS.doc.measure.kind === "count", areaLines = lines.filter((l) => !["t0", "t1"].includes(l.c));
+  const drawn = !isCount ? lines : areaLines.length ? areaLines : [lines[RS.pref ? 1 : 0]];
+  const all = drawn.flatMap((l) => l.vals).filter((x) => x !== null && x !== undefined);
   if (!all.length) return "";
   const W = 720, H = 250, L = 52, R = 170, T = 14, B = 30, n = sr.times.length;
   const hi = Math.max(...all), lo = Math.min(0, ...all);
@@ -954,7 +957,7 @@ function trendHtml(v) {
   for (let y = bot; y <= top + 1e-9; y += step) g += `<line class="ax" x1="${L}" x2="${W - R + 8}" y1="${Y(y)}" y2="${Y(y)}"/><text class="axl" x="${L - 8}" y="${Y(y) + 4}" text-anchor="end">${fmt(y, step < 1 ? Math.min(2, d) : 0)}</text>`;
   sr.times.forEach((tm, i) => { g += `<text class="axl" x="${X(i)}" y="${H - 8}" text-anchor="middle">${esc(tm)}</text>`; });
   const ends = [];
-  for (const l of lines) {
+  for (const l of drawn) {
     const pts = l.vals.map((y, i) => (y === null || y === undefined ? null : [X(i), Y(y)]));
     let seg = [], path = "";
     pts.forEach((p) => { if (p) seg.push(p); else { if (seg.length > 1) path += `M${seg.map((q) => q.join(",")).join("L")}`; seg = []; } });
@@ -969,9 +972,9 @@ function trendHtml(v) {
   for (const e of ends) g += `<text class="lb ${e.c}" x="${e.x + 8}" y="${e.y + 4}">${esc(e.text.length > 18 ? e.text.slice(0, 17) + "…" : e.text)}</text>`;
   const rows = lines.map((l) => `<tr><td><span class="sw" style="background:var(--${l.c})"></span>${esc(l.name)}</td>${l.vals.map((x) => `<td class="num">${fmt(x, l.dg)}</td>`).join("")}</tr>`).join("");
   return `<section class="trw" aria-labelledby="tr-h"><p class="ch" id="tr-h">推移（${esc(o.unit || "")}）</p>
-  <div class="sv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lines.map((l) => l.name).join("・"))}の${esc(tcol?.label || "時点")}ごとの値">${g}</svg></div>
+  <div class="sv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(drawn.map((l) => l.name).join("・"))}の${esc(tcol?.label || "時点")}ごとの値">${g}</svg></div>
   <div class="tw"><table class="rt"><thead><tr><th>${esc(tcol?.label || "時点")}</th>${sr.times.map((tm) => `<th class="num">${esc(tm)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="note">表・地図・棒グラフは最新の${esc(tcol?.label || "時点")}（${esc(sr.times[n - 1])}）の値です。${RS.pref ? "" : "都道府県を選ぶと、その都道府県の線が加わります。"}地域を強調すると（グラフや地図で選ぶ、チャットで頼む）、その地域の線も描きます（3つまで）。すべての時点の値は「スクリプトの列名のままのCSV」に入っています。</p>${figTools("trend")}</section>`;
+  <p class="note">${isCount && drawn.length < lines.length ? `実数は桁が違うので、図には${esc(drawn.map((l) => l.name).join("・"))}だけを描いています（表にはすべて）。` : ""}表・地図・棒グラフは最新の${esc(tcol?.label || "時点")}（${esc(sr.times[n - 1])}）の値です。${RS.pref ? "" : "都道府県を選ぶと、その都道府県の線が加わります。"}地域を強調すると（グラフや地図で選ぶ、チャットで頼む）、その地域の線も描きます（3つまで）。すべての時点の値は「スクリプトの列名のままのCSV」に入っています。</p>${figTools("trend")}</section>`;
 }
 
 // ---- 値の種類を並べて見る ------------------------------------------------------

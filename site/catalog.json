@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T05:22:42+00:00",
+  "generated_at": "2026-12-15T05:50:14+00:00",
   "repo_url": "https://github.com/Kuma5w/open_data_healthcare_regional_analysis",
   "pages_url": "https://kuma5w.github.io/open_data_healthcare_regional_analysis/",
   "indicators": [
@@ -21021,7 +21021,7 @@
         "municipality": 1259,
         "prefecture": 47
       },
-      "generated_at": "2026-12-01T05:51:52+00:00",
+      "generated_at": "2026-12-15T05:46:27+00:00",
       "card_version": "0.1.1",
       "stale": []
     },
@@ -21069,7 +21069,7 @@
         "municipality": 1741,
         "prefecture": 47
       },
-      "generated_at": "2026-12-01T05:51:33+00:00",
+      "generated_at": "2026-12-15T05:46:44+00:00",
       "card_version": "0.1.0",
       "stale": []
     },

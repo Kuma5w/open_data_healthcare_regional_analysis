@@ -20,6 +20,11 @@ SPEC = {
     "end_of_life_care": ["i38", "i44"],
     "end_of_life_care_hospital": ["i38"],
     "end_of_life_care_clinic": ["i44"],
+    "end_of_life_care_support": ["i40", "i46"],
+    "end_of_life_care_other": ["i42", "i48"],
+    "providers": ["i37", "i43"],
+    "providers_hospital": ["i37"],
+    "providers_clinic": ["i43"],
 }
 
 
@@ -29,4 +34,6 @@ def load_inputs(sample: bool = False) -> dict[str, pd.DataFrame]:
 
 def compute(data: pd.DataFrame, unit: str = "koso_kuiki", ward_level: bool = False,
             **pops: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
-    return homecare.build_trend(data, SPEC, VALUE, unit, ward_level, **pops)
+    res, notes = homecare.build_trend(data, SPEC, VALUE, unit, ward_level, **pops)
+    res["support_share_pct"] = homecare.share(res, "end_of_life_care_support", "end_of_life_care")
+    return res, notes

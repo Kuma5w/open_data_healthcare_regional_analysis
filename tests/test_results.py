@@ -276,3 +276,23 @@ def test_measure_groups_are_copied_and_share_columns_match_their_parts():
                 assert abs(r[n] / r[d] * 100 - r[c]) <= 0.05 + 1e-9, (unit, r[0])
     occ = json.loads((site / "bed_occupancy.json").read_text(encoding="utf-8"))["views"]["koso_kuiki"]
     assert [m["label"] for m in occ["measures"] if m.get("group") == "機能区分ごと"] == ["高度急性期", "急性期", "回復期", "慢性期"]
+
+
+def test_trend_results_carry_a_series_for_every_measure():
+    """推移の結果は、値の種類ごとに推移を持つ。実数の計は合計、割合の計は分子と分母の合計の比（公開している結果で確かめる）。"""
+    import json
+    from pathlib import Path
+    doc = json.loads((Path(__file__).resolve().parents[1] / "site" / "results" / "home_visits_per_100k_75plus_trend.json").read_text(encoding="utf-8"))
+    for unit, v in doc["views"].items():
+        ms, more = {m["column"]: m for m in v["measures"]}, v["measure_series"]
+        assert set(more) == set(ms) - {doc["output"]["value"]}, unit
+        assert all(s["times"] == v["series"]["times"] for s in more.values())
+        tot, hosp, cli = (more[c]["national"] for c in ("home_visits", "home_visits_hospital", "home_visits_clinic"))
+        assert [a + b for a, b in zip(hosp, cli, strict=True)] == tot
+        share, sup = more["support_share_pct"], more["home_visits_support"]["national"]
+        assert [round(a / b * 100, 3) for a, b in zip(sup, tot, strict=True)] == share["national"]
+        assert share["index"]["national"]["numerator"] == [int(x) for x in sup] and "index" not in more["home_visits"]
+        # 最新の時点の値は、表の行の値と同じ
+        cols = [c["name"] for c in v["columns"]]
+        code, col = cols.index("area_code"), cols.index("home_visits_support")
+        assert all(more["home_visits_support"]["areas"][r[code]][-1] == r[col] for r in v["rows"])

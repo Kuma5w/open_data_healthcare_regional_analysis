@@ -154,8 +154,15 @@ def test_reported_area_differing_from_location_is_counted():
     assert areas.reported_area_mismatch(code5, reported, "koso_kuiki") == 1
     assert areas.reported_area_mismatch(code5, pd.Series([a["koso_kuiki_code"], a["koso_kuiki_code"], b["koso_kuiki_code"]]), "koso_kuiki") == 0
     wards = pd.DataFrame([_ward(a["municipality_code5"], b["koso_kuiki_code"], 10 * 365 * 0.5, 10)])
-    _, notes = bfr.occupancy_by_function(wards, "koso_kuiki")
-    assert any("所在地の市区町村から引いた構想区域と違う病棟 1 件" in n for n in notes)
+    t, notes = bfr.occupancy_by_function(wards, "koso_kuiki")
+    assert any("所在地の市区町村から引いた構想区域と違う病棟 1 件" in n and "所在地の構想区域で集計した" in n for n in notes)
+    # 食い違う病棟は、所在地の構想区域で数える（地域名も所在地の区域の名前）
+    assert list(t["area_code"]) == [a["koso_kuiki_code"]] and list(t["area_name"]) == [a["koso_kuiki_name"]]
+    # 病床数も同じ決まり：報告と所在地が合う病棟と合わせて、所在地の区域に入る
+    both = pd.DataFrame([_ward(a["municipality_code5"], b["koso_kuiki_code"], 0, 10), _ward(a["municipality_code5"], a["koso_kuiki_code"], 0, 20),
+                         _ward(b["municipality_code5"], b["koso_kuiki_code"], 0, 40)])
+    beds, _ = bfr.beds_by_function(both, "koso_kuiki")
+    assert dict(zip(beds["area_code"], beds["beds_acute"], strict=True)) == {a["koso_kuiki_code"]: 30, b["koso_kuiki_code"]: 40}
 
 
 def test_630_cards_use_the_population_the_code_uses():

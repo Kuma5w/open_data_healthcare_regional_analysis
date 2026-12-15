@@ -2,7 +2,7 @@
  "format": 2,
  "indicator": "bed_occupancy",
  "name": "病床稼働率（高度急性期・急性期。機能区分別の値も）",
- "card_version": "0.1.1",
+ "card_version": "0.1.2",
  "script": "indicators/bed_occupancy.py",
  "script_sha256": "192592790d559606f8825693b8cf99c99d73e2b3d0d9efa8b558cfedd3c74c17",
  "generated_at": "2026-12-11T05:20:25+00:00",

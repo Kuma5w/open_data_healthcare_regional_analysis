@@ -2,7 +2,7 @@
  "format": 2,
  "indicator": "acute_beds_per_100k",
  "name": "人口10万人あたり高度急性期・急性期の病床数",
- "card_version": "0.1.0",
+ "card_version": "0.1.1",
  "script": "indicators/acute_beds_per_100k.py",
  "script_sha256": "d67732b568f8fdb7650e0e45b44cb6e15c6e3411f1073f1f9508d72283966bbc",
  "generated_at": "2026-12-11T05:20:23+00:00",

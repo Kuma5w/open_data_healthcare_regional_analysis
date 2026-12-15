@@ -2,7 +2,7 @@
  "format": 2,
  "indicator": "chronic_beds_per_100k_75plus",
  "name": "75歳以上人口10万人あたり慢性期の病床数",
- "card_version": "0.1.0",
+ "card_version": "0.1.1",
  "script": "indicators/chronic_beds_per_100k_75plus.py",
  "script_sha256": "f15f91b1e469b337432b2cf70c50c844d30f245ce7132a28c7df2efbe6bfc506",
  "generated_at": "2026-12-11T05:20:21+00:00",

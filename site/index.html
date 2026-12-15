@@ -119,6 +119,15 @@ dialog input,dialog select{width:100%;padding:8px 10px;border:1px solid var(--li
 :root{--s1:light-dark(#257de0,#338ced);--grid:light-dark(#e7e7e7,#303030)}
 .res{margin-top:28px;border:2px solid var(--ink);padding:4px 18px 18px}
 .res>h3:first-child{border:0;margin-top:12px;padding-top:0;font-size:20px}
+.figs{margin:16px 0 6px}
+.ftabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--ink)}
+.ftabs button{border:1px solid var(--line);border-bottom:0;background:var(--bg);color:var(--ink);min-height:44px;padding:0 14px;font-size:15px;cursor:pointer;margin-bottom:-2px;border-bottom:2px solid var(--ink)}
+.ftabs button:hover{background:var(--pl)}
+.ftabs button[aria-selected="true"]{border-color:var(--ink);border-width:2px;border-bottom-color:var(--bg);font-weight:700}
+.fpanels{position:relative}.fpanel{padding-top:4px}
+.fpanel:not(.on){position:absolute;left:-300vw;top:0;width:100%;visibility:hidden;pointer-events:none}
+@media print{.fpanel:not(.on){position:static;visibility:visible;width:auto}}
+@media(max-width:600px){.ftabs button{padding:0 10px;font-size:14px}}
 .fun-off{border:1px solid var(--line);padding:10px 12px;margin:8px 0 0}
 .rtoc{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 2px;align-items:center;margin:0 -18px;padding:4px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
 .rtoc-l{flex:none;font-size:13px;color:var(--mut);margin-right:6px;white-space:nowrap}
@@ -256,7 +265,7 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
 .plan{margin:8px 0 0;padding:8px 12px;border:1px dashed var(--line);font-size:13px}.plan b{font-size:13px}
 .plan ul{margin:4px 0 0;padding-left:1.2em}.plan li{margin:2px 0}.plan .nd{color:var(--mut)}
 .pf-up{font-size:14px;margin:2px 0 0}
-.pf-opt{margin:8px 0 0;text-align:right}.ptoc{margin:10px 0 0;padding:4px 0}
+.pf-opt{margin:8px 0 0;text-align:right}.pf-src summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link);text-decoration:underline}.pf-src[open] summary{margin-bottom:6px}.ptoc{margin:10px 0 0;padding:4px 0}
 .pfo .rt th .hp{display:block;font-weight:400;font-size:11px;color:var(--mut)}
 @media screen{
   .pft td:first-child{line-height:1.45}.pft td:first-child .il{display:inline}.pft td:first-child .iu:not(.pl){display:inline;margin-left:.5em}
@@ -265,7 +274,10 @@ pre.wrap{white-space:pre-wrap;font-size:13px}
   .pf-nonotes .pft tr.nr{display:none}.pf-nonotes .pft tr.hn td{border-bottom:1px solid var(--line);padding-bottom:5px}
   .pfo .rt th.num{min-width:7.2em}.pfo .rt th:first-child,.pfo .rt td:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}.pfo .rt th:first-child{background:var(--pl)}
 }
-@media(max-width:600px){.pft tr.hn{border-bottom:0;padding-bottom:0}.pft tr.nr{padding-top:0}.pf-nonotes .pft tr.hn{border-bottom:1px solid var(--line);padding-bottom:6px}.pft thead{display:none}.pft tr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--line)}.pft td{border:0;padding:1px 0}.pft td:first-child{grid-column:1/-1}.pft td:empty{display:none}.pft .pp{white-space:normal}.pft td.rb{white-space:normal}.pft td.num{text-align:left}.pft td[data-l]::before{content:attr(data-l) "　";font-size:11px;color:var(--mut);font-weight:400}}
+@media(max-width:600px){.pft tr.hn{border-bottom:0;padding-bottom:0}.pft tr.nr{padding-top:0}.pf-nonotes .pft tr.hn{border-bottom:1px solid var(--line);padding-bottom:6px}.pft thead{display:none}.pft tr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:6px 0;border-bottom:1px solid var(--line)}.pft td{border:0;padding:1px 0}.pft td:first-child{grid-column:1/-1}.pft td:empty{display:none}.pft .pp{white-space:normal}.pft td.rb{white-space:normal}.pft td.num{text-align:left}.pft td[data-l]::before{content:attr(data-l) "　";font-size:11px;color:var(--mut);font-weight:400}
+  #view.pf-nonotes .pft tr.hn td{border-bottom:0;padding-bottom:1px}
+  .pft tr:has(td.rb:empty){grid-template-columns:repeat(3,auto);justify-content:start;gap:0 16px}.pft tr:has(td.rb:empty) td[data-l]::before{content:attr(data-l) " "}
+  #view>.res-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}#view>.res-tools label,#view>.res-tools select{min-width:0;width:100%}}
 /* 印刷・PDF：A4。余白（上下18mm・左20mm・右16mm）は本文の内側に持たせ、改ページごとに繰り返す。
    ページ側の余白（@page の margin）は、印刷画面で「余白：なし」などを選ぶと無視されるため使わない */
 @page{size:A4;margin:0}
@@ -491,12 +503,52 @@ function viewIndicators(qs) {
 
 // 「結果を見る」の目次。いま出ている図・表だけを並べ、押すとそこへ移る（ページの URL は変えない）。
 // 上に貼りつくので、下の表を見ているときも「条件」から単位・値・地域の選択に戻れる
-const RTOC = [["res-cond", "条件"], ["tr-h", "推移"], ["ix-h", "分子・分母の推移"], ["mapw", "地図"], ["bars-h", "棒グラフ"], ["fun-h", "ファネル"], ["side-h", "並べて見る"], ["sct-h", "散布図"], ["tbl-h", "表・CSV"], ["caveats", "注意点"]];
+const RTOC = [["res-cond", "条件"], ["figs", "図"], ["tbl-h", "表・CSV"], ["caveats", "注意点"]];
+// 「結果を見る」の図は、タブで1つずつ見る（ページを短くするため）。印刷では全部出す。
+// 選んでいない図は画面の外に置くだけで、幅は保つ（図を保存するときなどに大きさを測るため。display:none にはしない）
+const FIGS = [["trend", "推移"], ["index", "分子・分母の推移"], ["map", "地図"], ["bars", "棒グラフ"], ["funnel", "ファネル"], ["side", "並べて見る"], ["scatter", "散布図"]];
+function figTabs(el) {
+  const sec = (id) => el.querySelector(`#${id}`)?.closest("section");
+  const bars = [];
+  for (let n = el.querySelector("#bars-h"); n && !n.matches("section.fun,section.side,section.sct,.actions"); n = n.nextElementSibling) bars.push(n);
+  const nodes = { trend: [sec("tr-h")], index: [sec("ix-h")], map: [el.querySelector("#mapw")], bars, funnel: [sec("fun-h")], side: [sec("side-h")], scatter: [sec("sct-h")] };
+  const have = FIGS.filter(([k]) => nodes[k].filter(Boolean).length);
+  if (!have.length) return;
+  // 最初に見せる図：並びの先頭。ただし地図を描けない単位（医療機関など。理由の文だけが出る）では、地図を飛ばす
+  const mappable = RS.unit !== "facility" && (CAT.geo?.[0]?.unit_layers?.[RS.unit] || []).length > 0;
+  RS.figDefault = (have.find(([k]) => k !== "map" || mappable) || have[0])[0];
+  if (!have.some(([k]) => k === RS.fig)) RS.fig = RS.figDefault;
+  const wrap = document.createElement("div");
+  wrap.className = "figs"; wrap.id = "figs";
+  wrap.innerHTML = `<div class="ftabs np" role="tablist" aria-label="図の種類">${have.map(([k, t]) => `<button type="button" role="tab" id="ftab-${k}" aria-controls="fpanel-${k}" data-fig="${k}">${esc(t)}</button>`).join("")}</div><div class="fpanels"></div>`;
+  const first = have.map(([k]) => nodes[k].find(Boolean)).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+  first.before(wrap);
+  for (const [k] of have) {
+    const panel = document.createElement("div");
+    panel.className = "fpanel"; panel.id = `fpanel-${k}`; panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", `ftab-${k}`);
+    panel.append(...nodes[k].filter(Boolean));
+    wrap.lastElementChild.append(panel);
+  }
+  const show = (k) => {
+    RS.fig = k;
+    wrap.querySelectorAll("[data-fig]").forEach((b) => { const on = b.dataset.fig === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    wrap.querySelectorAll(".fpanel").forEach((x) => x.classList.toggle("on", x.id === `fpanel-${k}`));
+  };
+  const tabs = [...wrap.querySelectorAll("[data-fig]")];
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => { show(b.dataset.fig); history.replaceState(null, "", `#ind-${toHash(RS.c.id)}${rsQuery()}`); });
+    b.addEventListener("keydown", (e) => { // 左右の矢印でタブを移る
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      e.preventDefault(); const t = tabs[(i + d + tabs.length) % tabs.length]; t.focus(); t.click();
+    });
+  });
+  show(RS.fig);
+}
 let rtocWatch = null;
 function resultToc(el) {
   const nav = el.querySelector("#rtoc");
   if (!nav) return;
-  stickyToc(nav, RTOC.map(([id, label]) => [id === "tbl-h" ? el.querySelector(".actions") || $(id) : $(id), id, label]).filter(([t]) => t), (id, t) => { if (id === "res-cond") t.querySelector("select")?.focus({ preventScroll: true }); });
+  stickyToc(nav, RTOC.map(([id, label]) => [id === "tbl-h" ? el.querySelector(".actions") || $(id) : id === "figs" ? el.querySelector("#figs") : $(id), id, label]).filter(([t]) => t), (id, t) => { if (id === "res-cond") t.querySelector("select")?.focus({ preventScroll: true }); });
 }
 // 貼りつく目次（「結果を見る」と地域プロファイルで使う）。items は [移る先の要素, id, 名前]
 function stickyToc(nav, items, after) {
@@ -630,7 +682,7 @@ async function loadResult(c, params) {
   hl = hl.filter((h) => h.slice(0, 2) === pref);
   const cmp = cmpOk(doc, params.get("cmp")) ? params.get("cmp") : "";
   const kinds = new Set(doc.measures.map((m) => m.kind)), axis = (k) => (kinds.has(params.get(k)) ? params.get(k) : "");
-  RS = { c, full, doc, meta, unit: doc.unit, measure: doc.measure.kind, pref, sort: SORTS[sort] ? sort : "desc", hl, cmp, sx: axis("sx"), sy: axis("sy") };
+  RS = { c, full, doc, meta, unit: doc.unit, measure: doc.measure.kind, pref, sort: SORTS[sort] ? sort : "desc", hl, cmp, sx: axis("sx"), sy: axis("sy"), fig: params.get("f") || RS?.fig || "" };
   drawResult();
   renderSug();
 }
@@ -1413,6 +1465,7 @@ function drawResult() {
   ${reproHtml()}${recordHtml()}
   <p class="print-only note" id="prt-src"></p>`;
 
+  figTabs(el);
   resultToc(el);
   $("rp").addEventListener("change", (e) => setResultState({ pref: e.target.value }));
   $("runit")?.addEventListener("change", (e) => setResultState({ unit: e.target.value }));
@@ -1517,9 +1570,9 @@ function mapLayer(doc, unit) {
     const n = doc.rows.filter((r) => L.byCode.has(r[CODE])).length;
     if (!best || n > best.n) best = { name, n };
   }
-  if (unit === "facility") return { layer: null, why: "医療機関の単位では地図を出していません（公表データに所在地の座標がないため）。値は下のグラフと表にあります。" };
-  if (!allowed.length) return { layer: null, why: `この指標の集計単位（${UNIT[unit] || unit}）の地図の境界はまだないため、地図は出していません。値は下のグラフと表にあります。` };
-  if (!best || best.n < doc.rows.length * min) return { layer: null, why: "地域コードの多くが地図の境界（令和8年1月1日の市区町村・令和7年度の構想区域と二次医療圏）と一致しないため、地図は出していません。値は下のグラフと表にあります。" };
+  if (unit === "facility") return { layer: null, why: "医療機関の単位では地図を出していません（公表データに所在地の座標がないため）。値は「棒グラフ」のタブと下の表にあります。" };
+  if (!allowed.length) return { layer: null, why: `この指標の集計単位（${UNIT[unit] || unit}）の地図の境界はまだないため、地図は出していません。値は「棒グラフ」のタブと下の表にあります。` };
+  if (!best || best.n < doc.rows.length * min) return { layer: null, why: "地域コードの多くが地図の境界（令和8年1月1日の市区町村・令和7年度の構想区域と二次医療圏）と一致しないため、地図は出していません。値は「棒グラフ」のタブと下の表にあります。" };
   return { layer: best.name };
 }
 
@@ -1630,9 +1683,10 @@ function viewQuery(s, units, kinds) {
   if (s.hl?.length) qs.set("hl", s.hl.join(","));
   if (s.sx) qs.set("sx", s.sx);
   if (s.sy) qs.set("sy", s.sy);
+  if (s.fig && s.figDefault && s.fig !== s.figDefault) qs.set("f", s.fig);
   return qs.toString() ? "?" + qs.toString().replace(/%2C/g, ",") : "";
 }
-function scrollToResult() { (document.querySelector("#bars .br.hl") || $("res"))?.scrollIntoView({ block: "center" }); }
+function scrollToResult() { ((RS?.fig === "bars" && document.querySelector("#bars .br.hl")) || $("res"))?.scrollIntoView({ block: RS?.fig === "bars" ? "center" : "start" }); }
 // opts.chat：チャットから切り替えたとき。入力欄にフォーカスを残し、強調した地域まで送る
 // opts.keep：地図の上で強調を切り替えたとき。画面の位置とフォーカスを動かさない
 const rsQuery = () => viewQuery(RS, RS.full.units, RS.full.views[RS.unit].measures.map((m) => m.kind));
@@ -1792,8 +1846,9 @@ function resultItem(q) {
 // 値・全国計・都道府県計・全国比・ファネルの位置は、chiiki-od profile が作ったファイル（site/profiles/）のもの。ここでは計算しない
 let PF = null;
 // 1地域のページで、項目の説明をたたむか（その人のブラウザに覚える）
-let pfNotesOff = false;
-try { pfNotesOff = localStorage.getItem("chiiki-od:profile-notes-off") === "1"; } catch { /* 保存できない環境 */ }
+// 選んだことがなければ、幅の狭い画面（600px 以下）ではたたんで始める（1項目が4〜5行になり、ページがとても長くなるため）
+let pfNotesOff = matchMedia("(max-width:600px)").matches;
+try { const saved = localStorage.getItem("chiiki-od:profile-notes-off"); if (saved !== null) pfNotesOff = saved === "1"; } catch { /* 保存できない環境 */ }
 const pfHash = (o) => { const q = new URLSearchParams(); for (const [k, x] of Object.entries(o)) if (x) q.set(k, x); const t = q.toString(); return `#profile${t ? "?" + t : ""}`; };
 const KIND_M = { rate: "rate", count: "count", value: "value", adjusted: "adjusted", future: "future", area: "area" };
 function ratioBar(r) {
@@ -1863,7 +1918,7 @@ async function viewProfile(params) {
   const foot = `<div class="np" id="pf-foot"><h3>読む前に</h3><ul class="c">${PF.caveats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
   <h3>値の作り方</h3><p>${esc(PF.how_values_are_made)}</p>
   <p class="note">「全国比」は、地域の値 ÷ 全国の計です。横の線の中央が1（全国並み）で、右端が4倍、左端が4分の1です（対数の目盛）。「上（95％）」などは、指標のページのファネルプロットでの位置（分母の大きさを考えた範囲の外かどうか）、「少数」は全国並みの数が小さく偶然の増減が大きい地域です。地域ごとの違いが偶然の増減で説明できる大きさを大きく超える値（病床数や、人口の割合など）では、ファネルプロットを出さないので、「上・下」の印も付きません。人口あたりなどの値の下の小さい数字は、その値のもとになった実数（分子 ÷ 分母。介護の事業所は分子だけで、分母は65歳以上人口）です。人口の少ない地域では、1施設の増減で値が大きく動くので、値の大小より先に実数を見てください。「少数」の地域には、全国並みなら何施設（床・事業所）にあたるかと、実際の数との差も出しています。項目名を押すと、その指標のページ（意図・分母の理由・注意点・地図）が開きます。</p>
-  <h3>使っている指標</h3><ul class="c">${PF.sources.map((s) => `<li><a href="#ind-${toHash(s.indicator)}">${esc(s.name)}</a> <span class="note">v${esc(s.card_version)}</span></li>`).join("")}</ul>
+  <h3>使っている指標</h3><details class="pf-src"><summary>${PF.sources.length}件の指標の一覧を開く</summary><ul class="c">${PF.sources.map((s) => `<li><a href="#ind-${toHash(s.indicator)}">${esc(s.name)}</a> <span class="note">v${esc(s.card_version)}</span></li>`).join("")}</ul></details>
   <h3>再現とダウンロード</h3><p>定義は <a href="${gh(`profiles/${PF.profile}.yaml`)}">profiles/${esc(PF.profile)}.yaml</a>（どの指標のどの値を、どのブロックに並べるか）。<code>chiiki-od profile</code> が、指標の結果のファイルからこのページのファイルを作ります。</p>
   <p class="np">CSV（地域ごとに1行、項目ごとに1列。全国比は <code>__ratio</code> の列）：${unitList(PF.units).map((u) => `<a href="${esc(PF.views[u].csv)}" download class="pf-csv">${esc(UNIT[u])}</a>`).join("・")}　<button class="btn ghost" type="button" id="pf-print">印刷・PDF</button> <span class="fst" id="pf-st" role="status"></span></p>
   <p class="note np"><a href="${esc(feedbackUrl(`［感想］${PF.name}`))}">地域プロファイルへの感想・意見を送る（GitHub の Issue。公開されます）</a></p>

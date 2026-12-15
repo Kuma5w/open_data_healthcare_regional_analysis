@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chiiki_od import compare, paths, results
+from chiiki_od import compare, paths, results, specs
 
 RATE = {"column": "rate", "kind": "rate", "numerator": "n", "denominator": "d", "scale": 1000, "digits": 2, "label": "人口あたり"}
 COUNT = {"column": "n", "kind": "count", "digits": 0, "label": "実数"}
@@ -197,3 +197,39 @@ def test_hide_rule_uses_the_rounded_phi_in_the_file():
     hidden = compare.hide_if_overdispersed({**full, "phi": 100.01})
     assert hidden["hidden"] == "overdispersion" and hidden["position"] == [None, None] and hidden["wide"] == [False, True]
     assert "curve" not in hidden and hidden["phi"] == 100.01
+
+
+def test_rederive_accepts_a_card_that_only_adds_measures(tmp_path, monkeypatch):
+    """カードの値の種類（output.measures）と版だけを変えたときは、行から作り直せる。同じ種類の値を2つ置ける。"""
+    cid = "psychiatrists_per_100k_pref"
+    src = paths.ROOT / "site" / "results" / f"{cid}.json"
+    shutil.copy(src, tmp_path / src.name)
+    old = json.loads(src.read_text(encoding="utf-8"))
+    card = specs.load_card(cid)
+    base = card["output"].get("measures") or results._default_measures(card["output"])
+    extra = {"column": "designated_physicians_ft_per_100k", "kind": "rate", "label": "精神保健指定医",
+             "numerator": "designated_physicians_ft", "denominator": "population", "scale": 100000}
+    changed = {**card, "version": "9.9.9", "output": {**card["output"], "measures": [*base, extra]}}
+    monkeypatch.setattr(specs, "load_card", lambda i: changed if i == cid else card)
+    new = json.loads(results.rederive(cid, out_dir=tmp_path).read_text(encoding="utf-8"))
+    assert new["card_version"] == "9.9.9" and new["generated_at"] == old["generated_at"] and new["inputs"] == old["inputs"]
+    v, ov = new["views"]["prefecture"], old["views"]["prefecture"]
+    assert v["rows"] == ov["rows"]
+    kinds = [m["kind"] for m in v["measures"]]
+    assert kinds.count("rate") == 2 and v["measures"][-1]["column"] == "designated_physicians_ft_per_100k"
+    # 足した値の全国計は、行の分子・分母の合計から
+    cols = [c["name"] for c in v["columns"]]
+    n = sum(r[cols.index("designated_physicians_ft")] for r in v["rows"]); d = sum(r[cols.index("population")] for r in v["rows"])
+    assert v["stats"]["designated_physicians_ft_per_100k"]["national"]["pooled"] == pytest.approx(n / d * 100000, abs=0.01)
+    # もとからある値の要約は変わらない
+    first = v["measures"][0]["column"]
+    assert v["stats"][first] == ov["stats"][first]
+
+
+def test_rederive_refuses_when_the_script_changed(tmp_path, monkeypatch):
+    cid = "psychiatrists_per_100k_pref"
+    src = paths.ROOT / "site" / "results" / f"{cid}.json"
+    shutil.copy(src, tmp_path / src.name)
+    monkeypatch.setattr(results, "script_hash", lambda card: "0" * 64)
+    with pytest.raises(ValueError, match="行から作り直せません"):
+        results.rederive(cid, out_dir=tmp_path)

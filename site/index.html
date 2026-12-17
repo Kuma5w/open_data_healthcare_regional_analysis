@@ -520,7 +520,7 @@ function figTabs(el) {
   if (!have.some(([k]) => k === RS.fig)) RS.fig = RS.figDefault;
   const wrap = document.createElement("div");
   wrap.className = "figs"; wrap.id = "figs";
-  wrap.innerHTML = `<div class="ftabs np" role="tablist" aria-label="図の種類">${have.map(([k, t]) => `<button type="button" role="tab" id="ftab-${k}" aria-controls="fpanel-${k}" data-fig="${k}">${esc(t)}</button>`).join("")}</div><div class="fpanels"></div>`;
+  wrap.innerHTML = `<div class="ftabs np" role="tablist" aria-label="図の種類">${have.map(([k, t]) => `<button type="button" role="tab" id="ftab-${k}" aria-controls="fpanel-${k}" data-ftab="${k}">${esc(t)}</button>`).join("")}</div><div class="fpanels"></div>`;
   const first = have.map(([k]) => nodes[k].find(Boolean)).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
   first.before(wrap);
   for (const [k] of have) {
@@ -531,12 +531,13 @@ function figTabs(el) {
   }
   const show = (k) => {
     RS.fig = k;
-    wrap.querySelectorAll("[data-fig]").forEach((b) => { const on = b.dataset.fig === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    wrap.querySelectorAll("[data-ftab]").forEach((b) => { const on = b.dataset.ftab === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     wrap.querySelectorAll(".fpanel").forEach((x) => x.classList.toggle("on", x.id === `fpanel-${k}`));
   };
-  const tabs = [...wrap.querySelectorAll("[data-fig]")];
+  // タブの目印は data-ftab（図の保存ボタンの data-fig とは別。同じにすると、タブを押したときに保存が動く）
+  const tabs = [...wrap.querySelectorAll("[data-ftab]")];
   tabs.forEach((b, i) => {
-    b.addEventListener("click", () => { show(b.dataset.fig); history.replaceState(null, "", `#ind-${toHash(RS.c.id)}${rsQuery()}`); });
+    b.addEventListener("click", () => { show(b.dataset.ftab); history.replaceState(null, "", `#ind-${toHash(RS.c.id)}${rsQuery()}`); });
     b.addEventListener("keydown", (e) => { // 左右の矢印でタブを移る
       const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
       e.preventDefault(); const t = tabs[(i + d + tabs.length) % tabs.length]; t.focus(); t.click();
@@ -928,7 +929,7 @@ function bindIndex() {
     RS.ix = e.target.value;
     const tmp = document.createElement("div"); tmp.innerHTML = indexHtml(resultView());
     const fresh = tmp.firstElementChild; sec.replaceWith(fresh);
-    fresh.querySelectorAll("[data-fig]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
+    fresh.querySelectorAll("[data-fig][data-fmt]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
     bindIndex();
     $("ix-of")?.focus({ preventScroll: true });
   });
@@ -1341,6 +1342,7 @@ function svgToPng(svg, w, h, scale = 2) {
   return draw(url).catch(() => draw("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg))).finally(() => URL.revokeObjectURL(url));
 }
 async function exportFigure(kind, fmtx, btn) {
+  if (fmtx !== "png" && fmtx !== "svg") return; // 形式の分からない呼び出しでは保存しない
   const st = btn?.closest(".figtools")?.querySelector(".fst");
   const v = resultView(), root = document.documentElement, prev = root.style.colorScheme;
   let out = null;
@@ -1503,7 +1505,7 @@ function drawResult() {
   bindScatter(v);
   bindIndex();
   $("side-csv")?.addEventListener("click", downloadSide);
-  document.querySelectorAll("#res [data-fig]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
+  document.querySelectorAll("#res [data-fig][data-fmt]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
   drawMap(v);
 }
 // 散布図の軸を変えたときは、散布図だけを描き直す（ページの位置を動かさない）
@@ -1515,7 +1517,7 @@ function bindScatter(v) {
     const vv = resultView(), tmp = document.createElement("div");
     tmp.innerHTML = scatterHtml(vv);
     const fresh = tmp.firstElementChild; sec.replaceWith(fresh);
-    fresh.querySelectorAll("[data-fig]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
+    fresh.querySelectorAll("[data-fig][data-fmt]").forEach((b) => b.addEventListener("click", () => exportFigure(b.dataset.fig, b.dataset.fmt, b)));
     bindScatter(vv);
     $(key)?.focus({ preventScroll: true });
   };

@@ -14,6 +14,11 @@
 1. で町丁字ごとにつないだ大字は、2.〜3. では使わない（大字の計と町丁字を二重に数えない）。
 残った令和7年の大字は「境界なし」の一覧に、残った令和2年の地物は値のない地物にする。
 
+水面（境界の HCODE が 8154。港・湾・湖・川など）：つなぎ方（上の 1.〜4.）と秘匿の扱いには、ほかの地物と同じように使う
+（大字の中のコードの集まりを比べるため。値は令和7年の地区のもの）。地図に描く形からは除く。人の住む地区に水面の部分が
+あるときは陸の部分だけを描き、水面だけの地物（unit_level「水面」）は描かない（地図に載った人口にも入れない）。
+秘匿の水面の地区が陸の地区に合算されるとき（舞鶴湾 → 舞鶴市四所白杉 など）も、陸の地区の形だけになる。
+
 秘匿の地区（値が「X」）：値は合算先の地区に含まれている。合算先がほかの地物にあるときは、秘匿の地区の形を
 その地物に足す（合算された値が、両方の範囲を表す）。合算先が地物になっていない（大字の計に合算など）ときは、
 値のない地物にする。秘匿の値を計算で戻すことはしない。
@@ -43,6 +48,7 @@ from . import __version__, manifest, paths
 BOUNDARY = "census_r2_small_area_boundary"
 SITE_DIR = "small_area"
 CRS = "EPSG:6668"  # JGD2011 緯度経度
+WATER_HCODE = 8154  # 境界データの HCODE：8101＝町丁・字等、8154＝水面調査区（港・湾・湖・川など）
 SIMPLIFY_DEG = 0.0001  # サイト用の単純化（約10m）
 QUANTIZATION = 100_000
 
@@ -97,6 +103,7 @@ CAVEATS = [
     "人口の少ない地区は、割合が大きく動きます。地図の色だけで判断せず、地区にマウスを当てて人数（分子 ÷ 分母）を確かめてください。",
     "値は原数値です。年齢「不詳」の人は年齢別の人口に入りません（指標「年齢「不詳」の割合」で確かめられます）。",
     "秘匿の地区（人数が少ないため値が「X」の地区）は、値が合算先の地区に含まれています。合算先が地図の地物にあるときは形を合算先に足し、ないとき（大字の計に合算など）は値なしにしています。",
+    "水面（港・湾・湖など。境界データの水面調査区）は地図に描いていません。人の住む地区に水面の部分があるときは陸の部分だけを描き、水面だけの地区は地図に載りません（水面に住む人がいれば、その人数は「地図に載った人口」に入りません）。",
     "形は表示用に約10mの精度に単純化しています。元の精度の地図ファイル（GeoPackage）は chiiki-od small-area-map --gpkg で作れます。",
 ]
 CHOME = re.compile(r"[〇一二三四五六七八九十百]+丁目$")
@@ -154,7 +161,10 @@ def parse_boundary_dataset(ds: dict) -> tuple[pd.DataFrame, dict]:
 
 
 def load_boundaries(prefs: list[str] | None = None):
-    """取り込んだ境界（data/processed）を GeoDataFrame にする。所属の決まらない地物（KEY_CODE が2桁）は除く。"""
+    """取り込んだ境界（data/processed）を GeoDataFrame にする。所属の決まらない地物（KEY_CODE が2桁）は除く。
+
+    水面の地物（HCODE 8154）は残し、列 water に印を付ける（つなぎ方には使い、地図の形からは build_units で除く）。
+    """
     gpd, shapely = _geo()
     f = paths.PROCESSED / f"{BOUNDARY}.parquet"
     if not f.exists():
@@ -163,7 +173,8 @@ def load_boundaries(prefs: list[str] | None = None):
     df = df[df["key_code"].str.len() > 2]
     g = gpd.GeoDataFrame(
         {"KEY_CODE": df["key_code"].to_numpy(), "S_NAME": df["s_name"].to_numpy(), "CITY_NAME": df["city_name"].to_numpy(),
-         "code5": (df["pref_code"] + df["city"]).to_numpy(), "JINKO": df["pop_2020"].astype("int64").to_numpy()},
+         "code5": (df["pref_code"] + df["city"]).to_numpy(), "JINKO": df["pop_2020"].astype("int64").to_numpy(),
+         "water": (df["hcode"].astype("int64") == WATER_HCODE).to_numpy()},
         geometry=shapely.from_wkb(df["geometry"].to_numpy()), crs=CRS)
     return g.reset_index(drop=True)
 
@@ -362,9 +373,16 @@ def build_units(g, unit: pd.Series, method: dict[str, str], r7: pd.DataFrame):
     nomatch = unit.isna()
     unit[nomatch] = "R2:" + g.loc[nomatch, "KEY_CODE"]
     gg = g[["KEY_CODE", "S_NAME", "code5", "JINKO", "geometry"]].copy()
+    gg["water"] = g["water"].to_numpy() if "water" in g.columns else False
     gg["unit"] = unit.to_numpy()
     agg = gg.dissolve(by="unit", aggfunc={"KEY_CODE": lambda x: ";".join(sorted(set(x))), "S_NAME": "first",
-                                          "code5": "first", "JINKO": "sum"}).reset_index()
+                                          "code5": "first", "JINKO": "sum", "water": "all"}).reset_index()
+    # 地図の形は陸の地物だけ（水面の部分を除く）。水面だけの地物は水面の形のまま残し、unit_level を「水面」にする（サイトには描かない）
+    land = gg[~gg["water"]]
+    if len(land) < len(gg):
+        land_geom = land.dissolve(by="unit").geometry
+        has_land = agg["unit"].isin(land_geom.index).to_numpy()
+        agg.loc[has_land, "geometry"] = land_geom.reindex(agg.loc[has_land, "unit"]).to_numpy()
     agg = agg.rename(columns={"KEY_CODE": "r2_key_codes", "S_NAME": "r2_name", "JINKO": "r2_pop_2020"})
     # 値：unit の地区（秘匿でないもの）の合計
     mem = agg[["unit"]].assign(key=agg["unit"].str.split("+")).explode("key")
@@ -386,8 +404,8 @@ def build_units(g, unit: pd.Series, method: dict[str, str], r7: pd.DataFrame):
     out.loc[is_r2, "match"] = "なし"
     out.loc[is_r2, "note"] = "令和7年の地区とつながらない（令和2年の境界だけ）"
     out["unit_level"] = np.select(
-        [is_r2, is_secret, out["match"].eq("コード"), out["unit"].str.contains("+", regex=False), out["match"].ne("")],
-        ["令和7年の値なし", "秘匿", "町丁字", "複数の地区をまとめた", "大字"], default="")
+        [out["water"].astype(bool), is_r2, is_secret, out["match"].eq("コード"), out["unit"].str.contains("+", regex=False), out["match"].ne("")],
+        ["水面", "令和7年の値なし", "秘匿", "町丁字", "複数の地区をまとめた", "大字"], default="")
     out["known_age"] = out["pop_total"] - out["age_unknown"]
     for col, m in METRICS.items():
         d = out[m["denominator"]].astype("float")
@@ -398,10 +416,15 @@ def build_units(g, unit: pd.Series, method: dict[str, str], r7: pd.DataFrame):
     return gpd.GeoDataFrame(out[cols], geometry="geometry", crs=g.crs).sort_values("code").reset_index(drop=True)
 
 
+def on_map(units):
+    """地図に描く地物（水面だけの地物を除く）。"""
+    return units[units["unit_level"] != "水面"]
+
+
 def summary(units, r7: pd.DataFrame) -> pd.DataFrame:
     """市区町村ごとに、地図の地物の値の合計が、令和7年の市区町村の値の何％か。"""
     muni = r7[r7["level"] == 1].set_index("municipality_code")[["pref_code", "municipality_name", "pop_total", "households"]]
-    s = units.groupby("municipality_code")[["pop_total", "households"]].sum(min_count=1)
+    s = on_map(units).groupby("municipality_code")[["pop_total", "households"]].sum(min_count=1)
     out = muni.join(s, rsuffix="_on_map")
     for c in ("pop_total", "households"):
         out[f"{c}_on_map_pct"] = (out[f"{c}_on_map"] / out[c] * 100).round(2)
@@ -526,6 +549,7 @@ def topology(geoms: list, ids: list[str], groups: list[str], quantization: int =
 def site_files(units, pref: str, out_dir: Path) -> dict:
     """都道府県ごとの TopoJSON（形と地物のコード＝id）と、値の CSV（code で TopoJSON とつながる）を書く。"""
     out_dir.mkdir(parents=True, exist_ok=True)
+    units = on_map(units).reset_index(drop=True)
     topo = topology(list(units.geometry.values), list(units["code"]), list(units["municipality_code"]), simplify_deg=SIMPLIFY_DEG)
     topo_path = out_dir / f"{pref}.topo.json"
     topo_path.write_text(json.dumps(topo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -640,12 +664,14 @@ def build(prefs: list[str] | None = None, site: bool = True, gpkg_dir: Path | No
         unit, method, um = match(g, r7)
         units = build_units(g, unit, method, r7)
         summ = summary(units, r7)
+        water = units[units["unit_level"] == "水面"]
         summaries.append(summ)
         unmatched.append(um)
         tot = summ[["pop_total", "pop_total_on_map", "households", "households_on_map"]].sum()
         entry = {
-            "name": r7["pref_name"].iat[0], "features": len(units),
-            "unit_level": {k: int(v) for k, v in units["unit_level"].value_counts().items()},
+            "name": r7["pref_name"].iat[0], "features": len(on_map(units)),
+            "unit_level": {k: int(v) for k, v in on_map(units)["unit_level"].value_counts().items()},
+            "water": {"features": len(water), "pop_total": int(water["pop_total"].fillna(0).sum())},
             "pop_on_map_pct": round(float(tot.pop_total_on_map / tot.pop_total * 100), 2),
             "households_on_map_pct": round(float(tot.households_on_map / tot.households * 100), 2),
             "unmatched": {"areas": len(um), "pop_total": int(um["pop_total"].sum()),
@@ -665,7 +691,7 @@ def build(prefs: list[str] | None = None, site: bool = True, gpkg_dir: Path | No
             o = g.dissolve(by="code5", aggfunc={"CITY_NAME": "first"}).reset_index()
             o.to_file(f, layer="municipalities", driver="GPKG")
             if make_png:
-                png(units, o, gpkg_dir / f"r7_small_area_{pref}.png", f"{entry['name']}：令和7年国勢調査 小地域（町丁・字等）")
+                png(on_map(units), o, gpkg_dir / f"r7_small_area_{pref}.png", f"{entry['name']}：令和7年国勢調査 小地域（町丁・字等）")
         print(f"{pref} {entry['name']}: 地物 {len(units):,}、地図に載った人口 {entry['pop_on_map_pct']}％、境界なし {len(um)}", flush=True)
     if gpkg_dir:
         pd.concat(summaries).to_csv(gpkg_dir / "match_summary.csv", index=False, encoding="utf-8-sig")

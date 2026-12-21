@@ -187,3 +187,34 @@ def test_denominator_zero():
     # 高齢化率の分母は年齢「不詳」を除く人口、一人暮らしの割合の分母は65歳以上人口
     assert sm.denominator_zero(u, "aging_rate").tolist() == [True, False, False, False, False]
     assert sm.denominator_zero(u, "alone_pct").tolist() == [True, True, False, False, False]
+
+
+def test_water_polygons_are_used_for_matching_but_not_drawn():
+    """水面（HCODE 8154）の地物：つなぎ方には使うが、地図の形からは除く（舞鶴湾が四所白杉の色で塗られた不具合）。"""
+    g = r2([
+        ("431010010", "陸の町", 0, 0),
+        ("431010020", "水面", 1, 0),          # 秘匿の水面：値は「陸の町」に合算されている
+        ("431010030", "港町", 2, 0), ("431010030", "港町", 3, 0),  # 陸と水面の両方を持つ地区（同じコードの2つの地物）
+        ("431010040", "水面調査区", 4, 0),    # 人のいない水面だけの地区
+    ])
+    g["water"] = [False, True, False, True, True]
+    t = r7([
+        ("", 1, None, None, 150, 45, 9, None, None),
+        ("0010", 2, "陸の町", None, 100, 30, 6, "合算地域あり", None),
+        ("0020", 2, "水面", None, 0, 0, 0, "秘匿地域", "0010"),
+        ("0030", 2, "港町", None, 50, 15, 3, None, None),
+        ("0040", 2, "水面調査区", None, 0, 0, 0, None, None),
+    ])
+    unit, method, _ = sm.match(g, t)
+    units = sm.build_units(g, unit, method, t).set_index("code")
+    # 秘匿の水面は陸の町に合算されるが、形は陸の町だけ（水面の分を足さない）
+    land = units.loc["431010010"]
+    assert land["merged_secret"] == "431010020" and land["pop_total"] == 100
+    assert land.geometry.area == pytest.approx(box(0, 0).area)
+    # 陸と水面を持つ地区は、陸の部分だけ
+    assert units.loc["431010030"].geometry.area == pytest.approx(box(2, 0).area)
+    # 水面だけの地区は「水面」で、地図には載らない（サイトの CSV・TopoJSON にも出ない）
+    assert units.loc["431010040", "unit_level"] == "水面"
+    assert "431010040" not in set(sm.on_map(units.reset_index())["code"])
+    summ = sm.summary(units.reset_index(), t)
+    assert summ["pop_total_on_map"].iat[0] == 150
